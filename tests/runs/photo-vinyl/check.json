@@ -1,0 +1,22 @@
+{
+  "run": "photo-vinyl",
+  "exists": true,
+  "bytes": 23180,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 6,
+    "cost_usd": 0.7564500000000001,
+    "models": [
+      "opus"
+    ],
+    "result": "I built **\"THE EARTH IS A RECORD\"** from sheet SAT-0103. It's a single file, `index.html`, with no network calls, and it works with touch or a mouse. I haven't opened it in a browser or on a phone, so it's untested.\n\n**From the drawing:**\n- **The record:** a hand-drawn turntable with wobbly ink grooves on dotted paper. Earth is the red centre label with \"EARTH\" written on it. The blue satellites sit on the grooves, and there's a small blue \"sats\" label as on the sheet.\n- **The needle:** a black tonearm in the top-right with an orange cartridge, labelled \"needle\". The orange **DROP THE NEEDLE**"
+  },
+  "seconds": 207,
+  "pass": true
+}

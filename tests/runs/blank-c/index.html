@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BLANK SHEET · 100% cloud cover</title>
+<style>
+  :root{--paper:#f4f3ef;--ink:#231f1c;--orange:#f47a1f;--blue:#2a5bd7;--yellow:#ffc929;--dot:#c9c6bf}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#cfcbc4;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #app{position:relative;max-width:520px;height:100%;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;padding:14px 14px 8px;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.04em}
+  .brand svg{flex:none}
+  h1{font-family:Impact,"Arial Narrow Bold","Haettenschweiler",sans-serif;font-weight:900;font-size:clamp(34px,11vw,52px);line-height:.92;letter-spacing:-.01em;margin-top:4px;text-transform:uppercase}
+  .sub{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+  .tag{background:var(--orange);color:var(--ink);font-family:Impact,sans-serif;padding:2px 8px;font-size:15px;letter-spacing:.02em}
+  .id{margin-left:auto;background:var(--yellow);font-family:Impact,sans-serif;font-size:16px;padding:2px 8px}
+  #frameWrap{position:relative;flex:1;margin:16px 4px 8px;min-height:0}
+  #frame{position:absolute;inset:0;border:2px solid var(--ink);background:var(--paper);overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .corner{position:absolute;width:22px;height:22px;border:4px solid var(--blue);pointer-events:none}
+  .c1{left:-9px;top:-9px;border-right:0;border-bottom:0}.c2{right:-9px;top:-9px;border-left:0;border-bottom:0}
+  .c3{left:-9px;bottom:-9px;border-right:0;border-top:0}.c4{right:-9px;bottom:-9px;border-left:0;border-top:0}
+  .flabel{position:absolute;left:18px;top:-13px;display:flex;align-items:center;gap:6px;z-index:3;font-size:12px;font-weight:700;background:var(--paper);padding-right:6px}
+  .flabel b{background:var(--orange);font-family:Impact,sans-serif;font-weight:400;font-size:15px;padding:1px 8px}
+  #hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+  #timer{font-family:Impact,sans-serif;font-size:26px;min-width:52px}
+  #cc{margin-left:auto;text-align:right;line-height:1.1}
+  #cc small{display:block;font-weight:600;font-size:10px;opacity:.6;letter-spacing:.05em}
+  #list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .it{display:flex;align-items:center;gap:4px;border:1.5px dashed var(--ink);padding:2px 6px 2px 3px;font-size:11px;font-weight:700;background:#fff;transition:.3s}
+  .it svg{width:20px;height:20px}
+  .it.got{background:var(--yellow);border-style:solid;transform:rotate(-2deg)}
+  .it.got span{text-decoration:line-through}
+  #credit{font-size:10px;opacity:.65;margin-top:6px;text-align:right}
+  .overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:rgba(244,243,239,.94)}
+  .overlay.hide{display:none}
+  .overlay h2{font-family:Impact,sans-serif;font-weight:400;font-size:34px;line-height:1;text-transform:uppercase}
+  .overlay p{font-size:15px;line-height:1.4;margin-top:12px;max-width:320px}
+  .hand{font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",cursive;color:var(--blue);font-size:19px;transform:rotate(-3deg);margin-top:14px}
+  button{margin-top:18px;font-family:Impact,sans-serif;font-size:22px;letter-spacing:.03em;background:var(--ink);color:var(--paper);border:0;padding:12px 26px;cursor:pointer;box-shadow:5px 5px 0 var(--orange)}
+  button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--orange)}
+  .stamp{display:inline-block;border:3px solid var(--orange);color:var(--orange);font-family:Impact,sans-serif;font-size:20px;padding:4px 12px;transform:rotate(-6deg);margin-top:14px;letter-spacing:.05em}
+  #toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-30px);opacity:0;z-index:4;background:var(--ink);color:var(--yellow);font-family:Impact,sans-serif;font-size:18px;padding:5px 12px;transition:.25s;pointer-events:none;white-space:nowrap}
+  #toast.on{transform:translate(-50%,0);opacity:1}
+  .hint{position:absolute;right:10px;bottom:8px;font-size:11px;color:#8d8a84;text-align:right;pointer-events:none;z-index:2;line-height:1.3}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="brand">
+    <svg width="34" height="16" viewBox="0 0 34 16"><rect x="0" y="3" width="11" height="10" fill="var(--blue)"/><rect x="23" y="3" width="11" height="10" fill="var(--blue)"/><rect x="13" y="0" width="8" height="16" fill="var(--blue)"/><g stroke="#fff" stroke-width="1.5"><path d="M4 4v8M7 4v8M27 4v8M30 4v8"/></g></svg>
+    THIS IS A BLANK SHEET
+  </div>
+  <h1>100% Cloud Cover</h1>
+  <div class="sub"><span class="tag">HUMAN.MD</span><span>was left empty. Wipe it.</span><span class="id">SAT-0105</span></div>
+
+  <div id="frameWrap">
+    <div class="flabel"><b>HUMAN.MD</b> the satellite sees… nothing?</div>
+    <div id="frame">
+      <canvas id="cv"></canvas>
+      <div id="toast"></div>
+      <div class="hint" id="hint">screens · buttons · arrows · words · colours<br>a phone outline is optional. weird is welcome.</div>
+      <div class="overlay" id="intro">
+        <h2>Somebody handed in<br>a blank sheet.</h2>
+        <p>Or did they? Maybe it's just <b>cloudy</b> today.<br>You are the satellite. Rub the paper with your finger to clear the clouds and find what's hiding underneath.</p>
+        <div class="hand">→ the clouds grow back. be quick!</div>
+        <button id="go">RUB THE CLOUDS · 60s</button>
+      </div>
+      <div class="overlay hide" id="end">
+        <h2 id="endTitle">Scene acquired</h2>
+        <div class="stamp" id="endStamp">SAT-0105 · CLOUD COVER 41%</div>
+        <p id="endText"></p>
+        <div class="hand" id="endHand"></div>
+        <button id="again">HAND IT IN AGAIN</button>
+      </div>
+    </div>
+    <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+  </div>
+
+  <div id="hud">
+    <div id="timer">60</div>
+    <div>FIND THE HIDDEN DRAWING</div>
+    <div id="cc">--%<small>CLOUD COVER</small></div>
+  </div>
+  <div id="list"></div>
+  <div id="credit">drawn by a human · built by an agent · SAT-0105</div>
+</div>
+
+<script>
+(()=>{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const frame=document.getElementById('frame');
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1;
+let terrain,fog,fctx,seed=1;
+let targets=[],running=false,tLeft=60,lastT=0,coverage=100,lastCheck=0;
+let sat={x:0,y:0};
+
+/* ---------- seeded noise ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=rng(1);
+let perm=[];
+function initNoise(){perm=[];for(let i=0;i<512;i++)perm.push(R());}
+function hash(x,y){return perm[((x*73856093)^(y*19349663))&511]}
+function sm(t){return t*t*(3-2*t)}
+function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi);
+  const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);
+  return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}
+function fbm(x,y){let v=0,a=.5,f=1;for(let i=0;i<5;i++){v+=a*vnoise(x*f,y*f);f*=2.03;a*=.5}return v}
+
+/* ---------- target icons (drawn by hand, sort of) ---------- */
+const ICONS={
+ ship:(g,s)=>{g.fillStyle='#fff';g.fillRect(-s*.7,-s*.15,s*1.4,s*.35);g.fillStyle='#c0392b';g.beginPath();g.moveTo(-s*.9,s*.2);g.lineTo(s*.9,s*.2);g.lineTo(s*.6,s*.5);g.lineTo(-s*.6,s*.5);g.fill();g.fillStyle='#231f1c';g.fillRect(-s*.2,-s*.5,s*.25,s*.4);
+   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(-s*1,s*.55);g.lineTo(-s*1.8,s*.9);g.moveTo(-s*1,s*.35);g.lineTo(-s*1.9,s*.2);g.stroke()},
+ whale:(g,s)=>{g.fillStyle='#34495e';g.beginPath();g.ellipse(0,0,s*.9,s*.45,0,0,7);g.fill();g.beginPath();g.moveTo(s*.8,0);g.lineTo(s*1.3,-s*.4);g.lineTo(s*1.3,s*.4);g.fill();
+   g.fillStyle='#fff';g.beginPath();g.arc(-s*.5,-s*.1,s*.09,0,7);g.fill();g.strokeStyle='#bfe3ff';g.lineWidth=2;g.beginPath();g.moveTo(-s*.2,-s*.45);g.lineTo(-s*.35,-s*.9);g.moveTo(-s*.2,-s*.45);g.lineTo(-s*.05,-s*.9);g.stroke()},
+ lighthouse:(g,s)=>{g.fillStyle='rgba(255,230,120,.55)';g.beginPath();g.moveTo(0,-s*.7);g.lineTo(s*1.6,-s*1.1);g.lineTo(s*1.6,-s*.3);g.fill();
+   g.fillStyle='#fff';g.beginPath();g.moveTo(-s*.3,s*.7);g.lineTo(s*.3,s*.7);g.lineTo(s*.18,-s*.6);g.lineTo(-s*.18,-s*.6);g.fill();
+   g.fillStyle='#d63031';g.fillRect(-s*.26,s*.05,s*.52,s*.2);g.fillRect(-s*.2,-s*.45,s*.4,s*.18);g.fillStyle='#231f1c';g.fillRect(-s*.22,-s*.85,s*.44,s*.28)},
+ crop:(g,s)=>{g.strokeStyle='#f6e7a8';g.lineWidth=2.5;for(let r=.25;r<=1;r+=.25){g.beginPath();g.arc(0,0,s*r,0,7);g.stroke()}
+   g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.moveTo(0,-s);g.lineTo(0,s);g.stroke();g.fillStyle='#f6e7a8';[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{g.beginPath();g.arc(a*s*1.25,b*s*1.25,s*.15,0,7);g.fill()})},
+ tent:(g,s)=>{g.fillStyle='#f47a1f';g.beginPath();g.moveTo(-s,s*.6);g.lineTo(0,-s*.7);g.lineTo(s,s*.6);g.fill();g.fillStyle='#231f1c';g.beginPath();g.moveTo(-s*.2,s*.6);g.lineTo(0,s*.05);g.lineTo(s*.2,s*.6);g.fill();
+   g.fillStyle='#2a5bd7';g.fillRect(s*.9,-s*.9,s*.5,s*.3);g.strokeStyle='#231f1c';g.lineWidth=1.5;g.beginPath();g.moveTo(s*.9,-s*.9);g.lineTo(s*.9,s*.6);g.stroke()},
+ sheet:(g,s)=>{g.save();g.rotate(.35);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-s*.55+3,-s*.75+3,s*1.1,s*1.5);g.fillStyle='#fff';g.fillRect(-s*.55,-s*.75,s*1.1,s*1.5);
+   g.strokeStyle='#2a5bd7';g.lineWidth=1.6;g.beginPath();g.moveTo(-s*.3,s*.1);g.quadraticCurveTo(0,-s*.6,s*.3,s*.2);g.moveTo(-s*.35,s*.45);g.lineTo(s*.3,s*.45);g.stroke();
+   g.fillStyle='#f47a1f';g.fillRect(-s*.45,-s*.65,s*.45,s*.14);g.restore()}
+};
+const DEFS=[
+ {k:'sheet',name:'the missing drawing',where:'land',msg:'FOUND IT! The drawing blew away!'},
+ {k:'ship',name:'cargo ship',where:'sea',msg:'Ship ahoy!'},
+ {k:'whale',name:'a whale',where:'deep',msg:'Whale spotted! 🐋'},
+ {k:'lighthouse',name:'lighthouse',where:'coast',msg:'Lighthouse!'},
+ {k:'crop',name:'crop circle',where:'field',msg:'Crop circle?! 👽'},
+ {k:'tent',name:'the booth',where:'land',msg:'SatSummit booth located!'}
+];
+
+/* ---------- world ---------- */
+function elev(x,y){const s=1/Math.max(W,H);return fbm(x*s*3.2+seed,y*s*3.2)-.5+(x/W-.42)*.75}
+function buildTerrain(){
+  R=rng(seed*9973+7);initNoise();
+  const sc=2,w=Math.ceil(W/sc),h=Math.ceil(H/sc);
+  const small=document.createElement('canvas');small.width=w;small.height=h;
+  const g=small.getContext('2d'),img=g.createImageData(w,h),d=img.data;
+  const fieldCols=[[164,186,92],[203,190,110],[120,160,70],[186,150,96],[142,178,80],[220,205,130]];
+  const sN=1/Math.max(W,H);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const x=i*sc,y=j*sc,e=elev(x,y);let c;
+    if(e<-.18)c=[22,62,118];
+    else if(e<-.06)c=[34,92,156];
+    else if(e<0)c=[64,140,186];
+    else if(e<.025)c=[232,214,160];
+    else{
+      const riv=Math.abs(fbm(x*sN*2.2+40,y*sN*2.2+40)-.5);
+      if(riv<.008&&e<.3)c=[60,130,180];
+      else if(e>.32)c=e>.4?[240,240,240]:[140,128,112];
+      else if(e>.2)c=[54,102,52];
+      else{const fx=Math.floor((x+y*.3)/26),fy=Math.floor((y-x*.15)/18);c=fieldCols[Math.floor(hash(fx+300,fy+300)*fieldCols.length)];
+        if(((x+y*.3)%26)<1.6||((y-x*.15+1000)%18)<1.2)c=[110,120,70];}
+    }
+    const n=(hash(i,j)-.5)*10,k=(j*w+i)*4;d[k]=c[0]+n;d[k+1]=c[1]+n;d[k+2]=c[2]+n;d[k+3]=255;
+  }
+  g.putImageData(img,0,0);
+  terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
+  const tg=terrain.getContext('2d');tg.imageSmoothingEnabled=true;tg.drawImage(small,0,0,W,H);
+  // a little town near the booth + roads
+  const s=Math.max(14,Math.min(W,H)*.045);
+  targets=[];
+  for(const def of DEFS){
+    let p=null;
+    for(let t=0;t<4000&&!p;t++){
+      const x=s*1.6+R()*(W-s*3.2),y=s*1.6+R()*(H-s*3.2),e=elev(x,y);
+      const ok={sea:e<-.07&&e>-.2,deep:e<-.2,coast:e>=0&&e<.03,field:e>.05&&e<.18,land:e>.05&&e<.28}[def.where];
+      if(ok&&targets.every(o=>Math.hypot(o.x-x,o.y-y)>s*4))p={x,y};
+    }
+    if(!p)p={x:W*(.2+R()*.6),y:H*(.2+R()*.6)};
+    targets.push({...def,x:p.x,y:p.y,s,found:false});
+  }
+  const tent=targets.find(t=>t.k==='tent');
+  tg.fillStyle='#9a958d';
+  for(let i=0;i<26;i++){const a=R()*6.28,r=s*(1.4+R()*2.2);tg.fillRect(tent.x+Math.cos(a)*r,tent.y+Math.sin(a)*r,4+R()*7,4+R()*6)}
+  for(const t of targets){tg.save();tg.translate(t.x,t.y);ICONS[t.k](tg,t.s);tg.restore()}
+  // clouds-ish haze is the paper itself, see fog
+  fog=document.createElement('canvas');fog.width=W;fog.height=H;fctx=fog.getContext('2d');
+  paintPaper(1);
+}
+let paperPat=null;
+function makePaperPattern(){
+  const p=document.createElement('canvas');p.width=p.height=22;const g=p.getContext('2d');
+  g.fillStyle='#f4f3ef';g.fillRect(0,0,22,22);g.fillStyle='#c9c6bf';g.beginPath();g.arc(11,11,1.3,0,7);g.fill();
+  paperPat=fctx.createPattern(p,'repeat');
+}
+function paintPaper(a){
+  if(!paperPat)makePaperPattern();
+  fctx.globalCompositeOperation='source-over';fctx.globalAlpha=a;fctx.fillStyle=paperPat;fctx.fillRect(0,0,W,H);fctx.globalAlpha=1;
+}
+
+/* ---------- wiping ---------- */
+let down=false,lx=0,ly=0;
+function wipe(x,y){
+  const r=Math.max(22,Math.min(W,H)*.075);
+  const steps=Math.max(1,Math.ceil(Math.hypot(x-lx,y-ly)/(r*.3)));
+  fctx.globalCompositeOperation='destination-out';
+  for(let i=1;i<=steps;i++){
+    const px=lx+(x-lx)*i/steps,py=ly+(y-ly)*i/steps;
+    const gr=fctx.createRadialGradient(px,py,0,px,py,r);
+    gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.6,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    fctx.fillStyle=gr;fctx.beginPath();fctx.arc(px,py,r,0,7);fctx.fill();
+  }
+  fctx.globalCompositeOperation='source-over';lx=x;ly=y;
+}
+function pos(e){const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+cv.addEventListener('pointerdown',e=>{if(!running)return;down=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pos(e);wipe(lx,ly);$('hint').style.display='none'});
+cv.addEventListener('pointermove',e=>{if(!down||!running)return;const[x,y]=pos(e);wipe(x,y)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>down=false));
+
+/* ---------- checks ---------- */
+function check(){
+  const sw=48,sh=Math.round(48*H/W)||48;
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');g.drawImage(fog,0,0,sw,sh);
+  const d=g.getImageData(0,0,sw,sh).data;let sum=0;for(let i=3;i<d.length;i+=4)sum+=d[i];
+  coverage=Math.round(sum/(sw*sh*255)*100);$('cc').firstChild.nodeValue=coverage+'%';
+  for(const t of targets){if(t.found)continue;
+    const r=Math.round(t.s*.8),dd=fctx.getImageData(Math.round(t.x-r),Math.round(t.y-r),r*2,r*2).data;
+    let a=0;for(let i=3;i<dd.length;i+=4)a+=dd[i];a/=(dd.length/4)*255;
+    if(a<.28){t.found=true;t.at=performance.now();toast(t.msg);renderList();
+      if(targets.every(o=>o.found))setTimeout(()=>finish(true),700);}
+  }
+}
+let toastT;
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1500);if(navigator.vibrate)navigator.vibrate(30)}
+function renderList(){
+  $('list').innerHTML='';
+  for(const t of targets){const d=document.createElement('div');d.className='it'+(t.found?' got':'');
+    const c=document.createElement('canvas');c.width=c.height=40;c.style.cssText='position:static;width:20px;height:20px';const g=c.getContext('2d');
+    g.fillStyle=['ship','whale'].includes(t.k)?'#2a5c9c':'#8fb35a';g.fillRect(0,0,40,40);g.translate(20,20);ICONS[t.k](g,11);
+    d.appendChild(c);const s=document.createElement('span');s.textContent=t.name;d.appendChild(s);$('list').appendChild(d)}
+}
+
+/* ---------- loop ---------- */
+function frameLoop(now){
+  const dt=Math.min(.05,(now-lastT)/1000||0);lastT=now;
+  if(running){
+    tLeft-=dt;$('timer').textContent=Math.max(0,Math.ceil(tLeft));
+    paintPaper(dt*.07); // clouds grow back
+    if(now-lastCheck>250){check();lastCheck=now}
+    if(tLeft<=0)finish(false);
+  }
+  sat.x=(now*.05)%(W+160)-80;sat.y=H*.12+Math.sin(now*.0004)*H*.05;
+  draw(now);requestAnimationFrame(frameLoop);
+}
+function draw(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.drawImage(terrain,0,0,W,H);
+  ctx.drawImage(fog,0,0,W,H);
+  // found markers: orange hand-drawn circles
+  for(const t of targets){if(!t.found)continue;const k=Math.min(1,(now-t.at)/400);
+    ctx.strokeStyle='#f47a1f';ctx.lineWidth=3;ctx.beginPath();
+    for(let a=0;a<=6.6*k;a+=.2){const r=t.s*1.7+Math.sin(a*3)*2;const x=t.x+Math.cos(a-1)*r,y=t.y+Math.sin(a-1)*r*.85;a?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  // the satellite, drawn in pen
+  ctx.save();ctx.translate(sat.x,sat.y);ctx.rotate(-.2);
+  ctx.fillStyle='#2a5bd7';ctx.fillRect(-26,-6,16,12);ctx.fillRect(10,-6,16,12);ctx.fillStyle='#231f1c';ctx.fillRect(-8,-8,16,16);
+  ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();for(const o of[-21,-15,15,21]){ctx.moveTo(o,-6);ctx.lineTo(o,6)}ctx.stroke();
+  if(running){ctx.fillStyle='rgba(255,201,41,.18)';ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(4,8);ctx.lineTo(30,H);ctx.lineTo(-30,H);ctx.fill()}
+  ctx.restore();
+}
+
+/* ---------- flow ---------- */
+function resize(){
+  const b=frame.getBoundingClientRect();
+  const nw=Math.round(b.width),nh=Math.round(b.height);
+  if(nw===W&&nh===H)return;
+  W=nw;H=nh;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;
+  paperPat=null;buildTerrain();renderList();
+}
+function start(){
+  seed=Math.floor(Math.random()*1e6);W=0;resize();
+  tLeft=60;running=true;$('intro').classList.add('hide');$('end').classList.add('hide');$('hint').style.display='';
+}
+function finish(all){
+  if(!running)return;running=false;check();
+  const n=targets.filter(t=>t.found).length,sheet=targets[0].found;
+  $('endTitle').innerHTML=all?'Sheet fully<br>decoded!':(n?'Pass complete':'Still cloudy');
+  $('endStamp').textContent='SAT-0105 · CLOUD COVER '+coverage+'%';
+  $('endText').innerHTML=`You spotted <b>${n} / ${targets.length}</b> things hiding under the blank paper`+(all?` with <b>${Math.ceil(Math.max(0,tLeft))}s</b> to spare.`:'.');
+  $('endHand').textContent=sheet?'→ so it wasn\'t blank. it was just cloudy.':'→ the drawing is still out there somewhere…';
+  setTimeout(()=>$('end').classList.remove('hide'),all?300:0);
+}
+$('go').onclick=start;$('again').onclick=start;
+addEventListener('resize',()=>{if(!running)resize()});
+seed=105;resize();
+requestAnimationFrame(frameLoop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "run": "pet-b",
+  "exists": true,
+  "bytes": 22339,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [
+    "desktop: h2: your photo :)"
+  ],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 4,
+    "cost_usd": 0.5349668,
+    "models": [
+      "opus"
+    ],
+    "result": "I built **SATAGOTCHI** from the drawing on sheet SAT-0101: a satellite pet you look after, which takes photos of Lisbon. It's all in one file, `index.html`, with no network use. I haven't opened it in a browser, so I haven't seen it run on a phone or a laptop.\n\n**Screen 1: the pet**\n- **The orbit:** a yellow satellite with a `^ ^` face circles a blue hatched Earth labelled \"earth\" in green, along the dashed orbit from the sketch. A red speech bubble starts with \"its me!!\".\n- **The bars:** **battery** (green) and **happy** (red) both drain over time.\n- **The face changes with its mood:** `^ ^` "
+  },
+  "seconds": 138,
+  "pass": true
+}

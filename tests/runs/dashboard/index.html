@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+:root{
+  --ink:#1d1b19; --paper:#f6f5f1; --blue:#1f5fd6; --green:#1e9447; --red:#e2412a; --dot:#c9c7c0;
+  --hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Comic Neue","Marker Felt",cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);-webkit-tap-highlight-color:transparent}
+body{
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);
+  background-size:22px 22px;min-height:100vh;padding:14px 12px 46px;
+}
+.sk{border:3px solid var(--ink);border-radius:255px 12px 225px 10px/10px 225px 12px 255px;background:rgba(246,245,241,.92);box-shadow:2px 3px 0 rgba(0,0,0,.12)}
+.app{max-width:1120px;margin:0 auto;display:grid;gap:14px;
+  grid-template-columns:1fr;grid-template-areas:"head" "map" "chart" "layers" "search"}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:8px 18px}
+header h1{margin:0;font-size:clamp(28px,6vw,46px);font-style:italic;letter-spacing:.5px;font-weight:700;transform:rotate(-.6deg)}
+#login{font-family:var(--hand);font-size:18px;background:none;border:none;color:var(--ink);cursor:pointer;padding:8px;text-decoration:underline wavy rgba(0,0,0,.25)}
+#layers{grid-area:layers;padding:14px 16px}
+#layers h2{margin:0 0 8px;font-size:28px;font-weight:600}
+.lyr{display:flex;align-items:center;gap:12px;font-size:24px;padding:7px 2px;cursor:pointer;user-select:none}
+.lyr input{position:absolute;opacity:0;pointer-events:none}
+.box{width:28px;height:28px;flex:none;border:3px solid var(--ink);border-radius:3px 6px 2px 7px;position:relative;transform:rotate(-3deg)}
+.box svg{position:absolute;left:-4px;top:-10px;width:40px;height:40px;opacity:0;transform:scale(.4);transition:.18s}
+.lyr input:checked + .box svg{opacity:1;transform:scale(1)}
+.lyr .sw{width:12px;height:12px;border-radius:50%;margin-left:auto;opacity:.25;transition:.2s}
+.lyr input:checked ~ .sw{opacity:1}
+.tip{font-size:14px;opacity:.7;margin-top:10px;line-height:1.35;min-height:3em}
+#mapwrap{grid-area:map;position:relative;padding:6px;overflow:hidden}
+#map{display:block;width:100%;aspect-ratio:10/7;border-radius:6px;touch-action:manipulation;cursor:crosshair;background:#2a5fa8}
+.maplabel{position:absolute;pointer-events:none;font-weight:700}
+#bigMAP{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-size:clamp(44px,10vw,86px);color:var(--blue);font-style:italic;opacity:0;transition:opacity .6s;text-shadow:0 0 12px #fff}
+#place{left:16px;top:14px;background:#fff;border:2px solid var(--ink);padding:2px 10px;border-radius:12px 4px 12px 4px;font-size:16px;transform:rotate(-2deg)}
+#date{right:16px;top:14px;background:var(--ink);color:#fff;padding:2px 10px;border-radius:4px 12px 4px 12px;font-size:15px}
+#legend{left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:80%}
+#legend span{background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:13px;font-weight:400}
+#retask{inset:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(15,25,45,.82);color:#fff;font-size:22px;opacity:0;transition:opacity .25s;border-radius:6px;text-align:center;padding:20px}
+#retask.on{opacity:1}
+#retask .sat{font-size:52px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#insp{position:absolute;display:none;background:#fff;border:2.5px solid var(--ink);border-radius:10px 4px 10px 4px;padding:6px 10px;font-size:14px;line-height:1.35;pointer-events:none;min-width:150px;box-shadow:3px 3px 0 rgba(0,0,0,.2);z-index:3}
+#insp b{font-size:15px}
+#chartwrap{grid-area:chart;padding:8px 14px 10px;position:relative}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead h3{margin:0;font-size:22px;font-style:italic;font-weight:600}
+#play{font-family:var(--hand);font-size:18px;border:2.5px solid var(--ink);background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;line-height:1;padding:0}
+#vals{font-size:14px;display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+#chart{display:block;width:100%;height:140px;touch-action:none;cursor:ew-resize}
+#search{grid-area:search;display:flex;flex-direction:column;gap:8px;padding:4px 6px}
+#search form{display:flex;gap:8px;align-items:center}
+#q{flex:1;font-family:var(--hand);font-size:22px;border:none;border-bottom:3px dashed #888;background:transparent;padding:6px 4px;color:var(--ink);outline:none;font-style:italic;min-width:0}
+#q:focus{border-bottom-color:var(--blue)}
+#go{font-family:var(--hand);font-size:18px;background:var(--ink);color:#fff;border:none;border-radius:12px 4px 12px 4px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-family:var(--hand);font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:2px 10px;cursor:pointer}
+#credit{position:fixed;right:8px;bottom:6px;font-size:12px;background:rgba(246,245,241,.92);padding:3px 8px;border:1.5px solid var(--ink);border-radius:8px;z-index:9;font-family:var(--hand)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#modal.on{display:flex}
+#modal .sk{background:#fff;max-width:340px;padding:20px 22px;text-align:center;font-size:18px}
+#modal .big{font-size:56px}
+#modal button{font-family:var(--hand);font-size:18px;margin-top:12px;background:var(--blue);color:#fff;border:none;border-radius:12px 4px 12px 4px;padding:8px 18px;cursor:pointer}
+@media (min-width:760px){
+  body{padding:22px 24px 48px}
+  .app{grid-template-columns:240px 1fr;grid-template-areas:"head head" "layers map" "layers chart" "search search"}
+  #layers{padding:18px 22px}
+}
+@media (max-width:759px){
+  #layers{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+  #layers h2,.tip{grid-column:1/-1}
+  .lyr{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="sk"><h1>EO Dashboard</h1><button id="login">login</button></header>
+
+  <aside id="layers" class="sk">
+    <h2>Layers</h2>
+    <label class="lyr"><input type="checkbox" data-l="ndvi" checked><span class="box"><svg viewBox="0 0 40 40"><path d="M6 22 L16 32 L36 4" fill="none" stroke="#1f5fd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>NDVI<span class="sw" style="background:#1e9447"></span></label>
+    <label class="lyr"><input type="checkbox" data-l="fires"><span class="box"><svg viewBox="0 0 40 40"><path d="M6 22 L16 32 L36 4" fill="none" stroke="#1f5fd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Fires<span class="sw" style="background:#e2412a"></span></label>
+    <label class="lyr"><input type="checkbox" data-l="floods"><span class="box"><svg viewBox="0 0 40 40"><path d="M6 22 L16 32 L36 4" fill="none" stroke="#1f5fd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Floods<span class="sw" style="background:#2f7bff"></span></label>
+    <label class="lyr"><input type="checkbox" data-l="land"><span class="box"><svg viewBox="0 0 40 40"><path d="M6 22 L16 32 L36 4" fill="none" stroke="#1f5fd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Land cover<span class="sw" style="background:#f2a33a"></span></label>
+    <div class="tip" id="tip">Tick a layer. Drag the time series. Tap the map to poke a pixel.</div>
+  </aside>
+
+  <section id="mapwrap" class="sk">
+    <canvas id="map" width="200" height="140"></canvas>
+    <div class="maplabel" id="bigMAP">MAP</div>
+    <div class="maplabel" id="place">📍 Lisbon</div>
+    <div class="maplabel" id="date">Jan 2027</div>
+    <div class="maplabel" id="legend"></div>
+    <div id="insp"></div>
+    <div class="maplabel" id="retask"><div class="sat">🛰️</div><div id="retaskTxt">retasking satellite…</div></div>
+  </section>
+
+  <section id="chartwrap" class="sk">
+    <div class="chead"><h3>time series</h3><button id="play" title="play / pause">❚❚</button><div id="vals"></div></div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section id="search">
+    <form id="sf" autocomplete="off"><input id="q" placeholder="search location..." enterkeyhint="search"><button id="go">go 🛰️</button></form>
+    <div class="chips">
+      <button data-q="Lisbon">Lisbon</button><button data-q="Amazon">Amazon</button><button data-q="Sahara">Sahara</button>
+      <button data-q="Atlantis">Atlantis</button><button data-q="Greenland">Greenland</button><button data-q="Mars">Mars</button>
+      <button data-q="?">🎲 surprise me</button>
+    </div>
+  </section>
+</div>
+
+<div id="credit">drawn by a human · built by an agent · SAT-0104</div>
+
+<div id="modal"><div class="sk"><div class="big">🛰️</div><div id="mtxt"></div><button id="mok">cool</button></div></div>
+
+<script>
+(()=>{
+const W=200,H=140,N=W*H;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CLS=['Water','Forest','Grassland','Cropland','Sand','Snow & rock','Urban'];
+const L={ndvi:true,fires:false,floods:false,land:false};
+const TIPS={
+  ndvi:'NDVI = (NIR − Red) / (NIR + Red). Plants glow in near-infrared. Watch the land breathe through the seasons 🌱',
+  fires:'Thermal hotspots! Fires ignite in the dry summer and spread. Black = burn scars 🔥',
+  floods:'Radar sees through clouds: low coasts go under when the storms come 🌊',
+  land:'Land cover classes: forest, grass, crops, sand, snow… and red cities creeping outward 🏙️'
+};
+let T=0.0, playing=true, world=null, pin=null;
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const gauss=(x,mu,s)=>Math.exp(-((x-mu)*(x-mu))/(2*s*s));
+
+function gen(name){
+  const key=name.trim().toLowerCase();
+  const rand=mulberry32(hashStr(key));
+  const vals=new Float32Array(65536);for(let i=0;i<65536;i++)vals[i]=rand();
+  const noise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+    const r0=(yi&255)*256,r1=((yi+1)&255)*256,c0=xi&255,c1=(xi+1)&255;
+    const a=vals[r0+c0],b=vals[r0+c1],c=vals[r1+c0],d=vals[r1+c1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+  const fbm=(x,y,o)=>{let s=0,amp=.5,f=1,n=0;for(let k=0;k<o;k++){s+=amp*noise(x*f,y*f);n+=amp;amp*=.5;f*=2.03}return s/n};
+  let sea=0.45+(rand()-.5)*.08, moistB=0, floodAmp=0.7+rand()*0.6, cold=false, mars=false, fireAmp=1;
+  if(/atlantis|venice|ocean|sea|maldives/.test(key)){sea=0.66;floodAmp=1.9}
+  if(/sahara|desert|dune|gobi|atacama/.test(key)){moistB=-0.35;sea=0.3;fireAmp=0.2}
+  if(/amazon|forest|jungle|congo|borneo/.test(key)){moistB=0.3;sea=0.32}
+  if(/arctic|antarc|ice|greenland|pole|svalbard/.test(key)){cold=true;fireAmp=0}
+  if(/mars/.test(key)){mars=true;sea=-1;fireAmp=0;floodAmp=0}
+  if(/lisbon|lisboa/.test(key)){sea=0.47}
+  const ox=rand()*200,oy=rand()*200;
+  const e=new Float32Array(N),m=new Float32Array(N);
+  let emin=9,emax=-9,mmin=9,mmax=-9;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    const dx=(x-W/2)/(W/2),dy=(y-H/2)/(H/2),d=Math.sqrt(dx*dx+dy*dy)/1.41;
+    let v=fbm(x/55+ox,y/55+oy,6)*0.78+(1-d)*0.22;
+    e[i]=v;if(v<emin)emin=v;if(v>emax)emax=v;
+    const w=fbm(x/40+ox+71,y/40+oy+13,4);m[i]=w;if(w<mmin)mmin=w;if(w>mmax)mmax=w;}
+  const h=new Float32Array(N),cls=new Uint8Array(N),veg=new Float32Array(N),shade=new Float32Array(N);
+  for(let i=0;i<N;i++){e[i]=(e[i]-emin)/(emax-emin);m[i]=clamp((m[i]-mmin)/(mmax-mmin)+moistB,0,1);}
+  const snowLine=cold?0.25:0.8;
+  for(let i=0;i<N;i++){
+    const hh=e[i]<sea?-1:(e[i]-sea)/(1-sea);h[i]=hh;
+    let c;
+    if(hh<0)c=0;else if(hh>snowLine)c=5;else if(hh<0.035&&!cold)c=4;else if(m[i]<0.3)c=(m[i]<0.12?4:2);else if(m[i]<0.52)c=3;else c=1;
+    if(mars&&c!==0)c=4;
+    cls[i]=c;
+    veg[i]=c===1?0.75+m[i]*0.2:c===3?0.6:c===2?0.38+m[i]*0.3:c===4?0.06:0.02;
+  }
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    const l=e[y*W+Math.max(0,x-1)],r=e[y*W+Math.min(W-1,x+1)],u=e[Math.max(0,y-1)*W+x],d=e[Math.min(H-1,y+1)*W+x];
+    shade[i]=clamp(1+((l-r)+(u-d))*7,0.62,1.35);}
+  // cities
+  const cityD=new Float32Array(N).fill(1e9);
+  const cities=[];
+  for(let k=0;k<400&&cities.length<(mars?0:3);k++){const i=Math.floor(rand()*N);if(h[i]>0.03&&h[i]<0.3&&cls[i]!==5)cities.push([i%W,Math.floor(i/W),2+rand()*3])}
+  // fires
+  const ign=new Float32Array(N).fill(9);
+  const igs=[];
+  const nf=Math.round((3+rand()*4)*fireAmp);
+  for(let k=0;k<600&&igs.length<nf;k++){const i=Math.floor(rand()*N);if((cls[i]===2||cls[i]===1||cls[i]===3)&&m[i]<0.6)igs.push([i%W,Math.floor(i/W),0.42+rand()*0.3,8+rand()*22,0.11+rand()*0.12])}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    for(const c of cities){const d=Math.hypot(x-c[0],y-c[1])+noise(x/4+9,y/4+9)*4;if(d/c[2]<cityD[i])cityD[i]=d/c[2]}
+    const burnable=(cls[i]===1||cls[i]===2||cls[i]===3)&&m[i]<0.66;
+    if(burnable)for(const g of igs){const d=Math.hypot(x-g[0],y-g[1]);const j=noise(x/5+30,y/5+30);
+      if(d<g[3]*(0.6+j*0.8)){const ti=g[2]+d/g[3]*g[4]+j*0.03;if(ti<ign[i])ign[i]=ti}}
+  }
+  const seed=hashStr(key);
+  let lat=((seed%14000)/100)-70,lon=(((seed>>>8)%36000)/100)-180;
+  if(/lisbon|lisboa/.test(key)){lat=38.9;lon=-9.6}
+  const disp=name.trim().replace(/\b\w/g,c=>c.toUpperCase());
+  world={e,m,h,cls,veg,shade,cityD,ign,sea,floodAmp,cold,mars,lat,lon,name:disp,ph:rand()};
+  computeSeries();
+}
+
+// per-cell state at time t -> globals
+let sC,sN,sF,sW,sU;
+function season(t){return 0.5+0.5*Math.sin(2*Math.PI*(t-0.3))}
+function floodLevel(t){const w=world;return w.floodAmp*(gauss(t,0.1+w.ph*0.1,0.05)*0.7+gauss(t,0.86,0.045))}
+function state(i,t,se,fl){
+  const w=world;let c=w.cls[i];
+  sU=false;sF=0;sW=false;
+  if(c!==0&&c!==5&&w.cityD[i]<1+t*1.6){c=6;sU=true}
+  const hh=w.h[i];
+  if(c!==0&&hh<0.11*fl&&w.m[i]>0.25)sW=true;
+  if(c!==0&&w.ign[i]<2){const dt=t-w.ign[i];if(dt>=0&&dt<0.035)sF=2;else if(dt>=0.035)sF=1}
+  let n;
+  if(c===0)n=-0.3;
+  else if(c===6)n=0.08;
+  else{
+    const sea=c===3?Math.pow(se,1.6):c===1?0.75+0.25*se:0.35+0.65*se;
+    n=w.veg[i]*sea;
+    if(w.cold)n*=0.5+0.5*se;
+    if(sF===2)n=0.02;else if(sF===1)n=Math.min(n,0.05+(t-w.ign[i])*1.2*w.veg[i]);
+  }
+  if(sW)n=-0.15;
+  sC=c;sN=n;
+}
+const STEPS=96;let series=null;
+function computeSeries(){
+  const s={ndvi:[],fires:[],floods:[],land:[]};
+  for(let k=0;k<=STEPS;k++){const t=k/STEPS,se=season(t),fl=floodLevel(t);
+    let land=0,nd=0,fi=0,wf=0,ub=0;
+    for(let i=0;i<N;i++){if(world.cls[i]===0)continue;state(i,t,se,fl);land++;nd+=sN;if(sF===2)fi++;if(sW)wf++;if(sU)ub++}
+    land=Math.max(1,land);
+    s.ndvi.push(nd/land);s.fires.push(fi);s.floods.push(wf/land*100);s.land.push(ub/land*100);
+  }
+  series=s;
+}
+
+// ---------- map rendering ----------
+const map=document.getElementById('map'),mctx=map.getContext('2d');
+const off=document.createElement('canvas');off.width=W;off.height=H;const octx=off.getContext('2d');
+const img=octx.createImageData(W,H),D=img.data;
+const LC=[[59,111,216],[31,122,50],[166,217,106],[242,208,74],[240,224,176],[250,250,250],[224,65,47]];
+function ndviCol(n){ // brown -> yellow -> green
+  if(n<0)return [70,110,190];
+  const stops=[[0,[150,105,60]],[0.2,[210,180,110]],[0.4,[220,220,90]],[0.6,[110,190,70]],[0.85,[20,110,40]],[1,[5,70,25]]];
+  for(let k=1;k<stops.length;k++)if(n<=stops[k][0]){const a=stops[k-1],b=stops[k],f=(n-a[0])/(b[0]-a[0]);return [a[1][0]+(b[1][0]-a[1][0])*f,a[1][1]+(b[1][1]-a[1][1])*f,a[1][2]+(b[1][2]-a[1][2])*f]}
+  return [5,70,25];
+}
+function trueCol(c,i,se){
+  const w=world;
+  if(w.mars)return [190+w.e[i]*50,90+w.e[i]*40,50];
+  switch(c){
+    case 0:{const d=w.e[i]/w.sea;return [20+d*40,60+d*80,130+d*80]}
+    case 1:return w.cold?[200,210,205]:[40+20*(1-se),100+20*se,45];
+    case 2:return w.cold?[225,230,232]:[150+40*(1-se),165+15*se,85];
+    case 3:return [170+50*(1-se),170+25*se,80];
+    case 4:return w.cold?[235,240,245]:[220,200,145];
+    case 5:return [235,235,238];
+    case 6:return [150,148,150];
+  }
+}
+function renderMap(now){
+  const w=world,t=T,se=season(t),fl=floodLevel(t);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x;state(i,t,se,fl);
+    let col=trueCol(sC,i,se);
+    if(L.land)col=LC[sC];
+    if(L.ndvi&&!w.mars){const nc=ndviCol(sN);const a=L.land?0.55:0.88;col=[col[0]*(1-a)+nc[0]*a,col[1]*(1-a)+nc[1]*a,col[2]*(1-a)+nc[2]*a]}
+    let r=col[0],g=col[1],b=col[2];
+    if(sC!==0){const s=w.shade[i];r*=s;g*=s;b*=s}
+    if(L.floods&&sW){if((x+y)%4===0){r=20;g=60;b=200}else{r=r*0.2+40;g=g*0.2+120;b=255}}
+    if(L.fires&&sF){if(sF===2){const f=Math.random();r=255;g=f<0.5?70+f*120:200+f*55;b=f<0.15?60:20}else{r=r*0.25+30;g=g*0.25+22;b=b*0.25+20}}
+    const o=i*4;D[o]=r;D[o+1]=g;D[o+2]=b;D[o+3]=255;
+  }
+  octx.putImageData(img,0,0);
+  const cw=map.width,ch=map.height;
+  mctx.imageSmoothingEnabled=false;
+  mctx.drawImage(off,0,0,cw,ch);
+  // satellite pass
+  const per=7000,p=((now%per)/per)*1.4-0.2;
+  const sx=p*cw,dpr=cw/map.clientWidth;
+  const ang=0.18;
+  mctx.save();
+  mctx.translate(sx,0);mctx.rotate(ang);
+  const g=mctx.createLinearGradient(-40*dpr,0,40*dpr,0);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');
+  mctx.fillStyle=g;mctx.fillRect(-40*dpr,-50*dpr,80*dpr,ch*1.4);
+  mctx.restore();
+  // satellite glyph
+  const gy=ch*0.12+((now%per)/per)*ch*0.5;
+  drawSat(sx-Math.tan(ang)*gy, gy, dpr, now);
+  // compass + scale
+  mctx.save();mctx.fillStyle='#fff';mctx.strokeStyle='#1d1b19';mctx.lineWidth=2*dpr;
+  const cx=cw-26*dpr,cy=ch-30*dpr;
+  mctx.beginPath();mctx.moveTo(cx,cy-16*dpr);mctx.lineTo(cx+8*dpr,cy+8*dpr);mctx.lineTo(cx,cy+3*dpr);mctx.lineTo(cx-8*dpr,cy+8*dpr);mctx.closePath();mctx.fill();mctx.stroke();
+  mctx.font=`bold ${13*dpr}px sans-serif`;mctx.textAlign='center';mctx.fillStyle='#fff';mctx.strokeText('N',cx,cy-20*dpr);mctx.fillText('N',cx,cy-20*dpr);
+  mctx.restore();
+  // pin
+  if(pin){const px=(pin.x+0.5)/W*cw,py=(pin.y+0.5)/H*ch;mctx.save();mctx.strokeStyle='#fff';mctx.lineWidth=3*dpr;
+    mctx.beginPath();mctx.rect(px-7*dpr,py-7*dpr,14*dpr,14*dpr);mctx.stroke();mctx.strokeStyle='#1f5fd6';mctx.lineWidth=1.5*dpr;mctx.stroke();mctx.restore();
+    updateInsp();}
+}
+function drawSat(x,y,dpr,now){
+  mctx.save();mctx.translate(x,y);mctx.rotate(Math.sin(now/700)*0.15);mctx.scale(dpr,dpr);
+  mctx.fillStyle='#1f5fd6';mctx.strokeStyle='#1d1b19';mctx.lineWidth=1.5;
+  for(const s of[-1,1]){mctx.fillRect(s>0?7:-25,-5,18,10);mctx.strokeRect(s>0?7:-25,-5,18,10);
+    mctx.beginPath();mctx.moveTo(s>0?13:-19,-5);mctx.lineTo(s>0?13:-19,5);mctx.moveTo(s>0?19:-13,-5);mctx.lineTo(s>0?19:-13,5);mctx.stroke();}
+  mctx.fillStyle='#ffd23a';mctx.fillRect(-7,-7,14,14);mctx.strokeRect(-7,-7,14,14);
+  mctx.beginPath();mctx.moveTo(0,7);mctx.lineTo(0,12);mctx.stroke();
+  mctx.restore();
+}
+
+// ---------- inspector ----------
+const insp=document.getElementById('insp'),mapwrap=document.getElementById('mapwrap');
+map.addEventListener('click',ev=>{
+  const r=map.getBoundingClientRect();
+  const x=Math.floor((ev.clientX-r.left)/r.width*W),y=Math.floor((ev.clientY-r.top)/r.height*H);
+  if(pin&&Math.abs(pin.x-x)<3&&Math.abs(pin.y-y)<3){pin=null;insp.style.display='none';return}
+  pin={x:clamp(x,0,W-1),y:clamp(y,0,H-1)};insp.style.display='block';updateInsp();
+});
+function updateInsp(){
+  if(!pin)return;const w=world,i=pin.y*W+pin.x;state(i,T,season(T),floodLevel(T));
+  const lat=(w.lat-pin.y*0.012).toFixed(3),lon=(w.lon+pin.x*0.012).toFixed(3);
+  let status='';
+  if(sF===2)status='🔥 <b style="color:#e2412a">ON FIRE!</b>';
+  else if(sF===1)status='⬛ burn scar';
+  else if(sW)status='🌊 <b style="color:#2f7bff">flooded</b>';
+  else if(sU)status='🏙️ city is here';
+  else if(sC===0)status='🐟 fish territory';
+  else if(sN>0.6)status='🌳 very green';
+  else status='🙂 all calm';
+  insp.innerHTML=`<b>${lat}°, ${lon}°</b><br>${world.mars?'Regolith':CLS[sC]} · NDVI ${sN.toFixed(2)}<br>${status}`;
+  const r=map.getBoundingClientRect(),wr=mapwrap.getBoundingClientRect();
+  let px=r.left-wr.left+(pin.x+0.5)/W*r.width+12,py=r.top-wr.top+(pin.y+0.5)/H*r.height+12;
+  const iw=insp.offsetWidth,ih=insp.offsetHeight;
+  if(px+iw>wr.width-6)px-=iw+24;if(py+ih>wr.height-6)py-=ih+24;
+  insp.style.left=px+'px';insp.style.top=py+'px';
+}
+
+// ---------- chart ----------
+const chart=document.getElementById('chart'),cctx=chart.getContext('2d');
+const SER=[['ndvi','#1e9447','NDVI'],['fires','#e2412a','🔥'],['floods','#2f7bff','🌊'],['land','#f2a33a','🏙️']];
+function jit(k,s){return Math.sin(k*12.9898+s*78.233)*0.9}
+function renderChart(){
+  const dpr=window.devicePixelRatio||1,cw=chart.width,ch=chart.height;
+  cctx.clearRect(0,0,cw,ch);
+  const pl=6*dpr,pr=6*dpr,pt=10*dpr,pb=20*dpr,gw=cw-pl-pr,gh=ch-pt-pb;
+  cctx.font=`${11*dpr}px "Comic Sans MS",cursive`;cctx.fillStyle='#777';cctx.textAlign='center';
+  for(let mth=0;mth<12;mth++){cctx.fillText(MONTHS[mth][0],pl+(mth+0.5)/12*gw,ch-5*dpr)}
+  cctx.strokeStyle='rgba(0,0,0,.15)';cctx.lineWidth=1*dpr;cctx.setLineDash([3*dpr,5*dpr]);
+  cctx.beginPath();cctx.moveTo(pl,pt+gh);cctx.lineTo(pl+gw,pt+gh);cctx.stroke();cctx.setLineDash([]);
+  const act=SER.filter(s=>L[s[0]]);
+  if(!act.length){cctx.fillStyle='#999';cctx.font=`italic ${16*dpr}px "Comic Sans MS",cursive`;cctx.fillText('tick a layer to see its pulse ↑',cw/2,ch/2);}
+  act.forEach(([k,col],si)=>{
+    const arr=series[k];let mn=Math.min(...arr),mx=Math.max(...arr);
+    if(k==='ndvi'){mn=Math.min(mn,0);mx=Math.max(mx,0.8)}
+    if(mx-mn<1e-6){mx=mn+1}
+    const pts=arr.map((v,j)=>[pl+j/STEPS*gw,pt+gh-(v-mn)/(mx-mn)*gh*0.92-gh*0.04+jit(j,si)*dpr]);
+    for(const pass of[0,1]){
+      cctx.strokeStyle=col;cctx.lineWidth=(pass?1.2:3.5)*dpr;cctx.lineCap='round';cctx.lineJoin='round';
+      cctx.beginPath();pts.forEach((p,j)=>{const y=p[1]+(pass?2.2*dpr:0);j?cctx.lineTo(p[0],y):cctx.moveTo(p[0],y)});cctx.stroke();
+    }
+    const j=T*STEPS,j0=Math.floor(j),j1=Math.min(STEPS,j0+1),f=j-j0;
+    const y=pts[j0][1]*(1-f)+pts[j1][1]*f;
+    cctx.fillStyle='#fff';cctx.strokeStyle=col;cctx.lineWidth=3*dpr;cctx.beginPath();cctx.arc(pl+T*gw,y,5*dpr,0,7);cctx.fill();cctx.stroke();
+  });
+  const x=pl+T*gw;cctx.strokeStyle='#1d1b19';cctx.lineWidth=2*dpr;cctx.setLineDash([6*dpr,4*dpr]);
+  cctx.beginPath();cctx.moveTo(x,pt-6*dpr);cctx.lineTo(x,pt+gh);cctx.stroke();cctx.setLineDash([]);
+  cctx.font=`${16*dpr}px sans-serif`;cctx.fillText('🛰️',x,pt+4*dpr);
+}
+function interp(arr){const j=T*STEPS,j0=Math.floor(j),j1=Math.min(STEPS,j0+1),f=j-j0;return arr[j0]*(1-f)+arr[j1]*f}
+function updateVals(){
+  const v=[];
+  if(L.ndvi)v.push(`<span style="color:#1e9447">NDVI ${interp(series.ndvi).toFixed(2)}</span>`);
+  if(L.fires)v.push(`<span style="color:#e2412a">🔥 ${Math.round(interp(series.fires))} px</span>`);
+  if(L.floods)v.push(`<span style="color:#2f7bff">🌊 ${interp(series.floods).toFixed(1)}%</span>`);
+  if(L.land)v.push(`<span style="color:#c77a10">🏙️ ${interp(series.land).toFixed(1)}%</span>`);
+  document.getElementById('vals').innerHTML=v.join('');
+  const m=Math.min(11,Math.floor(T*12)),day=Math.max(1,Math.floor((T*12-m)*30)+1);
+  document.getElementById('date').textContent=`${day} ${MONTHS[m]} 2027`;
+}
+let dragging=false;
+function setT(ev){const r=chart.getBoundingClientRect();T=clamp((ev.clientX-r.left-6)/(r.width-12),0,1);}
+chart.addEventListener('pointerdown',ev=>{dragging=true;chart.setPointerCapture(ev.pointerId);setPlaying(false);setT(ev)});
+chart.addEventListener('pointermove',ev=>{if(dragging)setT(ev)});
+chart.addEventListener('pointerup',()=>dragging=false);
+chart.addEventListener('pointercancel',()=>dragging=false);
+const playBtn=document.getElementById('play');
+function setPlaying(p){playing=p;playBtn.textContent=p?'❚❚':'▶'}
+playBtn.onclick=()=>setPlaying(!playing);
+
+// ---------- layers ----------
+function updateLegend(){
+  const lg=[];
+  if(L.ndvi)lg.push('<span>🌱 NDVI: brown→green</span>');
+  if(L.fires)lg.push('<span>🔥 hotspots · ⬛ scars</span>');
+  if(L.floods)lg.push('<span>🌊 flood water</span>');
+  if(L.land)lg.push('<span>🟩forest 🟨crop 🟥urban</span>');
+  document.getElementById('legend').innerHTML=lg.join('');
+  const any=L.ndvi||L.fires||L.floods||L.land;
+  document.getElementById('bigMAP').style.opacity=any?0:0.9;
+}
+document.querySelectorAll('.lyr input').forEach(inp=>inp.addEventListener('change',()=>{
+  L[inp.dataset.l]=inp.checked;
+  document.getElementById('tip').textContent=inp.checked?TIPS[inp.dataset.l]:'Tick a layer. Drag the time series. Tap the map to poke a pixel.';
+  if(inp.checked&&inp.dataset.l==='fires'&&!playing&&(T<0.4||T>0.85)){T=0.55}
+  updateLegend();
+}));
+
+// ---------- search ----------
+const RANDOM=['Lisbon','Atlantis','Amazon','Sahara','Greenland','Mars','Null Island','Narnia','Middle of Nowhere','Grandma\'s garden','Mordor-ish','Svalbard','Borneo','Gobi','Maldives','Mount Doom','Pizza Island'];
+let busy=false;
+function go(name){
+  if(busy)return;name=(name||'').trim();
+  if(!name||name==='?')name=RANDOM[Math.floor(Math.random()*RANDOM.length)];
+  busy=true;const rt=document.getElementById('retask');
+  document.getElementById('retaskTxt').textContent=`retasking satellite to ${name}…`;
+  rt.classList.add('on');pin=null;insp.style.display='none';
+  setTimeout(()=>{gen(name);document.getElementById('place').textContent='📍 '+world.name+(world.mars?' (wrong planet?)':'');
+    setTimeout(()=>{rt.classList.remove('on');busy=false},350)},850);
+}
+document.getElementById('sf').addEventListener('submit',ev=>{ev.preventDefault();const q=document.getElementById('q');go(q.value);q.blur()});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{document.getElementById('q').value=b.dataset.q==='?'?'':b.dataset.q;go(b.dataset.q)});
+
+// ---------- login (no logins, just fun) ----------
+const SATS=['Sentinel-Smiley','Landsat-Lol','Sputnik-42','CubeSat Carl','Orbit Olga','Pixel Pete','Swath Sally'];
+document.getElementById('login').onclick=()=>{
+  const n=SATS[Math.floor(Math.random()*SATS.length)];
+  document.getElementById('mtxt').innerHTML=`No passwords in orbit!<br>You are now logged in as<br><b style="font-size:24px;color:#1f5fd6">${n}</b><br><small>(nothing saved, nobody tracked)</small>`;
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('login').textContent='👋 '+n;
+};
+document.getElementById('mok').onclick=()=>document.getElementById('modal').classList.remove('on');
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')});
+
+// ---------- sizing & loop ----------
+function resize(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  map.width=Math.round(map.clientWidth*dpr);map.height=Math.round(map.clientHeight*dpr);
+  chart.width=Math.round(chart.clientWidth*(window.devicePixelRatio||1));chart.height=Math.round(chart.clientHeight*(window.devicePixelRatio||1));
+}
+window.addEventListener('resize',resize);
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(playing){T+=dt/24;if(T>1)T-=1}
+  renderMap(now);renderChart();updateVals();
+  requestAnimationFrame(loop);
+}
+gen('Lisbon');updateLegend();resize();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Orbit Tap · Satellite Scan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050821;color:#e9f7ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;font-weight:800;font-size:16px;pointer-events:none;text-shadow:0 2px 8px #000}
+#hud span{background:rgba(10,20,50,.6);border:1px solid rgba(120,220,255,.35);padding:6px 12px;border-radius:999px;white-space:nowrap}
+#hud #combo{color:#ffd166;min-width:4px}
+#panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(5,8,33,.62);text-align:center;padding:24px}
+#panel h1{font-size:clamp(34px,9vw,64px);letter-spacing:.05em;color:#7ef0ff;text-shadow:0 0 18px #2bd4ff}
+#panel p{max-width:340px;line-height:1.5;opacity:.92}
+#panel b{color:#ffd166}
+#panel button{font:inherit;font-weight:800;font-size:20px;padding:14px 36px;border-radius:999px;border:0;background:linear-gradient(90deg,#ffd166,#ff7aa2);color:#1a0f2e;cursor:pointer;box-shadow:0 8px 24px rgba(255,122,162,.35)}
+#panel button:active{transform:scale(.97)}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <span id="time">60s</span>
+  <span id="score">0</span>
+  <span id="combo"></span>
+</div>
+
+<div id="panel">
+  <h1 id="ptitle">ORBIT TAP</h1>
+  <p id="ptext">Satellites are photographing the planet. Tap the glowing city lights before they fade. Tap a satellite for a <b>x2 boost</b>. You have 60 seconds.</p>
+  <button id="pbtn">Launch</button>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const hudTime = document.getElementById('time');
+  const hudScore = document.getElementById('score');
+  const hudCombo = document.getElementById('combo');
+  const panel = document.getElementById('panel');
+  const ptitle = document.getElementById('ptitle');
+  const ptext = document.getElementById('ptext');
+  const pbtn = document.getElementById('pbtn');
+
+  const TAU = Math.PI * 2;
+  const D2R = Math.PI / 180;
+  const GAME_TIME = 60;
+
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 100, OR = 100;
+  let rot = 0, T = 0, last = performance.now();
+  let state = 'menu', tLeft = GAME_TIME, score = 0, combo = 0, best = 0, towns = 0;
+  let spawnT = 0, boostUntil = 0;
+  let pings = [], pops = [];
+
+  const stars = Array.from({ length: 160 }, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 1.3 + 0.2, p: Math.random() * TAU
+  }));
+
+  // Rough continents as [lat, lon, latRadius, lonRadius] in degrees. Drawn as hand-made blobs.
+  const CONT = [
+    [45, -100, 20, 30], [60, -120, 12, 14], [-15, -60, 22, 14], [-5, -50, 10, 12],
+    [5, 20, 18, 14], [0, 25, 8, 10], [50, 15, 8, 18], [30, 80, 18, 28],
+    [60, 100, 14, 30], [20, 60, 8, 8], [0, 105, 12, 16], [-25, 135, 8, 12],
+    [-30, 22, 10, 6], [72, -40, 8, 18], [-75, 0, 6, 50]
+  ];
+  const COLS = ['#4fd18b', '#3fbf7f', '#7ae3a6'];
+  const continents = CONT.map(([la, lo, lar, lor], i) => ({
+    la: la * D2R, lo: lo * D2R, lar: lar * D2R, lor: lor * D2R, s: i * 1.7, col: COLS[i % 3]
+  }));
+
+  const SATS = [
+    { k: 0.80, inc: 0.50, sp: 0.55, ph: 0.0 },
+    { k: 0.92, inc: 1.15, sp: 0.42, ph: 2.1 },
+    { k: 1.02, inc: -0.75, sp: 0.33, ph: 4.2 }
+  ];
+
+  // Globe projection. Rotation is around the vertical axis.
+  function proj(lat, lon) {
+    const dl = lon - rot;
+    const cl = Math.cos(lat);
+    return { x: cl * Math.sin(dl), y: Math.sin(lat), z: cl * Math.cos(dl) };
+  }
+
+  function satPos(s) {
+    const a = s.ph + T * s.sp;
+    const r = OR * s.k;
+    return {
+      x: cx + r * Math.cos(a),
+      y: cy - r * Math.sin(a) * Math.cos(s.inc),
+      z: Math.sin(a) * Math.sin(s.inc)
+    };
+  }
+
+  function drawContinent(c) {
+    const cen = proj(c.la, c.lo);
+    if (cen.z < -0.35) return;
+    ctx.beginPath();
+    const N = 28;
+    for (let k = 0; k <= N; k++) {
+      const t = (k / N) * TAU;
+      const w = 1 + 0.16 * Math.sin(3 * t + c.s) + 0.08 * Math.sin(5 * t + c.s * 2);
+      const lat = c.la + Math.sin(t) * c.lar * w;
+      const lon = c.lo + Math.cos(t) * c.lor * w;
+      const p = proj(lat, lon);
+      if (p.z < 0) { // pin back-side points to the limb so shapes don't mirror
+        const L = Math.hypot(p.x, p.y) || 1;
+        p.x /= L; p.y /= L;
+      }
+      const sx = cx + p.x * R, sy = cy - p.y * R;
+      if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = c.col;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawSat(p, s, front) {
+    const boosted = T < boostUntil;
+    ctx.save();
+    ctx.globalAlpha = front ? 1 : 0.35;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(T * 0.6 + s.ph);
+    if (boosted) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 16; }
+    ctx.fillStyle = '#dfe8ff';
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.fillStyle = '#3d7bff';
+    ctx.fillRect(-19, -4, 12, 8);
+    ctx.fillRect(7, -4, 12, 8);
+    ctx.strokeStyle = '#dfe8ff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-19, -4, 12, 8);
+    ctx.strokeRect(7, -4, 12, 8);
+    ctx.restore();
+  }
+
+  function spawnPing() {
+    const lat = (Math.random() * 2 - 1) * 1.0;
+    const lon = rot + (Math.random() * 2 - 1) * 1.1; // keep it on the visible side
+    pings.push({ lat, lon, life: 3.6, max: 3.6, hit: false });
+  }
+
+  function addPop(x, y, t, c, life) {
+    pops.push({ x, y, t, c, life, max: life });
+  }
+
+  function startGame() {
+    state = 'play';
+    tLeft = GAME_TIME; score = 0; combo = 0; towns = 0;
+    pings = []; pops = []; boostUntil = 0; spawnT = 0.6;
+    panel.classList.add('hidden');
+  }
+
+  function endGame() {
+    state = 'over';
+    best = Math.max(best, score);
+    ptitle.textContent = 'Scan complete!';
+    ptext.innerHTML = 'You lit up <b>' + towns + '</b> city lights for <b>' + score + '</b> points.<br>' +
+      'Best this visit: <b>' + best + '</b><br><br>' +
+      'Fun fact: satellites really do photograph cities at night from orbit.';
+    pbtn.textContent = 'Scan again';
+    panel.classList.remove('hidden');
+  }
+
+  function update(dt) {
+    rot += dt * 0.12;
+    T += dt;
+
+    if (state === 'play') {
+      tLeft -= dt;
+      if (tLeft <= 0) { tLeft = 0; endGame(); }
+
+      spawnT -= dt;
+      if (state === 'play' && spawnT <= 0 && pings.length < 7) {
+        spawnPing();
+        spawnT = Math.max(0.5, 1.25 - (GAME_TIME - tLeft) / 70);
+      }
+
+      for (const q of pings) q.life -= dt;
+      pings = pings.filter(q => {
+        if (q.life <= 0) {
+          if (!q.hit) combo = 0; // a missed light breaks the combo
+          return false;
+        }
+        return true;
+      });
+    }
+
+    for (const p of pops) { p.life -= dt; p.y -= 40 * dt; }
+    pops = pops.filter(p => p.life > 0);
+
+    hudTime.textContent = Math.ceil(tLeft) + 's';
+    hudScore.textContent = score;
+    const parts = [];
+    if (T < boostUntil) parts.push('⚡ x2');
+    if (combo > 1) parts.push('combo ' + combo);
+    hudCombo.textContent = parts.join('  ');
+  }
+
+  function drawPing(q) {
+    const p = proj(q.lat, q.lon);
+    if (p.z < 0.08) return;
+    const x = cx + p.x * R, y = cy - p.y * R;
+    const f = Math.min(1, q.life / 1.2);
+    const pulse = (Math.sin((q.max - q.life) * 7) + 1) / 2;
+    ctx.globalAlpha = 0.35 + 0.65 * f;
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, TAU);
+    ctx.fillStyle = '#ffd166';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(x, y, 12 + pulse * 10, 0, TAU);
+    ctx.strokeStyle = 'rgba(255,209,102,.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Space background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#050821');
+    bg.addColorStop(1, '#101a4a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const s of stars) {
+      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * 0.8 + s.p));
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Satellites behind the planet
+    for (const s of SATS) {
+      const p = satPos(s);
+      if (p.z <= 0) drawSat(p, s, false);
+    }
+
+    // Atmosphere glow
+    const ag = ctx.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 1.18);
+    ag.addColorStop(0, 'rgba(90,200,255,.45)');
+    ag.addColorStop(1, 'rgba(90,200,255,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.18, 0, TAU);
+    ctx.fill();
+
+    // Ocean
+    const og = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+    og.addColorStop(0, '#2f8ae8');
+    og.addColorStop(1, '#0b2b6e');
+    ctx.fillStyle = og;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.fill();
+
+    // Land
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.clip();
+    for (const c of continents) drawContinent(c);
+    ctx.restore();
+
+    // Shading
+    const sh = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.2, cx, cy, R);
+    sh.addColorStop(0, 'rgba(255,255,255,0.12)');
+    sh.addColorStop(0.7, 'rgba(0,0,0,0)');
+    sh.addColorStop(1, 'rgba(0,4,30,0.6)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.fill();
+
+    // Orbit tracks
+    ctx.setLineDash([4, 7]);
+    ctx.strokeStyle = 'rgba(180,230,255,.22)';
+    ctx.lineWidth = 1;
+    for (const s of SATS) {
+      ctx.beginPath();
+      for (let k = 0; k <= 120; k++) {
+        const a = (k / 120) * TAU;
+        const r = OR * s.k;
+        const x = cx + r * Math.cos(a);
+        const y = cy - r * Math.sin(a) * Math.cos(s.inc);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // City lights
+    for (const q of pings) drawPing(q);
+
+    // Satellites in front
+    for (const s of SATS) {
+      const p = satPos(s);
+      if (p.z > 0) drawSat(p, s, true);
+    }
+
+    // Pop-ups
+    for (const p of pops) {
+      const k = p.life / p.max;
+      ctx.globalAlpha = Math.max(0, k);
+      if (p.ring) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 8 + 30 * (1 - k), 0, TAU);
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.c;
+        ctx.font = '800 22px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.t, p.x, p.y);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Taps: satellites boost, city lights score
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play') return;
+    const x = e.clientX, y = e.clientY;
+
+    for (const s of SATS) {
+      const p = satPos(s);
+      if (Math.hypot(p.x - x, p.y - y) < 28) {
+        boostUntil = T + 4;
+        addPop(x, y, 'BOOST x2!', '#ffd166', 1.1);
+        return;
+      }
+    }
+
+    let target = null, bd = Math.max(34, R * 0.12);
+    for (const q of pings) {
+      if (q.hit) continue;
+      const p = proj(q.lat, q.lon);
+      if (p.z < 0.08) continue;
+      const d = Math.hypot(cx + p.x * R - x, cy - p.y * R - y);
+      if (d < bd) { bd = d; target = q; }
+    }
+
+    if (target) {
+      target.hit = true;
+      pings = pings.filter(q => q !== target);
+      combo++;
+      towns++;
+      const pts = (10 + Math.min(combo, 10) * 5) * (T < boostUntil ? 2 : 1);
+      score += pts;
+      addPop(x, y, '+' + pts, '#7ef0ff', 1);
+      pops.push({ x, y, ring: true, c: '#7ef0ff', life: 0.5, max: 0.5 });
+    } else {
+      combo = 0;
+    }
+  });
+
+  pbtn.addEventListener('click', startGame);
+  pbtn.addEventListener('pointerdown', e => e.stopPropagation());
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    cx = W * 0.5;
+    cy = H * 0.46;
+    R = Math.min(W * 0.4, H * 0.3);
+    OR = Math.min(W * 0.46, H * 0.4);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0105</div></body>
+</html>

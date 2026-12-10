@@ -1,0 +1,22 @@
+{
+  "run": "pet",
+  "exists": true,
+  "bytes": 24021,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 4,
+    "cost_usd": 0.5136745999999999,
+    "models": [
+      "opus"
+    ],
+    "result": "I built **SATAGOTCHI** from the drawing as `index.html`. It's a single file with all CSS and JS inline and no network calls. I didn't open it in a browser, so I haven't seen it running on a phone or a laptop.\n\n**Main screen (left box on the sheet):**\n- **The pet:** the yellow satellite with the `^ ^` face circles a hatched blue \"earth\" on the dashed orbit. It's labelled \"its me!!\" and talks in red speech bubbles (\"hungry for sun…\", \"my lens is smudgy\"). Its face changes with its mood: `^ ^`, `- -`, `@ @`, `T T`.\n- **Bars:** the green **battery** and red **happy** bars go down over time and bli"
+  },
+  "seconds": 126,
+  "pass": true
+}

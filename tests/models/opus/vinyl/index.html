@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE EARTH IS A RECORD</title>
+<style>
+  :root{
+    --ink:#1b1b1b; --paper:#fbf8f1; --red:#e0392b; --blue:#1f5fd6; --orange:#f0860c; --green:#1f8a3c; --purple:#6a3fc4;
+    --hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Marker Felt","Comic Neue",cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--hand);overflow-x:hidden}
+  body{
+    background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(80,120,200,.06) 31px 32px);
+    display:flex;justify-content:center;
+  }
+  #app{width:100%;max-width:560px;padding:10px 12px 70px;display:flex;flex-direction:column;align-items:stretch;user-select:none;-webkit-user-select:none}
+  h1{margin:6px 0 0;font-size:clamp(26px,8.4vw,44px);letter-spacing:1px;font-weight:700;transform:rotate(-1.5deg);line-height:1.05;text-align:center}
+  #stage{position:relative;width:100%;aspect-ratio:1/1;touch-action:none}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas.grab{cursor:grabbing}
+  #drop{
+    position:absolute;right:2%;top:40%;transform:rotate(-8deg);
+    font-family:var(--hand);font-size:clamp(17px,5.2vw,28px);color:var(--orange);font-weight:700;
+    background:rgba(251,248,241,.85);border:2.5px solid var(--orange);border-radius:14px 10px 16px 9px;padding:4px 10px;line-height:1.05;
+    cursor:pointer;box-shadow:3px 3px 0 rgba(240,134,12,.35);transition:transform .15s;
+  }
+  #drop:active{transform:rotate(-8deg) scale(.94)}
+  #drop.on{color:#fff;background:var(--orange)}
+  #readout{margin-top:2px;font-size:clamp(14px,4vw,18px);text-align:center;min-height:1.4em}
+  #readout b{color:var(--blue)}
+  .notes{padding-right:84px}
+  .spin{color:var(--green);font-size:clamp(16px,4.8vw,22px);display:flex;align-items:center;gap:8px;margin:6px 0 2px}
+  .spin svg{flex:0 0 auto}
+  .legend{color:var(--purple);font-size:clamp(14px,4.2vw,19px);margin:4px 0}
+  .tip{color:#555;font-size:clamp(12px,3.6vw,15px);margin:4px 0}
+  .tip span{color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>THE EARTH IS A RECORD</h1>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <button id="drop">DROP<br>THE NEEDLE</button>
+  </div>
+  <div id="readout">needle up · silence in orbit</div>
+  <div class="notes">
+    <div class="spin">
+      <svg width="74" height="18" viewBox="0 0 74 18"><path d="M72 10 L6 9 M16 2 L5 9 L16 16" fill="none" stroke="#1f8a3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      spin it with ur finger
+    </div>
+    <div class="legend">each satellite = a note ♫ &nbsp;night side = slow</div>
+    <div class="tip">tap a groove to <span>launch a sat</span> · tap a sat to deorbit it · flick hard to scratch</div>
+  </div>
+</div>
+<script>
+(()=>{
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const dropBtn=document.getElementById('drop'), readout=document.getElementById('readout');
+let W=0, DPR=1;
+const TAU=Math.PI*2;
+const wrap=a=>{a=(a+Math.PI)%TAU; if(a<0)a+=TAU; return a-Math.PI;};
+
+// ---------- geometry (in units of canvas width) ----------
+const C={x:.42,y:.5}, R=.385;
+const ORB=[.40,.52,.64,.76,.88];          // satellite lanes (fraction of R)
+const EARTH_R=.2;
+const PIV={x:.92,y:.07};
+const E0={x:.83,y:.64}, H0={x:.72,y:.69}; // dropped pose: elbow, head
+const REST=-0.36;                          // arm rotation when lifted
+let armA=REST, dropped=false;
+
+function rotAround(p,a){const dx=p.x-PIV.x,dy=p.y-PIV.y,c=Math.cos(a),s=Math.sin(a);return{x:PIV.x+dx*c-dy*s,y:PIV.y+dx*s+dy*c};}
+function headPos(){return rotAround(H0,armA);}
+function needleAngle(){const h=headPos();return Math.atan2(h.y-C.y,h.x-C.x);}
+function headOnRecord(){const h=headPos();return Math.hypot(h.x-C.x,h.y-C.y)<R*0.98;}
+
+// ---------- grooves (sketchy, precomputed) ----------
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};}
+const rr=rnd(42);
+const grooves=[];
+[.24,.30,.36,.46,.58,.70,.82,.94,1.0].forEach((f,i)=>{
+  for(let k=0;k<(f>.9?2:2);k++){
+    const pts=[],n=90,ph1=rr()*TAU,ph2=rr()*TAU,a1=.006+rr()*.01,a2=.004+rr()*.006,off=(k?1:-1)*(.004+rr()*.006);
+    const start=rr()*TAU, len=TAU*(k? .92+rr()*.12 : 1.02);
+    for(let j=0;j<=n;j++){const t=start+len*j/n;pts.push([t,f+off+a1*Math.sin(t*2+ph1)+a2*Math.sin(t*3+ph2)]);}
+    grooves.push({pts,w:k?1.1:1.6});
+  }
+});
+// stars in the night half (record frame angles PI..2PI)
+const stars=[];for(let i=0;i<46;i++){const a=Math.PI+.08+rr()*(Math.PI-.16),r=.27+rr()*.7;stars.push({a,r,s:.5+rr()*1.3,tw:rr()*TAU});}
+// continents on Earth (blobs)
+const blobs=[];for(let i=0;i<7;i++)blobs.push({a:rr()*TAU,r:rr()*.6,s:.18+rr()*.25,sq:.5+rr()*.6});
+
+// ---------- satellites ----------
+let sats=[];let satId=1;
+function addSat(lane,a){sats.push({id:satId++,lane,a:((a%TAU)+TAU)%TAU,pop:0,cool:0});}
+[[4,3.75],[3,5.6],[2,0.25],[1,4.9],[4,1.95],[3,2.6],[0,1.2]].forEach(([l,a])=>addSat(l,a));
+const isNight=a=>{a=((a%TAU)+TAU)%TAU;return a>Math.PI;};
+
+// ---------- audio ----------
+let AC=null, master, scratchG, scratchF, crackleG;
+const SCALE=[84,81,79,76,72]; // inner lanes = higher notes (pentatonic)
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function initAudio(){
+  if(AC){if(AC.state==='suspended')AC.resume();return;}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  AC=new A();
+  master=AC.createGain();master.gain.value=.7;
+  const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+  // noise buffer
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n1=AC.createBufferSource();n1.buffer=buf;n1.loop=true;
+  scratchF=AC.createBiquadFilter();scratchF.type='bandpass';scratchF.Q.value=2.5;scratchF.frequency.value=800;
+  scratchG=AC.createGain();scratchG.gain.value=0;
+  n1.connect(scratchF);scratchF.connect(scratchG);scratchG.connect(master);n1.start();
+  // crackle: sparse clicks
+  const cb=AC.createBuffer(1,len,AC.sampleRate),cd=cb.getChannelData(0);
+  for(let i=0;i<len;i++)cd[i]=Math.random()<.0006?(Math.random()*2-1):(Math.random()*2-1)*.02;
+  const n2=AC.createBufferSource();n2.buffer=cb;n2.loop=true;
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1500;
+  crackleG=AC.createGain();crackleG.gain.value=0;
+  n2.connect(hp);hp.connect(crackleG);crackleG.connect(master);n2.start();
+}
+function playNote(lane,night,speed){
+  if(!AC)return;
+  const t=AC.currentTime, m=SCALE[lane]-(night?12:0), f=mtof(m);
+  const out=AC.createGain();out.connect(master);
+  const vol=Math.min(1,.35+Math.abs(speed)*.08);
+  if(!night){
+    // bright daylight pluck
+    const o1=AC.createOscillator(),o2=AC.createOscillator();
+    o1.type='triangle';o2.type='sine';o1.frequency.value=f;o2.frequency.value=f*2;
+    const g2=AC.createGain();g2.gain.value=.25;
+    o1.connect(out);o2.connect(g2);g2.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.32*vol,t+.006);
+    out.gain.exponentialRampToValueAtTime(.001,t+.6);
+    o1.start(t);o2.start(t);o1.stop(t+.65);o2.stop(t+.65);
+  }else{
+    // night side: slow, warbly, record-slowing-down
+    const o1=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter();
+    o1.type='sawtooth';o2.type='sine';lp.type='lowpass';lp.frequency.value=900;
+    o1.frequency.setValueAtTime(f,t);o1.frequency.exponentialRampToValueAtTime(f*.84,t+1.8);
+    o2.frequency.setValueAtTime(f*1.003,t);o2.frequency.exponentialRampToValueAtTime(f*.84,t+1.8);
+    const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=4.5;lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o1.frequency);
+    o1.connect(lp);o2.connect(lp);lp.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.22*vol,t+.25);
+    out.gain.exponentialRampToValueAtTime(.001,t+2.1);
+    [o1,o2,lfo].forEach(o=>{o.start(t);o.stop(t+2.2);});
+  }
+}
+
+// ---------- state ----------
+let rot=0, omega=0, holding=false, notes=0, lastMsg='';
+const MOTOR=2.1; // rad/s (clockwise)
+const ripples=[];
+
+function resize(){
+  const r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=r.width;cv.width=Math.round(W*DPR);cv.height=Math.round(W*DPR);
+}
+window.addEventListener('resize',resize);resize();
+
+function setDropped(v){
+  dropped=v;dropBtn.classList.toggle('on',v);
+  dropBtn.innerHTML=v?'LIFT<br>THE NEEDLE':'DROP<br>THE NEEDLE';
+  if(!v){readout.innerHTML='needle up · silence in orbit';}
+  else readout.innerHTML='♪ the planet is spinning…';
+}
+dropBtn.addEventListener('click',e=>{initAudio();setDropped(!dropped);});
+
+// ---------- input ----------
+let pid=null, downP=null, downT=0, lastA=0, lastT=0, moved=0, onHead=false;
+function local(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/W,y:(e.clientY-r.top)/W};}
+cv.addEventListener('pointerdown',e=>{
+  initAudio();
+  const p=local(e);
+  const h=headPos();
+  onHead=Math.hypot(p.x-h.x,p.y-h.y)<.07;
+  const dr=Math.hypot(p.x-C.x,p.y-C.y);
+  if(!onHead && dr>R*1.05)return;
+  pid=e.pointerId;cv.setPointerCapture(pid);
+  downP=p;downT=performance.now();moved=0;
+  lastA=Math.atan2(p.y-C.y,p.x-C.x);lastT=downT;
+  if(!onHead){holding=true;cv.classList.add('grab');}
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pid)return;
+  const p=local(e);moved=Math.max(moved,Math.hypot(p.x-downP.x,p.y-downP.y)*W);
+  if(onHead)return;
+  const a=Math.atan2(p.y-C.y,p.x-C.x),now=performance.now();
+  const da=wrap(a-lastA),dt=Math.max(.008,(now-lastT)/1000);
+  // only spin if finger isn't right at the spindle
+  if(Math.hypot(p.x-C.x,p.y-C.y)>.03){
+    rot+=da;const v=da/dt;omega=omega*.5+v*.5;
+  }
+  lastA=a;lastT=now;
+});
+function endPtr(e){
+  if(e.pointerId!==pid)return;
+  pid=null;cv.classList.remove('grab');
+  const p=local(e),quick=performance.now()-downT<400&&moved<10;
+  if(onHead){ if(quick)setDropped(!dropped); onHead=false; return;}
+  holding=false;
+  if(performance.now()-lastT>80)omega*=.2; // finger stopped before lifting
+  if(quick)tapRecord(p);
+}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+
+function tapRecord(p){
+  const dx=p.x-C.x,dy=p.y-C.y,d=Math.hypot(dx,dy)/R,wa=Math.atan2(dy,dx);
+  // hit a satellite?
+  let best=null,bd=1e9;
+  for(const s of sats){const sp=satPos(s);const dd=Math.hypot(sp.x-p.x,sp.y-p.y);if(dd<bd){bd=dd;best=s;}}
+  if(best&&bd<.045){
+    sats=sats.filter(s=>s!==best);const sp=satPos(best);
+    ripples.push({x:sp.x,y:sp.y,t:0,col:'120,120,120',big:1});
+    flash(`🛰 SAT-${best.id} deorbited`);return;
+  }
+  if(d<EARTH_R/R*1.05||d>1.02){return;}
+  let lane=0,ld=9;ORB.forEach((o,i)=>{if(Math.abs(o-d)<ld){ld=Math.abs(o-d);lane=i;}});
+  if(sats.length>=24){flash('orbit is full! deorbit some sats');return;}
+  const s={id:satId++,lane,a:(((wa-rot)%TAU)+TAU)%TAU,pop:1,cool:0};sats.push(s);
+  const sp=satPos(s);ripples.push({x:sp.x,y:sp.y,t:0,col:'31,95,214',big:1});
+  flash(`🚀 SAT-${s.id} launched · ${isNight(s.a)?'night side (slow)':'day side'}`);
+  if(AC)playNote(lane,isNight(s.a),1);
+}
+function flash(m){readout.innerHTML=m;lastMsg=m;}
+
+function satPos(s){const a=s.a+rot,r=ORB[s.lane]*R;return{x:C.x+Math.cos(a)*r,y:C.y+Math.sin(a)*r};}
+
+// ---------- loop ----------
+let prevT=performance.now();
+const NOTE_NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function frame(now){
+  const dt=Math.min(.05,(now-prevT)/1000);prevT=now;
+  // arm animation
+  const target=dropped?0:REST;armA+=(target-armA)*(1-Math.exp(-dt*5));
+  const down=dropped&&Math.abs(armA)<.02&&headOnRecord();
+  // physics
+  const rotPrev=rot;
+  if(!holding){
+    const tgt=dropped?MOTOR:0,k=dropped?1.6:.7;
+    omega+=(tgt-omega)*(1-Math.exp(-dt*k));
+    omega=Math.max(-28,Math.min(28,omega));
+    rot+=omega*dt;
+  }else{
+    // holding: decay measured velocity if finger is still
+    if(now-lastT>60)omega*=Math.exp(-dt*12);
+  }
+  // triggers
+  if(down){
+    const phi=needleAngle();
+    const delta=rot-rotPrev;
+    if(Math.abs(delta)<Math.PI){
+      for(const s of sats){
+        s.cool-=dt;
+        const d0=wrap(s.a+rotPrev-phi),d1=wrap(s.a+rot-phi);
+        if(((d0<0&&d1>=0)||(d0>0&&d1<=0))&&Math.abs(d1-d0)<Math.PI&&s.cool<=0){
+          s.cool=.06;s.pop=1;const night=isNight(s.a);
+          playNote(s.lane,night,Math.abs(omega));notes++;
+          const sp=satPos(s);ripples.push({x:sp.x,y:sp.y,t:0,col:night?'250,210,80':'31,95,214',big:night?1.6:1});
+          const m=SCALE[s.lane]-(night?12:0);
+          readout.innerHTML=`♪ <b>SAT-${s.id}</b> → ${NOTE_NAMES[m%12]}${Math.floor(m/12)-1} ${night?'🌙 slooow':'☀️'} · ${notes} notes`;
+        }
+      }
+    }
+  }
+  // sound beds
+  if(AC){
+    const sp=Math.abs(omega);
+    const scr=down&&holding?Math.min(.5,sp/10)*.5:0;
+    scratchG.gain.setTargetAtTime(scr,AC.currentTime,.03);
+    scratchF.frequency.setTargetAtTime(300+sp*160,AC.currentTime,.03);
+    crackleG.gain.setTargetAtTime(down&&sp>.2?.5:0,AC.currentTime,.1);
+  }
+  for(const s of sats)s.pop=Math.max(0,s.pop-dt*3);
+  for(let i=ripples.length-1;i>=0;i--){ripples[i].t+=dt;if(ripples[i].t>1)ripples.splice(i,1);}
+  draw(now/1000,down);
+  requestAnimationFrame(frame);
+}
+
+// ---------- drawing ----------
+const FF=getComputedStyle(document.body).fontFamily;
+function ftext(s,x,y,size,bold,font){ctx.save();ctx.translate(x,y);ctx.scale(size/100,size/100);ctx.font=(bold?'bold ':'')+'100px '+(font||FF);ctx.fillText(s,0,0);ctx.restore();}
+function draw(t,down){
+  const S=W*DPR;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,S,S);
+  ctx.setTransform(S,0,0,S,0,0); // unit = canvas width
+  const px=1/S;
+  ctx.lineCap='round';ctx.lineJoin='round';
+
+  ctx.save();ctx.translate(C.x,C.y);ctx.rotate(rot);
+  // disc paper
+  ctx.beginPath();ctx.arc(0,0,R*1.0,0,TAU);ctx.fillStyle='#fffdf8';ctx.fill();
+  // night half
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*1.0,Math.PI,TAU);ctx.closePath();
+  const ng=ctx.createRadialGradient(0,0,R*.2,0,0,R);ng.addColorStop(0,'rgba(28,34,90,.30)');ng.addColorStop(1,'rgba(28,34,90,.16)');
+  ctx.fillStyle=ng;ctx.fill();
+  // stars
+  for(const st of stars){
+    const a=st.a,r=st.r*R,tw=.5+.5*Math.sin(t*3+st.tw);
+    ctx.fillStyle=`rgba(255,230,120,${.35+.55*tw})`;
+    ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,st.s*1.6*px*DPR,0,TAU);ctx.fill();
+  }
+  // night / day labels on the disc
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.save();ctx.fillStyle='rgba(28,34,90,.6)';
+  ctx.rotate(-Math.PI/2);ftext('night side',0,-R*.985+.034,.03);ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(240,134,12,.75)';
+  ctx.rotate(Math.PI/2);ftext('day side ☀',0,-R*.985+.034,.03);ctx.restore();
+  // grooves
+  ctx.strokeStyle='#161616';
+  for(const g of grooves){
+    ctx.lineWidth=g.w*px*DPR*1.1;ctx.beginPath();
+    g.pts.forEach(([a,f],j)=>{const x=Math.cos(a)*f*R,y=Math.sin(a)*f*R;j?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.stroke();
+  }
+  // "sats" label
+  ctx.save();ctx.rotate(-2.55);ctx.fillStyle='#1f5fd6';
+  ftext('sats',0,-R*.9,.03);ctx.restore();
+  // Earth label
+  const ER=EARTH_R*R;
+  ctx.beginPath();for(let j=0;j<=40;j++){const a=j/40*TAU,w=ER*(1+.025*Math.sin(a*5+1));j?ctx.lineTo(Math.cos(a)*w,Math.sin(a)*w):ctx.moveTo(Math.cos(a)*w,Math.sin(a)*w);}
+  ctx.closePath();ctx.fillStyle='#e0392b';ctx.fill();
+  ctx.save();ctx.clip();
+  ctx.fillStyle='rgba(150,25,15,.45)';
+  for(const b of blobs){ctx.beginPath();ctx.ellipse(Math.cos(b.a)*b.r*ER,Math.sin(b.a)*b.r*ER,b.s*ER,b.s*ER*b.sq,b.a,0,TAU);ctx.fill();}
+  ctx.fillStyle='rgba(20,20,60,.35)';ctx.fillRect(-ER,-ER,2*ER,ER);
+  ctx.restore();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ftext('EARTH',0,ER*.05,ER*.42,true);
+  // spindle
+  ctx.beginPath();ctx.arc(0,0,.006,0,TAU);ctx.fillStyle='#fbf8f1';ctx.fill();ctx.lineWidth=1.2*px*DPR;ctx.strokeStyle='#222';ctx.stroke();
+  ctx.restore();
+
+  // needle shadow line on record (where notes trigger)
+  if(down){
+    const phi=needleAngle();
+    ctx.save();ctx.strokeStyle='rgba(240,134,12,.28)';ctx.lineWidth=.006;ctx.setLineDash([.008,.01]);
+    ctx.beginPath();ctx.moveTo(C.x+Math.cos(phi)*R*.3,C.y+Math.sin(phi)*R*.3);ctx.lineTo(C.x+Math.cos(phi)*R,C.y+Math.sin(phi)*R);ctx.stroke();ctx.restore();
+  }
+
+  // satellites
+  for(const s of sats){
+    const p=satPos(s),night=isNight(s.a),sz=.021*(1+s.pop*.6),ang=s.a+rot+Math.PI/2;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);
+    if(night){ctx.shadowColor='rgba(255,215,90,.9)';ctx.shadowBlur=(6+s.pop*20)*DPR;}
+    else if(s.pop>0){ctx.shadowColor='rgba(31,95,214,.9)';ctx.shadowBlur=s.pop*20*DPR;}
+    // panels
+    ctx.strokeStyle='#1f5fd6';ctx.lineWidth=.004;ctx.beginPath();ctx.moveTo(-sz*1.25,0);ctx.lineTo(sz*1.25,0);ctx.stroke();
+    ctx.fillStyle='#1f5fd6';
+    ctx.beginPath();ctx.moveTo(-sz/2+.002,-sz/2);ctx.lineTo(sz/2,-sz/2+.002);ctx.lineTo(sz/2-.001,sz/2);ctx.lineTo(-sz/2,sz/2-.002);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  // ripples
+  for(const r of ripples){
+    ctx.strokeStyle=`rgba(${r.col},${1-r.t})`;ctx.lineWidth=.004*(1-r.t)+.001;
+    ctx.beginPath();ctx.arc(r.x,r.y,.015+r.t*.07*r.big,0,TAU);ctx.stroke();
+    // little music note floating
+    ctx.fillStyle=`rgba(${r.col},${1-r.t})`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ftext('♪',r.x+.02,r.y-.03-r.t*.06,.035,false,'serif');
+  }
+
+  // tonearm
+  const E=rotAround(E0,armA),H=headPos();
+  ctx.lineWidth=.011;ctx.strokeStyle='#1b1b1b';
+  ctx.beginPath();ctx.moveTo(PIV.x,PIV.y);ctx.lineTo(E.x,E.y);ctx.lineTo(H.x,H.y);ctx.stroke();
+  // pivot counterweight
+  ctx.save();ctx.translate(PIV.x,PIV.y);ctx.rotate(.5+armA);ctx.fillStyle='#1b1b1b';
+  ctx.fillRect(-.028,-.024,.056,.046);ctx.restore();
+  // "needle" label
+  ctx.save();const mx=(PIV.x+E.x)/2+.03,my=(PIV.y+E.y)/2-.08;ctx.translate(mx,my);
+  ctx.rotate(Math.atan2(E.y-PIV.y,E.x-PIV.x));ctx.fillStyle='#1b1b1b';
+  ctx.textAlign='center';ctx.textBaseline='middle';ftext('needle',0,0,.026);ctx.restore();
+  // head (orange cartridge)
+  const hang=Math.atan2(H.y-E.y,H.x-E.x);
+  ctx.save();ctx.translate(H.x,H.y);ctx.rotate(hang);
+  const bob=dropped&&down?Math.sin(t*40)*.0012*Math.min(1,Math.abs(omega)):0;
+  ctx.translate(0,bob);
+  if(!dropped){ctx.shadowColor='rgba(240,134,12,.8)';ctx.shadowBlur=(8+6*Math.sin(t*4))*DPR;}
+  ctx.fillStyle='#f0860c';ctx.strokeStyle='#1b1b1b';ctx.lineWidth=.004;
+  ctx.fillRect(-.03,-.02,.042,.04);ctx.strokeRect(-.03,-.02,.042,.04);
+  ctx.restore();
+}
+requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0103</div></body>
+</html>

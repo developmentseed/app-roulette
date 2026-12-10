@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Nata from Space</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fffaf0;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#222;overflow:hidden;touch-action:none}
+#app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto;padding:8px 10px 64px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,6vw,46px);color:#f28c1a;font-style:italic;letter-spacing:1px;line-height:1}
+.sub{font-size:clamp(13px,3vw,18px);transform:rotate(-3deg)}
+#wrap{position:relative;flex:1;min-height:0;margin:8px 0;border:4px solid #222;border-radius:4px;background:#fff;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.box{border:3px solid #222;border-radius:4px;padding:4px 12px;font-size:clamp(20px,5vw,32px);white-space:nowrap}
+.hint{flex:1;text-align:center;font-size:clamp(13px,3.2vw,20px)}
+#ov{position:absolute;inset:0;background:rgba(255,250,240,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
+#ov h2{margin:0;font-size:clamp(22px,5vw,34px);color:#6a35c9;font-weight:600}
+#ov p{margin:0;font-size:clamp(15px,3.5vw,22px)}
+button{font:inherit;font-size:clamp(20px,4.5vw,28px);background:#f28c1a;color:#fff;border:3px solid #222;border-radius:30px;padding:8px 28px;cursor:pointer}
+button:active{transform:scale(.95)}
+</style></head><body>
+<div id="app">
+<header><h1>NATA FROM SPACE</h1><span class="sub">you are a satellite!</span></header>
+<div id="wrap"><canvas id="c"></canvas>
+<div id="ov"><div style="font-size:60px">🛰️</div><h2>you are a satellite!</h2><p>Natas are hiding on the map.<br>Clouds move → and hide them. Find 10 in 45 s.</p><button id="go">launch</button></div></div>
+<div class="bar"><div class="box"><span id="cnt">0</span> / 10 🥧</div><div class="hint" id="hint">tap to zoom + find natas</div><div class="box">⏱ <span id="tm">0:45</span></div></div>
+</div>
+<script>
+const W=600,H=520,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let S=1,OX=0,OY=0,DPR=1;
+function resize(){const r=cv.parentNode.getBoundingClientRect();DPR=window.devicePixelRatio||1;cv.width=r.width*DPR;cv.height=r.height*DPR;
+ S=Math.min(r.width/W,r.height/H);OX=(r.width-W*S)/2;OY=(r.height-H*S)/2}
+addEventListener('resize',resize);resize();
+const seaY=x=>420+Math.sin(x/90)*14+Math.sin(x/37)*5-(x>430?(x-430)/6:0);
+let natas,clouds,found,tLeft,running=false,cam={z:1,x:W/2,y:H/2,tz:1,tx:W/2,ty:H/2},last=0,pops=[],tapFx=null;
+function start(){
+ natas=[];
+ while(natas.length<10){const x=40+Math.random()*(W-80),y=40+Math.random()*(seaY(x)-80);
+  if(natas.every(n=>Math.hypot(n.x-x,n.y-y)>55))natas.push({x,y,got:false});}
+ clouds=[{x:150,y:90,rx:95,ry:48,v:14},{x:430,y:230,rx:85,ry:55,v:22},{x:-60,y:330,rx:70,ry:38,v:30}];
+ // make sure at least a few natas start under clouds
+ [0,1,2].forEach(i=>{const c=clouds[i%2];natas[i].x=c.x+(Math.random()-.5)*c.rx;natas[i].y=Math.min(c.y+(Math.random()-.5)*c.ry,seaY(natas[i].x)-30)});
+ found=0;tLeft=45;running=true;cam.tz=1;cam.tx=W/2;cam.ty=H/2;cam.z=1;cam.x=W/2;cam.y=H/2;
+ $('ov').style.display='none';upd();
+}
+function upd(){$('cnt').textContent=found;const t=Math.max(0,Math.ceil(tLeft));$('tm').textContent='0:'+String(t).padStart(2,'0')}
+function covered(x,y){return clouds.some(c=>((x-c.x)/c.rx)**2+((y-c.y)/c.ry)**2<0.85)}
+function end(){running=false;cam.tz=1;cam.tx=W/2;cam.ty=H/2;
+ const o=$('ov');o.style.display='flex';
+ o.innerHTML='<div style="font-size:60px">'+(found>=10?'🏆':'🛰️')+'</div><h2>time is up!</h2><p style="color:#6a35c9;font-size:clamp(18px,4.2vw,28px)">“your satellite found '+found+' natas = '+(found*0.2).toFixed(1)+' kcal of science”</p><button id="go">again</button>';
+ $('go').onclick=start}
+$('go').onclick=start;
+function toWorld(px,py){// screen css px -> world
+ const r=cv.getBoundingClientRect(),sx=px-r.left,sy=py-r.top;
+ const vx=(sx-OX)/S,vy=(sy-OY)/S;
+ return{x:cam.x+(vx-W/2)/cam.z,y:cam.y+(vy-H/2)/cam.z}}
+cv.addEventListener('pointerdown',e=>{
+ if(!running)return;e.preventDefault();
+ const p=toWorld(e.clientX,e.clientY);
+ if(cam.tz>1){
+  const n=natas.find(n=>!n.got&&Math.hypot(n.x-p.x,n.y-p.y)<26&&!covered(n.x,n.y));
+  if(n){n.got=true;found++;pops.push({x:n.x,y:n.y,t:0});upd();$('hint').textContent=['yum!','nata!','pastel de nata ✓','crispy!'][found%4];
+   if(found>=10){tLeft=Math.max(tLeft,0.01);setTimeout(end,600)}}
+  else if(Math.hypot(p.x-cam.x,p.y-cam.y)>0){ if(natas.some(n=>!n.got&&Math.hypot(n.x-p.x,n.y-p.y)<26&&covered(n.x,n.y)))$('hint').textContent='cloud in the way!';else $('hint').textContent='tap to zoom + find natas'}
+  cam.tz=1;cam.tx=W/2;cam.ty=H/2;
+ }else{cam.tz=2.6;cam.tx=Math.max(W/5.2,Math.min(W-W/5.2,p.x));cam.ty=Math.max(H/5.2,Math.min(H-H/5.2,p.y));$('hint').textContent='tap a nata!'}
+});
+function wob(a,b){return Math.sin(a*12.9+b*7.3)*3}
+function draw(){
+ const w=cv.width/DPR,h=cv.height/DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);
+ ctx.translate(OX,OY);ctx.scale(S,S);
+ ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+ ctx.translate(W/2,H/2);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle='#fbf6e6';ctx.fillRect(-10,-10,W+20,H+20);
+ // streets
+ ctx.strokeStyle='#555';ctx.lineWidth=1.6;
+ for(let i=0;i<5;i++){const y=40+i*85;ctx.beginPath();ctx.moveTo(10,y+wob(i,0));ctx.lineTo(W-10,y+wob(i,5)+i*2);ctx.stroke()}
+ for(let i=0;i<9;i++){const x=40+i*65;ctx.beginPath();ctx.moveTo(x+wob(i,1),10);ctx.lineTo(x+wob(i,2)-i*1.5,seaY(x)+4);ctx.stroke()}
+ // sea
+ ctx.beginPath();ctx.moveTo(-10,H+10);for(let x=-10;x<=W+10;x+=10)ctx.lineTo(x,seaY(x));ctx.lineTo(W+10,H+10);ctx.closePath();
+ ctx.fillStyle='#e9f1ff';ctx.fill();ctx.save();ctx.clip();
+ ctx.strokeStyle='#1f55d0';ctx.lineWidth=2;ctx.beginPath();
+ for(let x=-200;x<W+200;x+=9){ctx.moveTo(x,H+10);ctx.lineTo(x+120,380)}ctx.stroke();ctx.restore();
+ ctx.beginPath();for(let x=-10;x<=W+10;x+=10)x<0?ctx.moveTo(x,seaY(x)):ctx.lineTo(x,seaY(x));ctx.strokeStyle='#1f55d0';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='italic 30px cursive';ctx.fillText('sea',300,480);
+ // bridge
+ ctx.strokeStyle='#e0302a';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(135,seaY(135)-30);ctx.lineTo(148,H-30);ctx.moveTo(160,seaY(160)-30);ctx.lineTo(172,H-30);ctx.stroke();
+ ctx.fillStyle='#e0302a';ctx.font='15px cursive';ctx.fillText('bridge',110,seaY(135)-36);
+ // natas
+ const t=performance.now()/1000;
+ for(const n of natas){if(n.got)continue;
+  const r=10+Math.sin(t*3+n.x)*1;
+  ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fillStyle='#ffc21a';ctx.fill();ctx.strokeStyle='#f28c1a';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(n.x,n.y,r*.5,0,7);ctx.fillStyle='#f26a1a';ctx.fill();
+  if(cam.z>1.5&&!covered(n.x,n.y)){ctx.fillStyle='#f28c1a';ctx.font='11px cursive';ctx.fillText('nata!',n.x+12,n.y-10)}}
+ for(const p of pops){ctx.globalAlpha=Math.max(0,1-p.t);ctx.fillStyle='#6a35c9';ctx.font='bold 18px cursive';ctx.fillText('+1',p.x-8,p.y-14-p.t*30);ctx.globalAlpha=1}
+ // clouds
+ for(const c of clouds){
+  ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,7);ctx.fillStyle='#c9d0d6';ctx.fill();ctx.strokeStyle='#8a9a9a';ctx.lineWidth=2.5;ctx.stroke();
+  if(c.rx>80){ctx.fillStyle='#3c4a60';ctx.font='italic 17px cursive';ctx.fillText('CLOUDS move →',c.x-c.rx*.6,c.y+5)}}
+ // zoom reticle
+ if(cam.tz>1){ctx.setTransform(1,0,0,1,0,0)}
+}
+function loop(ts){
+ const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(running){tLeft-=dt;if(tLeft<=0){tLeft=0;upd();end()}else upd();}
+ if(clouds)for(const c of clouds){c.x+=c.v*dt;if(c.x-c.rx>W+10)c.x=-c.rx-10}
+ const k=1-Math.pow(.0005,dt);
+ cam.z+=(cam.tz-cam.z)*k;cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;
+ pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<1);
+ if(!natas){natas=[];clouds=[{x:150,y:90,rx:95,ry:48,v:14},{x:430,y:230,rx:85,ry:55,v:22}]}
+ draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script><div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by @natafan42 · built by a robot · SAT-0102</div></body></html>

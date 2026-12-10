@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 165937,
+  "total_cost_usd": 0.6291014,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 18709,
+    "cache_read_input_tokens": 121407,
+    "cache_creation_input_tokens": 28825
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 18709,
+      "cacheReadInputTokens": 121407,
+      "cacheCreationInputTokens": 28825,
+      "webSearchRequests": 0,
+      "costUSD": 0.6291014,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5981,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 28825,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "The drawing frame on sheet **SAT-0105** was completely blank, and no GitHub handle was written. I took the blank sheet as the drawing and built `index.html` around it. I haven't opened it in a browser or run it, so it's untested.\n\n**The idea, \"100% Cloud Cover\":** from a satellite, a blank white frame looks like a sky full of cloud. So the empty dotted sheet becomes the cloud layer, and something is hidden underneath.\n\n- **Start screen:** a copy of the sheet's frame, with the orange HUMAN.MD tag and blue corner brackets. It says nothing was drawn and that blank means clouds.\n- **The game:** you get one 60-second satellite pass. Rub the clouds away with a finger, or just move the mouse on a laptop, to uncover a randomly generated coastline with sea, fields, forest and mountains. The clouds slowly roll back in.\n- **Six things to find:** a container ship, a waving whale, a wildfire, a crop circle (\"Wasn't us. We're a satellite.\"), a solar farm, and the sheet itself lying in a field with a stick person drawn on it (\"So the sheet wasn't blank. It was just cloudy.\").\n- **What you see while playing:** the timer, a count of things found, and how much of the sky is still covered. Each find pops up a yellow caption and the phone vibrates.\n- **The end:** the clouds clear to show the whole map, with anything you missed marked. You get a score card and a title, from \"Still Overcast\" up to \"Clear-Sky Legend\".\n\nIt's all in one file with nothing loaded from the network; the map and every object are drawn on a canvas in the page. It works with touch on a phone held upright and with a mouse on a laptop. The corner credit reads \"drawn by a human \u00b7 built by an agent \u00b7 SAT-0105\".",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 135754,
+  "total_cost_usd": 0.5349668,
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 15566,
+    "cache_read_input_tokens": 97154,
+    "cache_creation_input_tokens": 25523
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 8,
+      "outputTokens": 15566,
+      "cacheReadInputTokens": 97154,
+      "cacheCreationInputTokens": 25523,
+      "webSearchRequests": 0,
+      "costUSD": 0.5349668,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2996,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 25523,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **SATAGOTCHI** from the drawing on sheet SAT-0101: a satellite pet you look after, which takes photos of Lisbon. It's all in one file, `index.html`, with no network use. I haven't opened it in a browser, so I haven't seen it run on a phone or a laptop.\n\n**Screen 1: the pet**\n- **The orbit:** a yellow satellite with a `^ ^` face circles a blue hatched Earth labelled \"earth\" in green, along the dashed orbit from the sketch. A red speech bubble starts with \"its me!!\".\n- **The bars:** **battery** (green) and **happy** (red) both drain over time.\n- **The face changes with its mood:** `^ ^` when happy, `\u2022 \u2022` when so-so, `; ;` when sad, `- -` when sleepy, `@ @` when the lens is dirty.\n- **FEED SUN:** a sun appears and sunbeams fly into the satellite. Battery goes up.\n- **WIPE LENS:** a sponge scrubs the satellite. The camera gets dirtier over time and after each photo, and smudges show on the lens.\n- **SNAP LISBON!:** a camera flash, then it moves to the photo screen. Each photo uses some battery.\n\n**Screen 2: \"your photo :)\"**\n- **The photo:** a pixel-art satellite view of Lisbon, made from scratch each time. It shows the Tagus as the drawn blue river line, the hatched blue squares from the sketch, the Atlantic, the green Monsanto park, the Baixa street grid and the red 25 de Abril bridge.\n- **What makes a photo good or bad:**\n  - A dirty lens makes it blockier and smudged.\n  - Low battery makes it darker.\n  - Snapping while the red Lisbon dot is facing you gives fewer clouds.\n  - Each photo gets a rating, from \"blurry blob\" up to \"PERFECT PASS \u2605\".\n- **The captions:** \"pixely is ok! its from space\" sits under the photo, then \"+ fun fact about lisbon\" with a different fact each time. I wrote the 12 facts from my own knowledge, so they're worth a quick check before the booth.\n- **again!** goes back to the pet.\n\n**If you ignore it:** when battery or happy stays at zero for a few seconds, the satellite spirals off into space. The screen then shows \"if you ignore it, it drifts off into space :(\" and a \"call it back \u260e\" button that starts over.\n\nThe corner credit reads \"drawn by @orbit-ola \u00b7 built by an agent \u00b7 SAT-0101\".",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 153959,
+  "total_cost_usd": 0.6549484000000001,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 17225,
+    "cache_read_input_tokens": 41042,
+    "cache_creation_input_tokens": 37777
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 6,
+      "outputTokens": 17225,
+      "cacheReadInputTokens": 41042,
+      "cacheCreationInputTokens": 37777,
+      "webSearchRequests": 0,
+      "costUSD": 0.6549484000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4843,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 37777,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built Satagotchi as a single file, `index.html`. I haven't opened it in a browser or on a phone, so I haven't watched it run or checked the layout.\n\n**Main screen:** It follows your drawing: the hatched blue Earth labelled \"earth\" inside a dashed orbit, and the yellow satellite with blue solar panels and a `^ ^` face that says \"its me!!\". It flies around the orbit, passing behind Earth and then in front of it. Below are the green **battery** bar and red **happy** bar, which both go down over time.\n- **FEED SUN**: a sun appears and sends photons to the satellite. Battery goes up.\n- **WIPE LENS**: a cloth wipes the satellite's lens and the dirt falls off. The lens gets dirty again slowly over time.\n- **SNAP LISBON!**: a beam points at a small red \"lisbon\" dot on the turning Earth, the screen flashes white, and the second screen slides in.\n\n**\"your photo :)\" screen:** It shows a pixel-art picture of Lisbon from above. You can see the Tagus river, terracotta roofs, the red 25 de Abril bridge, the Vasco da Gama bridge, Monsanto park and Cristo Rei.\n- The pixel count depends on how you've looked after it. A clean lens with a full battery gives sharp pixels. A dirty lens gives coarse pixels and brown smudges, and low battery makes the picture darker. Sometimes a cloud gets in the way.\n- Under the picture it says \"pixely is ok! its from space\", then \"+ fun fact about lisbon\" with a different fact each time, then a green **again!** button.\n\n**Drifting off:** As in your note, if nobody taps anything for about 9 seconds, or battery or happy reaches zero, the satellite starts spiralling outward. It wobbles and shrinks and says \"heyyy... i'm drifting!!\". If you keep ignoring it, it's gone: \"it drifted off into space :(\". A \"\ud83d\udce1 radio it back\" button brings it back.\n\nThe face and speech bubble react to its state (sleepy, sad, can't see, happy). It uses handwriting-style system fonts and nothing loads from the network. The bottom-right corner is left empty for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

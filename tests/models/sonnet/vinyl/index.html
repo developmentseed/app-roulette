@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>The Earth Is a Record</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fbf7ee;color:#111;font-family:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;overflow:hidden;touch-action:none}
+body{display:flex;flex-direction:column;align-items:center;padding:8px 8px 56px}
+h1{margin:4px 0 0;font-size:clamp(20px,5.5vw,38px);font-style:italic;letter-spacing:1px;text-align:center}
+#wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+canvas{max-width:100%;max-height:100%;touch-action:none;cursor:grab}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#drop{font:inherit;font-weight:bold;font-size:clamp(18px,5vw,28px);color:#f08a00;background:#fff;border:3px solid #f08a00;border-radius:14px;padding:6px 16px;cursor:pointer;transform:rotate(-3deg)}
+#drop.on{background:#f08a00;color:#fff}
+.hint{color:#139447;font-size:clamp(13px,3.6vw,18px)}
+.note{color:#6a3fc2;font-size:clamp(12px,3.3vw,17px);text-align:center;max-width:80vw}
+.sats{color:#1c5ad8;font-size:14px}
+</style></head><body>
+<h1>THE EARTH IS A RECORD</h1>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div class="row"><button id="drop">DROP THE NEEDLE</button></div>
+<div class="hint">← spin it with ur finger (tap a groove = new sat)</div>
+<div class="note">each satellite = a note 🎵 night side = slow</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let S=600,dpr=1;
+function fit(){const w=document.getElementById('wrap');S=Math.max(240,Math.min(w.clientWidth,w.clientHeight));dpr=window.devicePixelRatio||1;cv.width=cv.height=S*dpr;cv.style.width=cv.style.height=S+'px'}
+addEventListener('resize',fit);fit();
+const RINGS=[.2,.3,.4,.52,.64,.76,.88]; // fraction of half-size
+const scale=[880,784,659,587,523,440,392,330,294,262]; // pentatonic-ish high->low
+const noteFor=i=>[784,659,587,523,440,392,330][i];
+let sats=[[0,2.4],[1,.5],[3,3.9],[4,5.2],[5,2.0],[2,4.6],[6,1.1]].map(([r,a])=>({r,a,flash:0,last:a}));
+let spin=0.6,rot=0,down=false,arm=0,dragging=false,lastAng=0,lastT=0,pend=0;
+let ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function ping(f,night){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),v=ac.createGain();
+o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.25,t+.01);v.gain.exponentialRampToValueAtTime(.001,t+.7);
+o.connect(v);o2.connect(v);v.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.75);o2.stop(t+.75)}
+function crackle(){if(!ac||!down)return;const t=ac.currentTime,b=ac.createBuffer(1,200,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<200;i++)d[i]=(Math.random()*2-1)*(1-i/200);const s=ac.createBufferSource(),v=ac.createGain();v.gain.value=.05;s.buffer=b;s.connect(v);v.connect(ac.destination);s.start(t)}
+const TAU=Math.PI*2,norm=a=>((a%TAU)+TAU)%TAU;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*S,(e.clientY-r.top)/r.height*S]}
+let moved=0,downPos=null;
+cv.addEventListener('pointerdown',e=>{audio();cv.setPointerCapture(e.pointerId);dragging=true;moved=0;const[x,y]=pos(e);downPos=[x,y];lastAng=Math.atan2(y-S/2,x-S/2);lastT=performance.now();cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=pos(e),a=Math.atan2(y-S/2,x-S/2),now=performance.now();let d=a-lastAng;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;moved+=Math.abs(d);const dt=Math.max(1,now-lastT)/1000;spin=Math.max(-14,Math.min(14,spin*.5+(d/dt)*.5));rot+=d;lastAng=a;lastT=now});
+cv.addEventListener('pointerup',e=>{dragging=false;cv.style.cursor='grab';const[x,y]=pos(e);if(moved<.08&&downPos){const dist=Math.hypot(x-S/2,y-S/2)/(S/2);let bi=-1,bd=.07;RINGS.forEach((r,i)=>{const dd=Math.abs(r-dist);if(dd<bd){bd=dd;bi=i}});if(bi>=0&&sats.length<14){const a=Math.atan2(y-S/2,x-S/2);sats.push({r:bi,a:norm(a),flash:1,last:norm(a)});ping(noteFor(bi))}}});
+const btn=document.getElementById('drop');
+btn.onclick=()=>{audio();down=!down;btn.classList.toggle('on',down);btn.textContent=down?'LIFT THE NEEDLE':'DROP THE NEEDLE'};
+function frame(t){
+ const dtf=1/60;
+ if(!dragging){const base=0.9;spin+=(base-spin)*0.012;}
+ if(!dragging)rot+=spin*dtf;
+ arm+=((down?1:0)-arm)*.08;
+ const cx=S/2,cy=S/2,R=S/2*.94;
+ // satellites
+ for(const s of sats){
+  const night=Math.cos(s.a)<0; // left half = night
+  const k=(night?.3:1)*(1.3-s.r*.1);
+  s.last=s.a;s.a=norm(s.a+spin*dtf*k*(dragging?0.6:1));
+  s.flash*=.92;
+  // crossing needle line at angle 0 (3 o'clock)
+  const crossF=s.last>TAU-1&&s.a<1&&spin>0, crossB=s.last<1&&s.a>TAU-1&&spin<0;
+  if((crossF||crossB)&&arm>.9&&down){s.flash=1;ping(noteFor(s.r)*(night?.5:1));}
+ }
+ if(down&&arm>.9&&Math.random()<.04)crackle();
+ // draw
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+ g.lineCap='round';
+ // record body
+ g.beginPath();g.arc(cx,cy,R,0,TAU);g.fillStyle='#fffdf7';g.fill();
+ // night half shading
+ g.save();g.beginPath();g.arc(cx,cy,R,Math.PI/2,Math.PI*1.5);g.closePath();g.fillStyle='rgba(40,40,110,.13)';g.fill();g.restore();
+ g.strokeStyle='#111';
+ // grooves (wobbly sketch)
+ [...RINGS,.97].forEach((f,i)=>{for(let p=0;p<2;p++){g.beginPath();g.lineWidth=i===7?2.2:1.6;
+  for(let a=0;a<=TAU+.05;a+=.05){const rr=R*f*(1+.008*Math.sin(a*3+i*2+p*1.7+rot*.0)+(p?.006:0));const x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);a?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}});
+ // spinning glints
+ g.save();g.translate(cx,cy);g.rotate(rot);g.strokeStyle='rgba(120,120,120,.35)';g.lineWidth=3;
+ for(let q=0;q<2;q++){g.rotate(Math.PI);g.beginPath();g.arc(0,0,R*.8,.1,.5);g.stroke();g.beginPath();g.arc(0,0,R*.45,.2,.7);g.stroke()}g.restore();
+ // needle line marker
+ g.strokeStyle='rgba(240,138,0,.35)';g.setLineDash([5,6]);g.lineWidth=2;g.beginPath();g.moveTo(cx+R*.16,cy);g.lineTo(cx+R,cy);g.stroke();g.setLineDash([]);
+ // Earth
+ g.save();g.translate(cx,cy);g.rotate(rot);
+ g.beginPath();g.arc(0,0,R*.14,0,TAU);g.fillStyle='#e0382a';g.fill();
+ g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(-R*.04,-R*.05,R*.05,R*.03,.5,0,TAU);g.fill();g.beginPath();g.ellipse(R*.05,R*.05,R*.04,R*.025,-.4,0,TAU);g.fill();
+ g.restore();
+ g.fillStyle='#fff';g.font='italic bold '+Math.round(R*.065)+'px "Segoe Print",cursive';g.textAlign='center';g.textBaseline='middle';g.fillText('EARTH',cx,cy);
+ // sats
+ for(const s of sats){const rr=R*RINGS[s.r],x=cx+rr*Math.cos(s.a),y=cy+rr*Math.sin(s.a),w=R*.055*(1+s.flash*.7);
+  g.save();g.translate(x,y);g.rotate(s.a);
+  if(s.flash>.05){g.fillStyle='rgba(30,90,216,'+s.flash*.35+')';g.beginPath();g.arc(0,0,w*1.8,0,TAU);g.fill()}
+  g.fillStyle='#1c5ad8';g.fillRect(-w/2,-w*.35,w,w*.7);
+  g.fillStyle='#7aa6ff';g.fillRect(-w*1.3,-w*.08,w*.7,w*.16);g.fillRect(w*.6,-w*.08,w*.7,w*.16);
+  g.restore();
+  if(s.flash>.3){g.fillStyle='#6a3fc2';g.font=Math.round(R*.07)+'px sans-serif';g.fillText('♪',x+w,y-w*1.5-(1-s.flash)*20)}}
+ // tonearm
+ const px=cx+R*1.02,py=cy-R*.98; // pivot
+ const restX=cx+R*1.02,restY=cy-R*.55;
+ const sx=cx+R*.98*(1-.0)+0, sy=cy; // stylus on record at needle line
+ const hx=restX+(cx+R*.94-restX)*arm, hy=restY+(cy-restY)*arm;
+ g.strokeStyle='#1d1d1d';g.lineWidth=Math.max(5,R*.02);g.lineJoin='round';
+ g.beginPath();g.moveTo(px,py);g.lineTo(px-(px-hx)*.08+R*.0,hy-(hy-py)*.1);g.lineTo(hx+R*.0,hy-R*.08*(1-arm*0)+0);g.lineTo(hx-R*.07,hy);g.stroke();
+ g.fillStyle='#1d1d1d';g.save();g.translate(px,py);g.rotate(.7);g.fillRect(-R*.035,-R*.035,R*.07,R*.07);g.restore();
+ g.fillStyle='#f08a00';g.strokeStyle='#1d1d1d';g.lineWidth=3;const hw=R*.065;g.fillRect(hx-R*.07-hw,hy-hw*.6,hw,hw*1.2);g.strokeRect(hx-R*.07-hw,hy-hw*.6,hw,hw*1.2);
+ g.save();g.translate(px+4,py+R*.35);g.rotate(Math.PI/2);g.fillStyle='#111';g.font='bold '+Math.round(R*.05)+'px "Segoe Print",cursive';g.fillText('needle',0,0);g.restore();
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script><div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0103</div></body></html>

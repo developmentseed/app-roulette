@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 163617,
+  "total_cost_usd": 0.03036126,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 36535,
+    "cache_read_input_tokens": 42836,
+    "cache_creation_input_tokens": 58324
+  },
+  "modelUsage": {
+    "haiku": {
+      "inputTokens": 6,
+      "outputTokens": 36535,
+      "cacheReadInputTokens": 42836,
+      "cacheCreationInputTokens": 58324,
+      "webSearchRequests": 0,
+      "costUSD": 0.03036126,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 29513,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 58324,
+      "canonicalModel": "haiku",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I wrote `index.html` in the working directory: **NATA FROM SPACE**, a 45-second satellite game built from the drawing. I could not open or test it, because Bash is disabled in this session, so the code is checked by reading only.\n\nWhat the drawing became:\n- **Map:** a sketchy grid, with two grey clouds that drift right. Natas under a cloud are dimmed and can't be tapped.\n- **Natas:** 10 in total, shown as orange pastries. Tapping one collects it. Tapping empty map zooms in, and tapping again zooms out.\n- **Bridge:** tapping the red bridge reveals the faded \"nata\" hidden in the blue river, so the 10th one is collectable.\n- **HUD:** the counter (`3 / 10 \ud83e\udd67`), the hint \"tap to zoom + find natas\", and a 45-second timer (`\u23f1 0:45`). The timer starts on your first tap.\n- **Ending:** when time is up, or when all 10 are found, the purple line reads \"your satellite found N natas = X kcal of science\". I used 0.2 kcal per nata, which gives the drawing's 1.4 for 7. An \"orbit again\" button restarts.\n\nRules followed: one file with inline CSS and JS, no network requests, no storage, touch and mouse input, and a 64px strip at the bottom that is left empty for the credit badge.\n\nChoices I made where the drawing was unclear:\n- The river's faded word is read as \"nata\".\n- The kcal figure uses 0.2 per nata.\n- Natas count as \"natas\" even when there is only one.\n\nPlease open the file in a phone-sized and a laptop-sized browser to check the layout and touch targets, since I could not.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

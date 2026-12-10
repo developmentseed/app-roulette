@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 90922,
+  "total_cost_usd": 0.018517400000000003,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 19638,
+    "cache_read_input_tokens": 42740,
+    "cache_creation_input_tokens": 41352
+  },
+  "modelUsage": {
+    "haiku": {
+      "inputTokens": 6,
+      "outputTokens": 19638,
+      "cacheReadInputTokens": 42740,
+      "cacheCreationInputTokens": 41352,
+      "webSearchRequests": 0,
+      "costUSD": 0.018517400000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 12019,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 41352,
+      "canonicalModel": "haiku",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I wrote `index.html` in the working directory. I could not open it in a browser or run it, because Bash is disabled in this session, so the layout and behaviour are checked by reading the code only.\n\nIt's a satellite pet called SATAGOTCHI, built from the drawing:\n\n- **Home screen:** a hatched blue Earth with a dashed orbit and a yellow satellite, \"its me!!\" label, battery (green) and happy (red) bars, FEED SUN, WIPE LENS and SNAP LISBON! buttons.\n- **Gameplay:** feeding the sun adds battery, wiping the lens clears dust, and snapping costs battery and makes the lens dustier. Battery and happiness drain slowly.\n- **Ignored pet:** after 25 seconds without a tap, the satellite drifts off into space. Tap it, the status line, or any button to bring it back.\n- **Photo screen:** \"your photo :)\" shows a generated pixel mosaic of Lisbon with the Tagus drawn as a blue wave. Dusty lenses add haze and smudges, and low battery darkens the photo. A random Lisbon fact appears under \"+ fun fact about lisbon\", and \"again!\" returns home.\n\nChoices I made where the drawing was unclear:\n- The drawing has no stats logic, so I chose the numbers (drain rates, +30 for feeding, 10 battery to snap).\n- The bottom-right corner is left empty by a 70px bottom padding and a status-text margin.\n- Fonts fall back to system handwriting fonts because web fonts are not allowed.\n- Photos are never stored.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

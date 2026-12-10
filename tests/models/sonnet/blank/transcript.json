@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 40309,
+  "total_cost_usd": 0.16779889999999997,
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 5454,
+    "cache_read_input_tokens": 66469,
+    "cache_creation_input_tokens": 26649
+  },
+  "modelUsage": {
+    "sonnet": {
+      "inputTokens": 8,
+      "outputTokens": 5454,
+      "cacheReadInputTokens": 66469,
+      "cacheCreationInputTokens": 26649,
+      "webSearchRequests": 0,
+      "costUSD": 0.16779889999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 877,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26649,
+      "canonicalModel": "sonnet",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I wrote `index.html`, but `drawing.png` came through as a completely blank white page, so there was no spec to follow. I haven't opened or run the app, so the orbit physics is untested.\n\nI treated the blank page as the idea and built \"The Blank Page\", a sketchbook-style app:\n\n- **Paper:** a grid-paper background with a wobbly, hand-drawn smiling Earth in the middle.\n- **Launch:** tap or touch anywhere on the empty paper to launch a satellite from that spot. It gets an orbital speed and arcs around Earth, leaving a coloured trail.\n- **Crashes:** satellites that hit Earth burn up in a particle burst, and tapping Earth itself makes it bump.\n- **Buttons:** \"Erase sky\" clears everything back to a blank page. \"Shape\" cycles the satellite body between triangle, square, circle and star.\n- **Counter and jokes:** a launch counter and playful captions at the top.\n\nIt's a single file with everything inline and no network use. The buttons sit bottom-left, so the bottom-right corner is free for your badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

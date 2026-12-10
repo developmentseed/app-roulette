@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+  :root{
+    --ink:#1d1b19; --paper:#f6f5f1; --blue:#2457c5; --green:#1f8f4a; --red:#d63a2f;
+    --orange:#ef8a1a; --yellow:#f6c22b; --purple:#6a3fb5;
+    --hand:"Marker Felt","Chalkboard SE","Comic Sans MS","Comic Neue","Segoe Print","Bradley Hand",cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#d9d6cf;color:var(--ink);font-family:var(--hand)}
+  body{display:flex;justify-content:center;align-items:flex-start;min-height:100%;
+    background:radial-gradient(#bdb9b0 1px,transparent 1.2px) 0 0/22px 22px,#e4e1da}
+  .phone{position:relative;width:100%;max-width:430px;min-height:100vh;min-height:100dvh;background:var(--paper);
+    background-image:radial-gradient(#c9c5bb 1.1px,transparent 1.3px);background-size:24px 24px;
+    padding:14px 18px 44px;overflow:hidden;user-select:none;-webkit-user-select:none}
+  @media (min-width:520px){.phone{min-height:auto;margin:24px 0;border:3px solid var(--ink);border-radius:6px 10px 8px 12px;
+    box-shadow:6px 7px 0 rgba(0,0,0,.18)}}
+  h1{font-size:44px;margin:4px 0 6px;letter-spacing:1px;font-style:italic;transform:rotate(-2deg);transform-origin:left;
+    font-weight:900;line-height:1}
+  .screen{display:none;border:3px solid var(--ink);border-radius:4px 9px 5px 8px;padding:12px 14px 16px;
+    background:rgba(246,245,241,.85);position:relative}
+  .screen.on{display:block;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.96) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+
+  /* ---------- home ---------- */
+  #stage{position:relative;width:100%;aspect-ratio:1/0.95;touch-action:manipulation}
+  #stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #bubble{position:absolute;color:var(--red);font-size:19px;white-space:nowrap;transform:translate(-50%,-100%) rotate(-4deg);
+    pointer-events:none;transition:opacity .3s;text-shadow:0 0 4px var(--paper)}
+  .bars{margin:4px 0 14px}
+  .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:22px}
+  .bar label{width:78px;font-style:italic}
+  .track{flex:1;height:24px;border:3px solid var(--ink);border-radius:3px 6px 4px 5px;overflow:hidden;background:#fff}
+  .fill{height:100%;transition:width .25s linear}
+  #bat{background:var(--green)} #hap{background:var(--red)}
+  .track.low{animation:blink .6s infinite}
+  @keyframes blink{50%{border-color:var(--red)}}
+  .row{display:flex;gap:10px;margin-bottom:12px}
+  button{font-family:var(--hand);font-style:italic;background:#fff;cursor:pointer;border:3px solid;
+    border-radius:3px 7px 4px 6px;padding:10px 6px;font-size:24px;letter-spacing:.5px;flex:1;
+    transition:transform .08s}
+  button:active{transform:scale(.94) rotate(-1deg)}
+  #feed{color:var(--orange);border-color:var(--orange)}
+  #wipe{color:var(--blue);border-color:var(--blue)}
+  #snap{color:var(--red);border-color:var(--red);width:100%;font-size:34px;padding:14px 6px;border-width:4px}
+  #again{color:var(--green);border-color:var(--green);width:100%;font-size:30px;border-width:4px}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-6px) rotate(-1deg)}40%,80%{transform:translateX(6px) rotate(1deg)}}
+  #tapnote{position:absolute;right:-4px;bottom:-26px;font-size:16px;transform:rotate(-14deg);opacity:.7}
+
+  /* ---------- photo ---------- */
+  .ph h2{font-size:30px;margin:6px 4px 10px;font-weight:700;font-style:italic}
+  #frame{position:relative;border:4px solid var(--ink);border-radius:2px 5px 3px 4px;background:#fff;line-height:0}
+  #photo{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block}
+  #develop{position:absolute;inset:0;background:var(--paper);transition:opacity 1.4s ease;pointer-events:none}
+  .cap{font-size:20px;text-align:center;margin:10px 0 2px;font-style:italic}
+  #quality{font-size:15px;text-align:center;opacity:.75;margin-bottom:8px;line-height:1.3}
+  #fact{color:var(--purple);font-size:19px;margin:10px 4px 16px;line-height:1.3;min-height:76px}
+  #fact b{font-size:22px}
+
+  /* ---------- lost ---------- */
+  #lost{position:absolute;inset:0;background:rgba(14,20,48,.94);color:#fff;display:none;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:30px;z-index:5;
+    background-image:radial-gradient(#fff 1px,transparent 1.4px);background-size:37px 41px}
+  #lost.on{display:flex;animation:pop .5s}
+  #lost h3{font-size:32px;color:#ff8b7e;margin:0 0 12px;transform:rotate(-3deg)}
+  #lost p{font-size:19px;line-height:1.4;margin:0 0 20px}
+  #callback{color:var(--yellow);border-color:var(--yellow);background:transparent;flex:none;padding:12px 22px}
+  #tiny{font-size:60px;animation:float 3s ease-in-out infinite;margin-bottom:10px}
+  @keyframes float{50%{transform:translate(14px,-10px) rotate(25deg)}}
+
+  .credit{position:absolute;right:10px;bottom:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;
+    opacity:.65;text-align:right}
+  .credit b{background:var(--yellow);padding:0 4px}
+  #ignore{color:var(--red);font-size:16px;text-align:center;margin:14px 0 0;font-style:italic;transform:rotate(-1.5deg)}
+  .fx{position:absolute;pointer-events:none;font-size:30px;z-index:4}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <h1>SATAGOTCHI</h1>
+
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div id="stage">
+      <svg viewBox="0 0 300 285" id="svg">
+        <defs>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+            <rect width="7" height="7" fill="#fff"/>
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#2457c5" stroke-width="3"/>
+          </pattern>
+          <clipPath id="earthclip"><circle cx="150" cy="160" r="72"/></clipPath>
+          <pattern id="xpanel" width="16" height="12" patternUnits="userSpaceOnUse">
+            <rect width="16" height="12" fill="#cfe0ff" stroke="#2457c5" stroke-width="2.4"/>
+            <path d="M0 0L16 12M16 0L0 12" stroke="#2457c5" stroke-width="1.6"/>
+          </pattern>
+        </defs>
+        <!-- night shadow -->
+        <g id="sunG" opacity="0">
+          <circle cx="40" cy="38" r="16" fill="#f6c22b" stroke="#ef8a1a" stroke-width="3"/>
+          <g stroke="#ef8a1a" stroke-width="3" stroke-linecap="round">
+            <path d="M40 12v-7M40 64v7M14 38h-7M66 38h7M22 20l-5-5M58 56l5 5M58 20l5-5M22 56l-5 5"/>
+          </g>
+        </g>
+        <ellipse id="orbitBack" cx="150" cy="160" rx="132" ry="66" fill="none" stroke="#1d1b19" stroke-width="2.6"
+          stroke-dasharray="9 7" transform="rotate(-6 150 160)"/>
+        <g>
+          <circle cx="150" cy="160" r="72" fill="url(#hatch)"/>
+          <g clip-path="url(#earthclip)" id="lands" fill="#1f8f4a" opacity=".85"></g>
+          <circle cx="150" cy="160" r="72" fill="none" stroke="#2457c5" stroke-width="4"/>
+          <text x="150" y="170" text-anchor="middle" font-size="30" fill="#1f8f4a"
+            font-family="Marker Felt,Chalkboard SE,Comic Sans MS,cursive" font-style="italic" transform="rotate(-8 150 160)">earth</text>
+        </g>
+        <!-- satellite -->
+        <g id="sat">
+          <g id="satInner">
+            <line x1="-34" y1="0" x2="34" y2="0" stroke="#1d1b19" stroke-width="3"/>
+            <rect x="-50" y="-7" width="22" height="14" fill="url(#xpanel)" stroke="#2457c5" stroke-width="2.4"/>
+            <rect x="28" y="-7" width="22" height="14" fill="url(#xpanel)" stroke="#2457c5" stroke-width="2.4"/>
+            <rect x="-18" y="-13" width="36" height="26" rx="3" fill="#f6c22b" stroke="#1d1b19" stroke-width="3.4"/>
+            <text id="face" x="0" y="6" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d1b19"
+              font-family="ui-monospace,Menlo,monospace">^ ^</text>
+            <circle id="lens" cx="0" cy="17" r="5" fill="#8fd0ff" stroke="#1d1b19" stroke-width="2"/>
+            <g id="dirt" fill="#6b4a2a"></g>
+          </g>
+        </g>
+      </svg>
+      <div id="bubble">its me!!</div>
+    </div>
+
+    <div class="bars">
+      <div class="bar"><label>battery</label><div class="track" id="batT"><div class="fill" id="bat"></div></div></div>
+      <div class="bar"><label>happy</label><div class="track" id="hapT"><div class="fill" id="hap"></div></div></div>
+    </div>
+    <div class="row">
+      <button id="feed">FEED SUN</button>
+      <button id="wipe">WIPE LENS</button>
+    </div>
+    <div style="position:relative">
+      <button id="snap">SNAP LISBON!</button>
+      <span id="tapnote">tap ↗</span>
+    </div>
+    <div id="ignore">if you ignore it, it drifts off into space :(</div>
+  </section>
+
+  <!-- ================= PHOTO ================= -->
+  <section class="screen ph" id="photoScr">
+    <h2>your photo :)</h2>
+    <div id="frame"><canvas id="photo" width="240" height="240"></canvas><div id="develop"></div></div>
+    <div class="cap">pixely is ok! its from space</div>
+    <div id="quality"></div>
+    <div id="fact"></div>
+    <button id="again">again!</button>
+  </section>
+
+  <!-- ================= LOST ================= -->
+  <div id="lost">
+    <div id="tiny">🛰️</div>
+    <h3>it drifted off into space :(</h3>
+    <p id="lostTxt">you ignored it.<br>it's somewhere past the Moon now,<br>taking selfies of nothing.</p>
+    <button id="callback">call it back 📡</button>
+  </div>
+
+  <div class="credit">drawn by @orbit-ola · built by an agent · <b>SAT-0101</b></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const S = { bat: 80, hap: 55, dirt: 0.25, drift: 0, idle: 0, t: 0, snaps: 0, lost: false, screen: 'home', bubbleT: 0, mood: '' };
+
+/* ---------- earth continents (hand-ish blobs) ---------- */
+const lands = $('lands');
+const blobs = [];
+function blobPath(cx, cy, r, seed) {
+  let d = '', n = 9;
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * Math.PI * 2, rr = r * (0.7 + 0.35 * Math.abs(Math.sin(seed * 3.1 + i * 1.7)));
+    d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr * 1.3).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1);
+  }
+  return d + 'Z';
+}
+[[0,-30,18,1],[30,10,22,2],[-40,25,16,3],[70,-20,14,4],[110,30,20,5],[150,-25,17,6],[200,15,19,7]].forEach(([x,y,r,s])=>{
+  const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d', blobPath(0, 0, r, s)); lands.appendChild(p); blobs.push({p, x, y});
+});
+// little Lisbon pin
+const pin = document.createElementNS('http://www.w3.org/2000/svg','g');
+pin.innerHTML = '<circle r="4.5" fill="#d63a2f" stroke="#1d1b19" stroke-width="1.5"/>';
+lands.appendChild(pin);
+
+/* ---------- satellite animation ---------- */
+const sat = $('sat'), satInner = $('satInner'), bubble = $('bubble'), face = $('face'), stage = $('stage');
+let ang = -Math.PI / 2.6;
+function satPos() {
+  const k = 1 + S.drift * 1.6;
+  const x = Math.cos(ang) * 132 * k, y = Math.sin(ang) * 66 * k;
+  const rot = -6 * Math.PI / 180;
+  return { x: 150 + x * Math.cos(rot) - y * Math.sin(rot), y: 160 + x * Math.sin(rot) + y * Math.cos(rot), behind: Math.sin(ang) < 0 };
+}
+
+/* ---------- dirt on lens ---------- */
+const dirtG = $('dirt');
+function drawDirt() {
+  const n = Math.round(S.dirt * 7);
+  if (dirtG.childElementCount === n) return;
+  dirtG.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', (Math.sin(i * 2.3) * 11).toFixed(1));
+    c.setAttribute('cy', (Math.cos(i * 1.7) * 7 + (i % 2 ? 14 : -3)).toFixed(1));
+    c.setAttribute('r', (1.6 + (i % 3)).toString()); c.setAttribute('opacity', '.75');
+    dirtG.appendChild(c);
+  }
+}
+
+/* ---------- moods & talk ---------- */
+const lines = {
+  happy: ['its me!!', 'hi hi hi!', 'wheee orbit!', 'i see your house!', '~ beep boop ~'],
+  hungry: ['hungry for sun…', 'low battery :(', 'feed me photons'],
+  dirty: ['my lens is smudgy', 'i can\'t see!!', 'space dust ugh'],
+  sad: ['play with me?', 'so lonely up here', 'im drifting…']
+};
+function say(txt, sec = 2.4) { bubble.textContent = txt; S.bubbleT = sec; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+/* ---------- FX ---------- */
+function fx(char, fromX, fromY, toX, toY, ms = 900) {
+  const e = document.createElement('div'); e.className = 'fx'; e.textContent = char;
+  const r = $('phone').getBoundingClientRect();
+  e.style.left = (fromX - r.left) + 'px'; e.style.top = (fromY - r.top) + 'px';
+  $('phone').appendChild(e);
+  e.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 },
+             { transform: `translate(calc(${toX - fromX}px - 50%),calc(${toY - fromY}px - 50%)) scale(1.2)`, opacity: .2 }],
+            { duration: ms, easing: 'cubic-bezier(.3,.7,.4,1)' }).onfinish = () => e.remove();
+}
+function satScreen() {
+  const p = satPos(), r = $('svg').getBoundingClientRect();
+  return { x: r.left + p.x / 300 * r.width, y: r.top + p.y / 285 * r.height };
+}
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function touch() { S.idle = 0; S.drift = Math.max(0, S.drift - 0.25); }
+
+/* ---------- buttons ---------- */
+$('feed').onclick = e => {
+  touch();
+  if (S.bat >= 99) { say('im full!! 🌞'); shake(e.currentTarget); return; }
+  const sun = $('sunG'); sun.setAttribute('opacity', '1');
+  sun.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1100 });
+  setTimeout(() => sun.setAttribute('opacity', '0'), 1100);
+  const s = satScreen(), b = e.currentTarget.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) setTimeout(() => fx(pick(['☀️','🌞','⚡']), b.left + b.width / 2 + (Math.random() - .5) * 60, b.top, s.x, s.y), i * 90);
+  setTimeout(() => { S.bat = Math.min(100, S.bat + 28); S.hap = Math.min(100, S.hap + 6); say(pick(['nom nom photons', 'yum sunshine!', 'charging ⚡'])); }, 700);
+};
+$('wipe').onclick = e => {
+  touch();
+  if (S.dirt < 0.05) { say('already sparkly ✨'); shake(e.currentTarget); return; }
+  const s = satScreen();
+  fx('🧽', s.x - 40, s.y + 30, s.x + 30, s.y, 700);
+  setTimeout(() => fx('✨', s.x, s.y, s.x + 10, s.y - 40, 700), 400);
+  S.dirt = 0; S.hap = Math.min(100, S.hap + 8); say(pick(['squeaky clean!', 'i can see!!', 'ahh much better']));
+};
+$('snap').onclick = e => {
+  touch();
+  if (S.bat < 15) { say('too tired… feed sun'); shake(e.currentTarget); return; }
+  S.bat -= 15; S.hap = Math.min(100, S.hap + 26); S.snaps++;
+  $('phone').animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 300 });
+  setTimeout(showPhoto, 200);
+};
+$('again').onclick = () => { touch(); go('home'); say(pick(['again again!', 'that was fun!!', 'more lisbon pls'])); };
+$('callback').onclick = () => {
+  S.lost = false; $('lost').classList.remove('on');
+  S.bat = 60; S.hap = 45; S.drift = 0; S.idle = 0; S.dirt = .3; say('im back!! dont do that');
+  go('home');
+};
+function go(id) {
+  S.screen = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === (id === 'home' ? 'home' : 'photoScr')));
+}
+
+/* ---------- Lisbon photo ---------- */
+const facts = [
+  'Lisbon is older than Rome! People lived here ~1200 BC — it\'s one of the oldest cities in western Europe.',
+  'The 25 de Abril bridge (that red line!) looks like San Francisco\'s Golden Gate — same paint, same vibes.',
+  'Lisbon is built on seven hills. Satellites don\'t mind. Your legs do.',
+  'The Tagus estuary is so big it\'s often called the "Mar da Palha" — the Sea of Straw — for its golden glow at sunset.',
+  'The Vasco da Gama bridge is ~12 km long — one of the longest in Europe, easy to spot from orbit.',
+  'In 1755 a huge earthquake and tsunami flattened Lisbon. The rebuilt Baixa grid is still visible from space.',
+  'Tram 28 has been rattling up Lisbon\'s hills since 1914. Too small to see from here. Sorry.',
+  'Lisbon gets ~2,800 hours of sun a year — your satagotchi LOVES this city.',
+  'Monsanto Forest Park is about 10 km² — that big green blob on the left of your photo!',
+  'Pastéis de nata were invented by monks in Belém, right by the river mouth. Not visible in pixels. Yet.'
+];
+let factI = Math.floor(Math.random() * facts.length);
+
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function drawLisbon(c, seed) {
+  const W = c.width, H = c.height, x = c.getContext('2d'), R = rnd(seed);
+  // land
+  x.fillStyle = '#d9cfae'; x.fillRect(0, 0, W, H);
+  // city blocks (roofs)
+  const roofs = ['#c2643f', '#d47a4f', '#b8553a', '#e8e1d2', '#f1ede4', '#a99b84'];
+  for (let i = 0; i < 900; i++) {
+    x.fillStyle = roofs[Math.floor(R() * roofs.length)];
+    x.fillRect(R() * W, R() * H * 0.66, 4 + R() * 7, 4 + R() * 7);
+  }
+  // Baixa grid
+  x.strokeStyle = '#efe9db'; x.lineWidth = 1.2;
+  for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(118 + i * 6, 95); x.lineTo(118 + i * 6, 140); x.stroke(); }
+  // Monsanto park
+  x.fillStyle = '#3f7d3a'; x.beginPath(); x.ellipse(52, 82, 38, 30, -.3, 0, 7); x.fill();
+  for (let i = 0; i < 60; i++) { x.fillStyle = R() > .5 ? '#2f6a2c' : '#5a9a4e'; x.beginPath(); x.arc(30 + R() * 46, 60 + R() * 44, 3 + R() * 3, 0, 7); x.fill(); }
+  // airport
+  x.fillStyle = '#9c9a92'; x.save(); x.translate(180, 40); x.rotate(-.5); x.fillRect(-40, -3, 80, 6); x.fillRect(-25, 8, 55, 5); x.restore();
+  // Tagus river (the blue squiggle)
+  x.fillStyle = '#2f62c8';
+  x.beginPath(); x.moveTo(0, 158);
+  x.bezierCurveTo(60, 138, 110, 150, 150, 172); x.bezierCurveTo(190, 192, 215, 170, W, 150);
+  x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+  // south bank (Almada)
+  x.fillStyle = '#cfc4a0';
+  x.beginPath(); x.moveTo(0, 214); x.bezierCurveTo(60, 200, 120, 210, 160, 232); x.lineTo(160, H); x.lineTo(0, H); x.fill();
+  for (let i = 0; i < 160; i++) { x.fillStyle = roofs[Math.floor(R() * 3)]; x.fillRect(R() * 150, 218 + R() * 22, 4, 4); }
+  // Atlantic on the left
+  const g = x.createLinearGradient(0, 0, 40, 0); g.addColorStop(0, '#1d4aa8'); g.addColorStop(1, 'rgba(29,74,168,0)');
+  x.fillStyle = g; x.fillRect(0, 120, 40, 120);
+  // 25 de Abril bridge
+  x.strokeStyle = '#e0341f'; x.lineWidth = 4; x.beginPath(); x.moveTo(78, 150); x.lineTo(92, 212); x.stroke();
+  // sun glint
+  x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(170, 182, 16, 5, .3, 0, 7); x.fill();
+  // clouds sometimes
+  const clouds = Math.floor(R() * 3);
+  for (let i = 0; i < clouds; i++) {
+    const cx = R() * W, cy = R() * H;
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (let j = 0; j < 6; j++) { x.beginPath(); x.arc(cx + (R() - .5) * 60, cy + (R() - .5) * 24, 12 + R() * 14, 0, 7); x.fill(); }
+  }
+  return clouds;
+}
+
+function showPhoto() {
+  go('photo');
+  const quality = Math.max(0.08, (1 - S.dirt) * (0.55 + 0.45 * S.bat / 100) * (0.6 + 0.4 * S.hap / 100));
+  const grid = Math.round(6 + quality * 34);     // 6x6 .. 40x40 pixels
+  const big = document.createElement('canvas'); big.width = big.height = 240;
+  const clouds = drawLisbon(big, 1 + Math.floor(Math.random() * 1e6));
+  const small = document.createElement('canvas'); small.width = small.height = grid;
+  const sx = small.getContext('2d'); sx.imageSmoothingEnabled = true; sx.drawImage(big, 0, 0, grid, grid);
+  const c = $('photo'), x = c.getContext('2d');
+  x.imageSmoothingEnabled = false; x.clearRect(0, 0, 240, 240); x.drawImage(small, 0, 0, 240, 240);
+  // sketchy hatching on a few pixels (like the drawing)
+  const cell = 240 / grid; x.strokeStyle = 'rgba(36,87,197,.55)'; x.lineWidth = 1;
+  for (let k = 0; k < Math.min(10, grid); k++) {
+    const px = Math.floor(Math.random() * grid) * cell, py = Math.floor(Math.random() * grid) * cell;
+    x.strokeRect(px + .5, py + .5, cell - 1, cell - 1);
+    for (let t = -cell; t < cell; t += 4) { x.beginPath(); x.moveTo(px + Math.max(0, t), py + Math.max(0, -t)); x.lineTo(px + Math.min(cell, cell + t), py + Math.min(cell, cell - t)); x.stroke(); }
+  }
+  // lens smudges
+  for (let i = 0; i < S.dirt * 10; i++) {
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 30); g.addColorStop(0, 'rgba(90,60,30,.45)'); g.addColorStop(1, 'rgba(90,60,30,0)');
+    x.save(); x.translate(Math.random() * 240, Math.random() * 240); x.fillStyle = g; x.fillRect(-30, -30, 60, 60); x.restore();
+  }
+  // develop animation
+  const d = $('develop'); d.style.transition = 'none'; d.style.opacity = 1; void d.offsetWidth;
+  d.style.transition = 'opacity 1.4s ease'; d.style.opacity = 0;
+
+  const pct = Math.round(quality * 100);
+  const stars = pct > 80 ? '★★★' : pct > 50 ? '★★☆' : pct > 25 ? '★☆☆' : '☆☆☆';
+  let note = pct > 80 ? 'crisp! (for a satellite)' : pct > 50 ? 'pretty good pixels' : pct > 25 ? 'hmm, blurry — wipe lens?' : 'is that… Lisbon? clean the lens!!';
+  if (clouds) note += ' · ' + clouds + ' cloud' + (clouds > 1 ? 's' : '') + ' photobombed';
+  $('quality').innerHTML = `${grid}×${grid} pixels · ${stars} ${pct}%<br>${note} · photo #${S.snaps}`;
+  factI = (factI + 1) % facts.length;
+  $('fact').innerHTML = '<b>+ fun fact about lisbon:</b><br>' + facts[factI];
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; S.t += dt;
+  if (!S.lost) {
+    S.bat = Math.max(0, S.bat - dt * 2.6);
+    S.hap = Math.max(0, S.hap - dt * (S.bat < 20 ? 3.2 : 1.9) - dt * S.dirt * 1.5);
+    S.dirt = Math.min(1, S.dirt + dt * 0.03);
+    S.idle += dt;
+    // drifting: when sad/empty or ignored
+    const neglected = S.hap <= 2 || S.bat <= 0 || S.idle > 18;
+    if (neglected) S.drift += dt * 0.11; else S.drift = Math.max(0, S.drift - dt * 0.05);
+    if (S.drift > 1.15) {
+      S.lost = true;
+      $('lostTxt').innerHTML = `you ignored it.<br>it took ${S.snaps} photo${S.snaps === 1 ? '' : 's'} of Lisbon for you<br>and now it's somewhere past the Moon,<br>taking selfies of nothing.`;
+      $('lost').classList.add('on');
+    }
+  }
+  // satellite motion
+  ang += dt * (0.55 + S.bat / 250);
+  const p = satPos();
+  const k = Math.max(0.25, 1 - S.drift * 0.6);
+  sat.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${k.toFixed(2)})`);
+  satInner.setAttribute('transform', `rotate(${(Math.sin(S.t * 2) * 6 + S.drift * 120 * Math.sin(S.t)).toFixed(1)})`);
+  sat.style.opacity = p.behind && S.drift < .3 ? (Math.abs(p.x - 150) < 72 ? .35 : 1) : 1;
+  // z-order: behind earth when on back half
+  const svg = $('svg');
+  if (p.behind && sat.previousElementSibling !== $('orbitBack')) svg.insertBefore(sat, $('orbitBack').nextSibling);
+  if (!p.behind && svg.lastElementChild !== sat) svg.appendChild(sat);
+  // earth rotation
+  const spin = (S.t * 14) % 260;
+  blobs.forEach(b => { let bx = ((b.x - spin + 400) % 260) - 110; b.p.setAttribute('transform', `translate(${150 + bx} ${160 + b.y})`); });
+  let lx = ((15 - spin + 400) % 260) - 110; pin.setAttribute('transform', `translate(${150 + lx} ${147})`);
+  // face
+  let mood = S.drift > .3 ? 'sad' : S.hap > 60 && S.bat > 30 ? 'happy' : S.bat < 25 ? 'hungry' : S.dirt > .6 ? 'dirty' : S.hap < 30 ? 'sad' : 'ok';
+  face.textContent = { happy: '^ ^', ok: '• •', hungry: '- -', dirty: '@ @', sad: 'T T' }[mood];
+  if (S.lost) face.textContent = 'x x';
+  // bubble
+  S.bubbleT -= dt;
+  if (S.bubbleT <= 0) {
+    if (mood !== S.mood || Math.random() < .004) say(pick(lines[mood] || lines.happy), 3);
+    else if (S.bubbleT < -1.5) bubble.style.opacity = .0;
+  }
+  S.mood = mood;
+  if (S.bubbleT > 0) bubble.style.opacity = 1;
+  bubble.style.left = (p.x / 300 * 100) + '%';
+  bubble.style.top = ((p.y - 22 * k) / 285 * 100) + '%';
+  // bars
+  $('bat').style.width = S.bat + '%'; $('hap').style.width = S.hap + '%';
+  $('batT').classList.toggle('low', S.bat < 20); $('hapT').classList.toggle('low', S.hap < 20);
+  drawDirt();
+  $('lens').setAttribute('fill', S.dirt > .6 ? '#8a7a5a' : '#8fd0ff');
+  requestAnimationFrame(loop);
+}
+say('its me!!', 3);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

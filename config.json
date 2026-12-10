@@ -1,0 +1,17 @@
+{
+  "name": "App Roulette",
+  "event": "SatSummit Lisbon '27",
+  "site": "https://developmentseed.github.io/app-roulette",
+  "api": "https://app-roulette-api.developmentseed.workers.dev",
+  "repo": "developmentseed/app-roulette",
+  "sheetsIssued": "1-400",
+  "model": {
+    "provider": "openrouter",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "id": "qwen/qwen4-max",
+    "temperature": 0.8,
+    "maxTokensPerTurn": 32000,
+    "maxTurns": 8,
+    "requestTimeoutSeconds": 240
+  }
+}

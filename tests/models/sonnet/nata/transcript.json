@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 43678,
+  "total_cost_usd": 0.1771979,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 6342,
+    "cache_read_input_tokens": 40899,
+    "cache_creation_input_tokens": 27419
+  },
+  "modelUsage": {
+    "sonnet": {
+      "inputTokens": 6,
+      "outputTokens": 6342,
+      "cacheReadInputTokens": 40899,
+      "cacheCreationInputTokens": 27419,
+      "webSearchRequests": 0,
+      "costUSD": 0.1771979,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 865,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 27419,
+      "canonicalModel": "sonnet",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I wrote `index.html` with the app from the drawing, but I haven't opened it or run it in a browser, so it is untested.\n\n- **Map:** a hand-drawn street grid with a hatched blue sea along the bottom and a red bridge crossing it. Ten past\u00e9is de nata are hidden on the land.\n- **Clouds:** grey clouds labelled \"CLOUDS move \u2192\" drift to the right and hide some natas. Three of the natas start under clouds.\n- **Playing:** tap the map to zoom in, then tap a nata to collect it. Tapping anywhere else zooms back out. A nata under a cloud can't be collected, and the hint line says \"cloud in the way!\".\n- **Counter and timer:** \"3 / 10 \ud83e\udd67\" and a 0:45 countdown sit at the bottom, with \"tap to zoom + find natas\" in between.\n- **End screen:** when time is up you get \"your satellite found N natas = X kcal of science\". I used 0.2 kcal per nata, which matches the drawing's 7 natas = 1.4 kcal. Finding all ten ends the game early.\n- **Layout:** it's portrait-friendly and works with touch or mouse. The bottom-right corner is kept clear for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

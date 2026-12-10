@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>App Roulette · your sheet</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+main{max-width:560px;margin:0 auto;padding:18px 18px 60px}
+h1{font-size:clamp(48px,16vw,84px);margin:16px 0 6px}
+.step{background:#fff;padding:16px;margin:16px 0;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.step h2{margin-top:0}
+.num{background:var(--orange);padding:0 8px;margin-right:6px}
+.pick{display:block;text-align:center;width:100%}
+input[type=file]{position:absolute;left:-9999px}
+#preview{width:100%;display:block;border:2px solid var(--ink);background:#fff}
+label.field{display:block;font-weight:600;margin:12px 0 4px}
+.handle{display:flex;align-items:center;border:2px solid var(--ink);background:#fff}
+.handle span{padding:0 4px 0 10px;font-weight:600}
+.handle input{flex:1;border:0;font:inherit;font-size:18px;padding:10px 10px 10px 0;outline:none;min-width:0}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1;text-align:center}
+.bar{height:10px;background:#e4e2de;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:30%;background:var(--orange);animation:slide 1.6s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.phone{width:100%;aspect-ratio:9/17;border:3px solid var(--ink);background:#fff;display:block}
+.drawing-thumb{width:100%;border:2px solid var(--ink);display:block;background:#fff}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="../"><svg viewBox="0 0 128 80" aria-hidden="true"><path fill="currentColor" d="M88 16L72 32V8L64 0L56 8V32L40 16H0V64H40L56 48V80H72V48L88 64H128V16H88ZM16 56H8V24H16V56ZM32 56H24V24H32V56ZM104 56H96V24H104V56ZM120 56H112V24H120V56Z"/></svg>SatSummit Lisbon '27</a>
+  <h1>App Roulette</h1>
+  <p id="sheet-line"><span class="id" id="sheet-id">…</span> <span id="sheet-sub">Checking your sheet…</span></p>
+
+  <div id="msg" class="err hidden" role="alert"></div>
+
+  <!-- upload -->
+  <section id="upload" class="hidden">
+    <div class="step">
+      <h2><span class="num">1</span>Snap the frame</h2>
+      <p>Take a photo of <b>only the drawing frame</b>: all four black corner squares in view, sheet flat, no shadows. We cut out the drawing and leave the rest of the sheet behind.</p>
+      <label class="btn orange pick" for="file">Take or choose a photo</label>
+      <input id="file" type="file" accept="image/*" capture="environment">
+      <div id="crop-wrap" class="hidden">
+        <p class="note" style="margin-top:14px">This is all the agent will see:</p>
+        <canvas id="preview" aria-label="your drawing, straightened"></canvas>
+      </div>
+    </div>
+    <div class="step" id="submit-step">
+      <h2><span class="num">2</span>Sign it</h2>
+      <label class="field" for="handle">Your GitHub handle (optional)</label>
+      <div class="handle"><span>@</span><input id="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" placeholder="octocat"></div>
+      <p class="note">We tag you in the open repo when the gallery goes public. Leave it empty to stay anonymous.</p>
+      <label class="check"><input type="checkbox" id="ok"> <span>I'm fine with my drawing and the app built from it being published openly (CC BY 4.0) after the reveal.</span></label>
+      <button class="btn pick" id="send" disabled>Send to the agent</button>
+      <p class="note">One shot per sheet. Keep the paper, it's yours.</p>
+    </div>
+  </section>
+
+  <!-- building -->
+  <section id="building" class="hidden">
+    <div class="step">
+      <h2>The agent is building</h2>
+      <p id="build-line">Your drawing is in the queue.</p>
+      <div class="bar"><i></i></div>
+      <p class="note">This takes a few minutes. You can close this page: the QR code on your sheet brings you back here.</p>
+      <img class="drawing-thumb" id="drawing-thumb" alt="your drawing">
+    </div>
+  </section>
+
+  <!-- done -->
+  <section id="done" class="hidden">
+    <div class="step">
+      <h2 id="app-title">Your app</h2>
+      <iframe class="phone" id="app" title="the app built from your drawing" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe>
+      <div class="row">
+        <a class="btn" id="open-app" target="_blank" rel="noopener">Open full screen</a>
+      </div>
+      <p class="note" id="reveal-line">Everyone's apps go public at the big reveal on day two. Until then, only your QR code opens this.</p>
+      <details><summary>What you drew</summary><img class="drawing-thumb" id="drawing-done" alt="your drawing"></details>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:28px">Every sheet gets the same printed prompt. Your drawing is the only thing that changes. <a href="../">About App Roulette</a></p>
+</main>
+<script src="../config.js"></script>
+<script src="vendor/cv.js"></script>
+<script src="vendor/aruco.js"></script>
+<script src="vendor/aruco_4x4_1000.js"></script>
+<script src="crop.js"></script>
+<script>
+(async function () {
+  const C = window.APP_ROULETTE || {};
+  const API = (C.api || '').replace(/\/$/, '');
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => ['upload', 'building', 'done'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  const fail = (t) => { $('msg').textContent = t; $('msg').classList.toggle('hidden', !t); };
+
+  addEventListener('hashchange', () => location.reload());
+  // the QR code points at /s/#SAT-0042-xxxxxxxx (a hash never reaches any server log)
+  const code = decodeURIComponent((location.hash || '').slice(1) || new URLSearchParams(location.search).get('c') || '').trim();
+  if (!/^SAT-\d{4}-[\w-]{8}$/.test(code)) {
+    $('sheet-id').textContent = 'no sheet';
+    $('sheet-sub').textContent = '';
+    fail('Scan the QR code on your printed App Roulette sheet to open this page. Grab a sheet at the Development Seed booth.');
+    return;
+  }
+  $('sheet-id').textContent = code.slice(0, 8);
+
+  const api = (p, o) => fetch(API + p, o).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) }));
+
+  let geo;
+  async function status() {
+    const r = await api('/api/sheet/' + encodeURIComponent(code));
+    if (r.status === 404) { $('sheet-sub').textContent = ''; fail("We don't recognise this sheet. Only original printed sheets work."); return null; }
+    if (!r.ok) throw new Error('status ' + r.status);
+    return r.body;
+  }
+
+  let timer;
+  async function render() {
+    clearTimeout(timer);
+    let s;
+    try { s = await status(); } catch { fail('Could not reach the server. Check your connection and reload.'); return; }
+    if (!s) return;
+    fail('');
+    if (s.state === 'empty' || s.state === 'failed') {
+      $('sheet-sub').textContent = s.state === 'failed' ? 'The last build did not work out. Send your drawing again.' : 'Ready for your drawing.';
+      show('upload');
+      return;
+    }
+    const drawingUrl = API + '/api/drawing/' + encodeURIComponent(code);
+    if (s.state === 'queued' || s.state === 'building') {
+      $('sheet-sub').textContent = s.handle ? 'drawn by ' + s.handle : 'submitted';
+      $('build-line').textContent = s.state === 'queued' ? 'Your drawing is in the queue. The agent picks it up in a moment.' : 'The agent is reading your drawing and writing code.';
+      if (!$('drawing-thumb').src) $('drawing-thumb').src = drawingUrl;
+      show('building');
+      timer = setTimeout(render, 6000);
+      return;
+    }
+    if (s.state === 'done') {
+      $('sheet-sub').textContent = s.handle ? 'drawn by ' + s.handle : 'drawn by you';
+      if (s.title) $('app-title').textContent = s.title;
+      const appUrl = API + '/app/' + encodeURIComponent(code);
+      if ($('app').getAttribute('src') !== appUrl) $('app').src = appUrl;
+      $('open-app').href = appUrl;
+      $('drawing-done').src = drawingUrl;
+      if (s.hidden) $('reveal-line').textContent = 'A volunteer has taken this one out of the gallery.';
+      else if (s.revealed) $('reveal-line').innerHTML = 'The gallery is open: <a href="../">see everyone\'s apps</a>.';
+      show('done');
+    }
+  }
+
+  // ---- upload flow ----
+  let png = null;
+  const ready = () => { $('send').disabled = !(png && $('ok').checked); };
+  $('ok').addEventListener('change', ready);
+  $('file').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    fail('');
+    $('crop-wrap').classList.add('hidden');
+    png = null; ready();
+    try {
+      geo = geo || (await fetch('../geometry.json').then((r) => r.json()));
+      const img = new Image();
+      img.src = URL.createObjectURL(f);
+      await img.decode();
+      await new Promise((r) => setTimeout(r, 30)); // let the page paint before the heavy work
+      const { canvas } = AppRouletteCrop.cropDrawing(img, geo);
+      URL.revokeObjectURL(img.src);
+      const pv = $('preview');
+      pv.width = canvas.width; pv.height = canvas.height;
+      pv.getContext('2d').drawImage(canvas, 0, 0);
+      $('crop-wrap').classList.remove('hidden');
+      png = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+      ready();
+      $('submit-step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      fail(e.found !== undefined ? e.message : 'Could not read that photo. Try again with a regular photo (JPEG or PNG).');
+    } finally {
+      ev.target.value = '';
+    }
+  });
+  $('send').addEventListener('click', async () => {
+    const handle = $('handle').value.trim().replace(/^@/, '');
+    if (handle && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(handle)) { fail("That doesn't look like a GitHub handle."); return; }
+    $('send').disabled = true;
+    $('send').textContent = 'Sending…';
+    try {
+      const r = await api('/api/submit/' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Handle': handle }, body: png });
+      if (!r.ok) throw new Error(r.body.error || 'Upload failed (' + r.status + ').');
+      window.scrollTo(0, 0);
+      await render();
+    } catch (e) {
+      fail(e.message || 'Upload failed. Try again.');
+      $('send').disabled = false;
+    } finally {
+      $('send').textContent = 'Send to the agent';
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

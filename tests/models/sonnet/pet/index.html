@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1030;color:#fff;font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;overflow:hidden}
+#app{max-width:440px;height:100%;margin:0 auto;position:relative}
+.screen{position:absolute;inset:0;padding:10px 16px 64px;display:none;flex-direction:column}
+.screen.on{display:flex}
+h1{margin:0;font-size:34px;letter-spacing:2px;transform:rotate(-2deg);color:#ffd84a;text-shadow:3px 3px 0 #e8402f}
+#stage{flex:1;min-height:0;position:relative}
+canvas{width:100%;height:100%;display:block}
+#say{position:absolute;top:2px;left:0;right:0;text-align:center;color:#ff6b5a;font-size:18px;pointer-events:none}
+.bar{display:flex;align-items:center;gap:10px;margin:4px 0}
+.bar label{width:64px;font-size:17px}
+.bar div{flex:1;height:20px;border:3px solid #fff;border-radius:3px;background:#0b1030;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;transition:width .3s}
+#b i{background:#1fa64a}#h i{background:#e8402f}
+.row{display:flex;gap:10px;margin-top:10px}
+button{font:inherit;font-size:22px;font-style:italic;background:transparent;border:3px solid;border-radius:4px;padding:12px 6px;color:inherit;cursor:pointer;touch-action:manipulation;text-transform:uppercase}
+button:active{transform:scale(.95)}
+#feed{flex:1;color:#ffa31a;border-color:#ffa31a}
+#wipe{flex:1;color:#4d8dff;border-color:#4d8dff}
+#snap{width:100%;margin-top:10px;color:#ff4b3a;border-color:#ff4b3a;font-size:28px;padding:16px}
+#photoBox{border:4px solid #fff;aspect-ratio:1;width:100%;margin-top:8px;background:#fff}
+#photoBox canvas{image-rendering:pixelated}
+.cap{text-align:center;font-size:18px;margin:12px 0}
+.fact{color:#b78cff;font-size:18px;min-height:96px}
+#again{width:100%;color:#2fd05f;border-color:#2fd05f;text-transform:none;font-size:30px}
+h2{margin:8px 0 0;font-size:28px;font-style:italic}
+#lost{position:absolute;inset:0;background:#0b1030ee;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:20px;font-size:24px;color:#ff6b5a}
+#lost.on{display:flex}
+</style></head><body>
+<div id="app">
+ <div class="screen on" id="s1">
+  <h1>SATAGOTCHI</h1>
+  <div id="stage"><canvas id="cv"></canvas><div id="say">its me!!</div></div>
+  <div class="bar" id="b"><label>battery</label><div><i></i></div></div>
+  <div class="bar" id="h"><label>happy</label><div><i></i></div></div>
+  <div class="row"><button id="feed">Feed sun</button><button id="wipe">Wipe lens</button></div>
+  <button id="snap">Snap Lisbon!</button>
+  <div id="lost"><div>Pixely drifted off into space :(</div><button id="retry" style="color:#2fd05f;border-color:#2fd05f">get a new one</button></div>
+ </div>
+ <div class="screen" id="s2">
+  <h2>your photo :)</h2>
+  <div id="photoBox"><canvas id="ph" width="16" height="16"></canvas></div>
+  <div class="cap" id="cap">pixely is ok! its from space</div>
+  <div class="fact" id="fact">+ </div>
+  <button id="again">again!</button>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+let W,H,dpr;
+function size(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
+addEventListener('resize',size);size();
+let S;
+function reset(){S={bat:.7,hap:.5,dirt:.2,ang:0,drift:0,sun:0,wipe:0,lost:false,zero:0,t:0};$('lost').classList.remove('on')}
+reset();
+const stars=Array.from({length:50},()=>[Math.random(),Math.random(),Math.random()*1.5+.5]);
+const facts=["Lisbon is older than Rome. It's one of Europe's oldest cities, around 3,000 years old!","Lisbon is built on seven hills, so your satellite sees a very wiggly city.","The 25 de Abril Bridge looks a lot like the Golden Gate Bridge. Same builders, red cousin.","A 1755 earthquake flattened much of Lisbon. It was rebuilt with a grid downtown.","The Tagus is the longest river on the Iberian Peninsula and turns Lisbon's edge into a huge blue blob from orbit.","Lisbon's tram 28 rattles through hills so steep it looks like a roller coaster from above.","Lisbon has more than 2,800 hours of sun a year. Great for solar panels!"];
+const say=t=>{$('say').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('say').textContent=S.hap<.3?'pay attention to me...':'its me!!',2200)};
+$('feed').onclick=()=>{if(S.lost)return;S.bat=Math.min(1,S.bat+.25);S.sun=1;say('yum, photons!')};
+$('wipe').onclick=()=>{if(S.lost)return;S.dirt=0;S.wipe=1;S.hap=Math.min(1,S.hap+.12);say('squeaky clean!')};
+$('snap').onclick=()=>{
+ if(S.lost)return;
+ if(S.bat<.15){say('too sleepy... feed sun');return}
+ S.bat-=.15;S.hap=Math.min(1,S.hap+.3);S.dirt=Math.min(1,S.dirt+.25);
+ photo();$('s1').classList.remove('on');$('s2').classList.add('on');
+};
+$('again').onclick=()=>{$('s2').classList.remove('on');$('s1').classList.add('on');size()};
+$('retry').onclick=reset;
+function photo(){
+ const p=$('ph'),c=p.getContext('2d'),N=16,blur=S.dirt;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const river=8+Math.round(Math.sin(x*.5)*2+ (x>8?1:0));
+  let col;
+  const hill=Math.sin(x*.7)*2+Math.cos(x*.3+y*.2);
+  if(y>river+1||(y==river||y==river+1)){col=(y+x)%7==0?'#4d8dff':'#2a62d6'}
+  else if(y===river-1&&x%5==2) col='#e8402f';
+  else if(y<3) col=(x+y)%2?'#bfe3ff':'#cfeaff';
+  else {const g=['#7bbf5a','#d8683f','#f0e6c8','#e39a5b','#6aa84f'];col=g[Math.abs(Math.floor(hill*3+x+y*2))%5]}
+  c.fillStyle=col;c.fillRect(x,y,1,1);
+ }
+ c.fillStyle='rgba(255,255,255,.55)';
+ const sm=Math.floor(S.dirt*8);
+ for(let i=0;i<sm;i++)c.fillRect(Math.random()*N|0,Math.random()*N|0,2,1);
+ c.fillStyle='#ffd84a';c.fillRect(0,0,1,1);
+ $('cap').textContent=S.dirt>.5?'pixely is ok! (lens a bit smudgy) its from space':'pixely is ok! its from space';
+ $('fact').textContent='+ fun fact about lisbon: '+facts[Math.random()*facts.length|0];
+}
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if($('s1').classList.contains('on')&&!S.lost){
+  S.t+=dt;
+  S.bat=Math.max(0,S.bat-dt*.018);
+  S.dirt=Math.min(1,S.dirt+dt*.012);
+  S.hap=Math.max(0,S.hap-dt*(.02+(S.bat<.2?.02:0)+S.dirt*.015));
+  if(S.hap<=0){S.zero+=dt;S.drift=Math.min(2.5,S.zero*.06+S.drift*.99)}
+  else{S.zero=0;S.drift=Math.max(0,S.drift-dt*.4)}
+  if(S.drift>=2.5){S.lost=true;$('lost').classList.add('on')}
+  S.ang+=dt*(.9+S.hap*.6);S.sun=Math.max(0,S.sun-dt*1.5);S.wipe=Math.max(0,S.wipe-dt*2);
+  $('b').querySelector('i').style.width=S.bat*100+'%';
+  $('h').querySelector('i').style.width=S.hap*100+'%';
+ }
+ draw();requestAnimationFrame(frame);
+}
+function draw(){
+ if(!W||!cv.clientWidth)return;
+ if(cv.width!==Math.round(cv.clientWidth*dpr))size();
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ stars.forEach(s=>{cx.fillStyle=`rgba(255,255,255,${.4+.4*Math.sin(S.t*2+s[0]*9)})`;cx.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
+ const cxm=W/2,cym=H*.55,R=Math.min(W,H)*.26;
+ // sun
+ if(S.sun>0){cx.fillStyle=`rgba(255,200,40,${S.sun})`;cx.beginPath();cx.arc(W-30,30,20+S.sun*20,0,7);cx.fill()}
+ // earth
+ const g=cx.createRadialGradient(cxm-R*.3,cym-R*.3,R*.1,cxm,cym,R);
+ g.addColorStop(0,'#5c9bff');g.addColorStop(1,'#1a3fa8');
+ cx.fillStyle=g;cx.beginPath();cx.arc(cxm,cym,R,0,7);cx.fill();
+ cx.fillStyle='#3fae5a';
+ [[-.3,-.2,.35],[.3,.25,.3],[.1,-.5,.15]].forEach(([a,b,r])=>{cx.beginPath();cx.ellipse(cxm+a*R,cym+b*R,r*R,r*R*.7,.5,0,7);cx.fill()});
+ cx.fillStyle='#2fd05f';cx.font=`italic ${R*.22}px sans-serif`;cx.textAlign='center';cx.fillText('earth',cxm,cym+R*.4);
+ // orbit
+ const k=1+S.drift,rx=R*1.6*k,ry=R*1.15*k;
+ cx.setLineDash([6,6]);cx.strokeStyle='#ffffffaa';cx.lineWidth=2;
+ cx.beginPath();cx.ellipse(cxm,cym,R*1.6,R*1.15,0,0,7);cx.stroke();cx.setLineDash([]);
+ // satellite
+ let sx=cxm+Math.cos(S.ang)*rx,sy=cym+Math.sin(S.ang)*ry;
+ if(S.drift>0.05){sx+=Math.cos(S.ang)*S.drift*R;sy-=S.drift*R*.8}
+ const sc=Math.min(W,H)/360*(1-Math.min(.6,S.drift*.2));
+ cx.save();cx.translate(sx,sy);cx.scale(sc,sc);cx.rotate(Math.sin(S.t*2)*.15+(S.hap<.3?S.t:0));
+ cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(-30,0);cx.lineTo(30,0);cx.stroke();
+ cx.fillStyle='#2a62d6';cx.strokeStyle='#fff';cx.lineWidth=2;
+ [-1,1].forEach(d=>{cx.fillRect(d>0?20:-46,-10,26,20);cx.strokeRect(d>0?20:-46,-10,26,20);
+  cx.beginPath();cx.moveTo(d>0?20:-46,-10);cx.lineTo(d>0?46:-20,10);cx.moveTo(d>0?46:-20,-10);cx.lineTo(d>0?20:-46,10);cx.stroke()});
+ cx.fillStyle=S.hap<.3?'#c9a62a':'#ffd84a';cx.fillRect(-16,-16,32,32);cx.strokeStyle='#000';cx.lineWidth=2;cx.strokeRect(-16,-16,32,32);
+ cx.strokeStyle='#000';cx.lineWidth=2.5;cx.beginPath();
+ if(S.hap<.3){cx.moveTo(-9,-3);cx.lineTo(-4,-8);cx.lineTo(1,-3);cx.moveTo(4,-3);cx.lineTo(9,-8);cx.moveTo(-5,8);cx.quadraticCurveTo(0,3,5,8)}
+ else{cx.moveTo(-10,-2);cx.lineTo(-6,-7);cx.lineTo(-2,-2);cx.moveTo(2,-2);cx.lineTo(6,-7);cx.lineTo(10,-2);cx.moveTo(-5,5);cx.quadraticCurveTo(0,10,5,5)}
+ cx.stroke();
+ // lens dirt
+ cx.fillStyle='rgba(120,80,40,.6)';
+ for(let i=0;i<S.dirt*6;i++)cx.fillRect(-14+(i*7)%28,-14+(i*11)%28,4,4);
+ if(S.wipe>0){cx.fillStyle=`rgba(255,255,255,${S.wipe})`;cx.fillRect(-16,-16,32,32)}
+ cx.restore();
+}
+requestAnimationFrame(frame);
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by @orbit-ola · built by a robot · SAT-0101</div></body></html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NATA FROM SPACE</title>
+<style>
+  :root{
+    --paper:#f6f5f0; --ink:#1e1c1a; --orange:#f39200; --blue:#1f4fc9; --red:#e0332b; --purple:#6a35c2; --cloud:#cfd6da;
+    --hand:"Segoe Print","Bradley Hand","Marker Felt","Comic Sans MS","Chalkboard SE",cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--hand);overflow:hidden;
+    background-image:radial-gradient(#c9c6bd 1px,transparent 1.2px);background-size:22px 22px}
+  #app{height:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;padding:10px 12px 26px;gap:8px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 16px}
+  h1{margin:0;color:var(--orange);font-size:clamp(30px,8vw,56px);font-style:italic;letter-spacing:1px;transform:rotate(-2deg);line-height:1}
+  .sub{font-size:clamp(17px,4.5vw,24px);font-style:italic;transform:rotate(1deg)}
+  #mapWrap{position:relative;flex:1;min-height:0;border:3px solid var(--ink);border-radius:3px 6px 4px 5px;background:#f8f7f2;overflow:hidden;
+    box-shadow:3px 3px 0 rgba(0,0,0,.15);touch-action:none}
+  canvas{display:block;width:100%;height:100%;cursor:zoom-in}
+  canvas.zoomed{cursor:crosshair}
+  #hud{position:absolute;left:8px;top:6px;font:bold 11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#1f4fc9;background:rgba(248,247,242,.8);padding:3px 6px;border-radius:4px;pointer-events:none}
+  #toast{position:absolute;left:50%;top:14%;transform:translate(-50%,0) rotate(-2deg);font-size:24px;color:var(--orange);font-weight:bold;
+    text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+  footer.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .box{border:3px solid var(--ink);padding:4px 14px;font-size:clamp(22px,6vw,34px);border-radius:2px 5px 3px 6px;background:#fff;white-space:nowrap;
+    box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+  #count{transform:rotate(-1deg)} #timer{transform:rotate(1deg)}
+  .hint{font-size:clamp(15px,4vw,24px);font-style:italic;text-align:center}
+  .pie{display:inline-block;vertical-align:-4px}
+  #credit{position:fixed;right:8px;bottom:5px;font:11px/1.2 system-ui,sans-serif;color:#555;opacity:.85}
+  .overlay{position:fixed;inset:0;background:rgba(246,245,240,.93);display:flex;align-items:center;justify-content:center;flex-direction:column;
+    text-align:center;padding:24px;gap:18px;z-index:5}
+  .overlay h2{margin:0;color:var(--orange);font-size:clamp(34px,10vw,60px);font-style:italic;transform:rotate(-2deg)}
+  .overlay p{margin:0;font-size:clamp(18px,5vw,26px);max-width:620px}
+  .result{color:var(--purple);font-style:italic}
+  button{font-family:var(--hand);font-size:24px;font-weight:bold;background:var(--orange);color:#fff;border:3px solid var(--ink);padding:10px 28px;
+    border-radius:4px 8px 5px 7px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .hidden{display:none}
+  @media (max-width:520px){ .hint{font-size:14px} .box{padding:3px 8px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>NATA FROM SPACE</h1>
+    <div class="sub">you are a satellite!</div>
+  </header>
+  <div id="mapWrap">
+    <canvas id="c"></canvas>
+    <div id="hud">SAT-0102 · ZOOM 1×</div>
+    <div id="toast"></div>
+  </div>
+  <footer class="bar">
+    <div class="box" id="count">0 / 10 <span class="pie" id="pieIcon"></span></div>
+    <div class="hint">tap to zoom + find natas</div>
+    <div class="box" id="timer">⏱ 0:45</div>
+  </footer>
+</div>
+<div id="credit">drawn by @natafan42 · built by an agent · SAT-0102</div>
+
+<div class="overlay" id="start">
+  <h2>NATA FROM SPACE</h2>
+  <p>you are a satellite! 🛰️<br>10 pastéis de nata are hidden somewhere in Lisbon.<br>
+  <b>tap to zoom</b>, then <b>tap a nata</b> to grab it.<br>CLOUDS move → and hide them. 45 seconds.</p>
+  <button id="go">LAUNCH 🚀</button>
+</div>
+<div class="overlay hidden" id="end">
+  <h2>time is up!</h2>
+  <p class="result" id="result"></p>
+  <p id="rank"></p>
+  <button id="again">orbit again ↻</button>
+</div>
+
+<script>
+(() => {
+const TOTAL = 10, TIME = 45, ZOOM = 3.2;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const wrap = document.getElementById('mapWrap');
+const hud = document.getElementById('hud'), toastEl = document.getElementById('toast');
+const countEl = document.getElementById('count'), timerEl = document.getElementById('timer');
+
+// small svg pie icon
+const pieSVG = '<svg width="30" height="22" viewBox="0 0 30 22"><ellipse cx="15" cy="12" rx="13" ry="7" fill="#c9771d"/><ellipse cx="15" cy="10" rx="12" ry="6" fill="#f7c544"/><circle cx="11" cy="9" r="2" fill="#a0520f"/><circle cx="18" cy="11" r="1.6" fill="#a0520f"/><path d="M3 12q12 9 24 0" stroke="#7a3d0a" stroke-width="1.5" fill="none"/></svg>';
+document.getElementById('pieIcon').innerHTML = pieSVG;
+
+let W = 0, H = 0, dpr = 1;
+let seed = 1;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+let streetsV = [], streetsH = [], blocks = [], natas = [], clouds = [], sparks = [];
+let cam = {x:0,y:0,s:1}, tgt = {x:0,y:0,s:1};
+let found = 0, timeLeft = TIME, playing = false, lastT = 0;
+
+function riverY(x){ return H*0.80 - Math.sin(x/W*Math.PI*1.1+0.4)*H*0.06 - (x/W)*H*0.05; }
+
+function buildWorld(){
+  seed = 1000 + Math.floor(Math.random()*100000);
+  streetsV = []; streetsH = []; blocks = []; natas = []; clouds = []; sparks = [];
+  const nv = W > H ? 9 : 6, nh = W > H ? 6 : 8;
+  for (let i=1;i<nv;i++){ const x = W*i/nv + (rnd()-.5)*W*0.04; streetsV.push([x+(rnd()-.5)*W*0.05, x+(rnd()-.5)*W*0.05]); }
+  for (let j=1;j<nh;j++){ const y = H*0.82*j/nh + (rnd()-.5)*H*0.03; streetsH.push([y+(rnd()-.5)*H*0.03, y+(rnd()-.5)*H*0.03]); }
+  // little rooftops (terracotta Lisbon tiles)
+  for (let i=0;i<170;i++){
+    const x = rnd()*W, y = rnd()*H*0.8;
+    if (y > riverY(x) - 10) continue;
+    blocks.push({x,y,w:4+rnd()*9,h:3+rnd()*7,c:['#e3a07a','#d98863','#efe3c8','#e8c39a','#cfd8dc','#f2d6a2'][Math.floor(rnd()*6)],r:(rnd()-.5)*.5});
+  }
+  // natas
+  let tries = 0;
+  while (natas.length < TOTAL && tries++ < 2000){
+    const x = W*0.05 + rnd()*W*0.9, y = H*0.06 + rnd()*H*0.8;
+    if (y > riverY(x) - 14) continue;
+    if (natas.some(n => Math.hypot(n.x-x,n.y-y) < Math.min(W,H)*0.13)) continue;
+    natas.push({x,y,got:false,rot:rnd()*6,wob:rnd()*6});
+  }
+  // clouds
+  const nc = 4;
+  for (let i=0;i<nc;i++){
+    clouds.push({x:rnd()*W*1.3 - W*0.15, y:H*(0.08+0.62*i/(nc-1)) + (rnd()-.5)*H*0.06,
+      rx:W*(0.12+rnd()*0.08), ry:H*(0.07+rnd()*0.04), v:W*(0.025+rnd()*0.035), label:i===2});
+  }
+  cam = {x:W/2,y:H/2,s:1}; tgt = {x:W/2,y:H/2,s:1};
+}
+
+function resize(){
+  const r = wrap.getBoundingClientRect();
+  const oldW = W, oldH = H;
+  dpr = Math.min(window.devicePixelRatio||1, 2.5);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  if (!oldW) buildWorld();
+  else if (oldW !== W || oldH !== H){
+    const sx = W/oldW, sy = H/oldH;
+    const sc = o => { o.x*=sx; o.y*=sy; };
+    streetsV.forEach(s=>{s[0]*=sx;s[1]*=sx}); streetsH.forEach(s=>{s[0]*=sy;s[1]*=sy});
+    blocks.forEach(sc); natas.forEach(sc); clouds.forEach(c=>{sc(c);c.rx*=sx;c.ry*=sy;c.v*=sx});
+    sc(cam); sc(tgt);
+  }
+}
+
+function clampCam(c){
+  const hw = W/(2*c.s), hh = H/(2*c.s);
+  c.x = Math.min(W-hw, Math.max(hw, c.x));
+  c.y = Math.min(H-hh, Math.max(hh, c.y));
+}
+const toWorld = (sx,sy) => ({x:(sx-W/2)/cam.s + cam.x, y:(sy-H/2)/cam.s + cam.y});
+
+function underCloud(p){
+  return clouds.some(c => { const dx=(p.x-c.x)/c.rx, dy=(p.y-c.y)/c.ry; return dx*dx+dy*dy < 1; });
+}
+
+// ---------- drawing ----------
+function wobblyLine(x1,y1,x2,y2,w,col){
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  const mx=(x1+x2)/2+(Math.sin(x1+y2)*3), my=(y1+y2)/2+(Math.cos(x2+y1)*3);
+  ctx.quadraticCurveTo(mx,my,x2,y2); ctx.stroke();
+}
+
+function drawNata(n, t){
+  const r = Math.min(W,H)*0.0095;
+  ctx.save(); ctx.translate(n.x,n.y); ctx.rotate(n.rot);
+  ctx.fillStyle = '#e08a12'; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0,0,r*0.72,0,7); ctx.fill();
+  ctx.fillStyle = '#f08d1a'; ctx.beginPath(); ctx.arc(r*0.1,-r*0.05,r*0.45,0,7); ctx.fill();
+  ctx.fillStyle = '#9c4a0c';
+  ctx.beginPath(); ctx.arc(-r*0.25,r*0.2,r*0.13,0,7); ctx.arc(r*0.3,-r*0.25,r*0.1,0,7); ctx.fill();
+  ctx.restore();
+}
+
+function drawCloud(c){
+  ctx.save();
+  ctx.fillStyle = 'rgba(207,214,218,0.96)'; ctx.strokeStyle = '#9aa5ab'; ctx.lineWidth = 2/cam.s+1;
+  ctx.beginPath(); ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)';
+  ctx.beginPath(); ctx.ellipse(c.x-c.rx*.25,c.y-c.ry*.3,c.rx*.45,c.ry*.35,0,0,7); ctx.fill();
+  if (c.label){
+    ctx.fillStyle = '#445'; ctx.font = `italic ${Math.max(10,c.ry*0.38)}px "Segoe Print","Bradley Hand","Comic Sans MS",cursive`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('CLOUDS move →', c.x, c.y);
+  }
+  ctx.restore();
+}
+
+function draw(t){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = '#f8f7f2'; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  ctx.translate(W/2,H/2); ctx.scale(cam.s,cam.s); ctx.translate(-cam.x,-cam.y);
+
+  // dots paper
+  ctx.fillStyle = '#d4d1c8';
+  const step = 18;
+  for (let x=step/2;x<W;x+=step) for (let y=step/2;y<H;y+=step) ctx.fillRect(x,y,1,1);
+
+  // rooftops
+  for (const b of blocks){
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.r);
+    ctx.fillStyle=b.c; ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);
+    ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.lineWidth=.5; ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);
+    ctx.restore();
+  }
+  // streets grid (sketchy pencil)
+  ctx.lineCap='round';
+  for (const [a,b] of streetsV) wobblyLine(a,-5,b,H,1.6,'#55524c');
+  for (const [a,b] of streetsH) wobblyLine(-5,a,W+5,b,1.6,'#55524c');
+
+  // TEJO river with hatching
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(0,H);
+  for (let x=0;x<=W;x+=8) ctx.lineTo(x,riverY(x));
+  ctx.lineTo(W,H); ctx.closePath();
+  ctx.fillStyle='#e8eefc'; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle='#1f4fc9'; ctx.lineWidth=1.3;
+  const off = (t/60)%9;
+  for (let x=-H; x<W+H; x+=9){ ctx.beginPath(); ctx.moveTo(x+off,H); ctx.lineTo(x+off+H*0.35,H-H*0.35); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle='#1f4fc9'; ctx.lineWidth=3;
+  ctx.beginPath(); for (let x=0;x<=W;x+=8) x?ctx.lineTo(x,riverY(x)):ctx.moveTo(x,riverY(x)); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font=`italic bold ${Math.max(16,H*0.06)}px "Segoe Print","Comic Sans MS",cursive`;
+  ctx.textAlign='center'; ctx.fillText('TEJO', W*0.5, H*0.95);
+  ctx.restore();
+
+  // bridge (red)
+  const bx = W*0.27;
+  ctx.strokeStyle='#e0332b'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(bx,riverY(bx)-H*0.06); ctx.lineTo(bx+W*0.03,H+2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx+W*0.03,riverY(bx)-H*0.06); ctx.lineTo(bx+W*0.06,H+2); ctx.stroke();
+  ctx.fillStyle='#e0332b'; ctx.font=`italic ${Math.max(11,H*0.035)}px "Segoe Print","Comic Sans MS",cursive`;
+  ctx.textAlign='center'; ctx.fillText('bridge', bx+W*0.005, riverY(bx)-H*0.075);
+
+  // natas
+  for (const n of natas){ if (!n.got) drawNata(n,t); }
+
+  // clouds on top
+  for (const c of clouds) drawCloud(c);
+
+  // sparks
+  for (const s of sparks){
+    ctx.globalAlpha = Math.max(0,s.life);
+    ctx.fillStyle = s.c; ctx.font = `bold ${s.size}px sans-serif`; ctx.textAlign='center';
+    ctx.fillText(s.txt, s.x, s.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // satellite reticle + scanline
+  ctx.strokeStyle='rgba(31,79,201,.35)'; ctx.lineWidth=1;
+  const cx=W/2, cy=H/2, L=14;
+  ctx.beginPath(); ctx.moveTo(cx-L,cy); ctx.lineTo(cx-4,cy); ctx.moveTo(cx+4,cy); ctx.lineTo(cx+L,cy);
+  ctx.moveTo(cx,cy-L); ctx.lineTo(cx,cy-4); ctx.moveTo(cx,cy+4); ctx.lineTo(cx,cy+L); ctx.stroke();
+  if (playing){
+    const sy = (t/8)%(H+40)-20;
+    const g = ctx.createLinearGradient(0,sy-20,0,sy+2);
+    g.addColorStop(0,'rgba(243,146,0,0)'); g.addColorStop(1,'rgba(243,146,0,.18)');
+    ctx.fillStyle=g; ctx.fillRect(0,sy-20,W,22);
+  }
+  // corner brackets
+  ctx.strokeStyle='#1f4fc9'; ctx.lineWidth=2;
+  const k=16,m=6;
+  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,a,b])=>{
+    ctx.beginPath(); ctx.moveTo(x+a*k,y); ctx.lineTo(x,y); ctx.lineTo(x,y+b*k); ctx.stroke();
+  });
+}
+
+// ---------- game loop ----------
+function update(dt, t){
+  for (const c of clouds){
+    c.x += c.v*dt;
+    if (c.x - c.rx > W){ c.x = -c.rx; }
+  }
+  for (const s of sparks){ s.y -= 30*dt; s.life -= dt*0.9; }
+  sparks = sparks.filter(s => s.life > 0);
+  const k = 1 - Math.pow(0.0005, dt);
+  cam.s += (tgt.s-cam.s)*k; cam.x += (tgt.x-cam.x)*k; cam.y += (tgt.y-cam.y)*k;
+  clampCam(cam);
+  if (playing){
+    timeLeft -= dt;
+    if (timeLeft <= 0){ timeLeft = 0; endGame(); }
+    renderTimer();
+  }
+}
+function renderTimer(){
+  const s = Math.ceil(timeLeft);
+  timerEl.textContent = '⏱ 0:' + String(s).padStart(2,'0');
+  timerEl.style.color = s <= 10 ? '#e0332b' : '';
+}
+function renderCount(){ countEl.innerHTML = `${found} / ${TOTAL} <span class="pie">${pieSVG}</span>`; }
+
+function frame(ts){
+  const dt = Math.min(0.05, (ts - (lastT||ts))/1000); lastT = ts;
+  update(dt, ts); draw(ts);
+  hud.textContent = `SAT-0102 · ALT 786km · ZOOM ${cam.s.toFixed(1)}× · ${clouds.length} clouds`;
+  requestAnimationFrame(frame);
+}
+
+let toastTimer;
+function toast(msg, col){
+  toastEl.textContent = msg; toastEl.style.color = col || 'var(--orange)'; toastEl.style.opacity = 1;
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.style.opacity=0, 900);
+}
+
+// ---------- input ----------
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  down = {x:e.offsetX,y:e.offsetY,cx:tgt.x,cy:tgt.y,moved:false};
+});
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.offsetX-down.x, dy = e.offsetY-down.y;
+  if (Math.hypot(dx,dy) > 8) down.moved = true;
+  if (down.moved && tgt.s > 1.5){
+    tgt.x = down.cx - dx/cam.s; tgt.y = down.cy - dy/cam.s; clampCam(tgt);
+    cam.x = tgt.x; cam.y = tgt.y;
+  }
+});
+cv.addEventListener('pointerup', e => {
+  if (!down) return;
+  const wasMoved = down.moved; down = null;
+  if (wasMoved || !playing) return;
+  tap(e.offsetX, e.offsetY);
+});
+cv.addEventListener('pointercancel', () => down = null);
+
+function tap(sx, sy){
+  const p = toWorld(sx, sy);
+  if (tgt.s < 1.5){
+    tgt.s = ZOOM; tgt.x = p.x; tgt.y = p.y; clampCam(tgt);
+    cv.classList.add('zoomed');
+    return;
+  }
+  // zoomed in: look for a nata
+  const hitR = 26 / cam.s;
+  let best = null, bd = 1e9;
+  for (const n of natas){ if (n.got) continue; const d = Math.hypot(n.x-p.x,n.y-p.y); if (d < hitR && d < bd){ bd=d; best=n; } }
+  if (best){
+    if (underCloud(best)){ toast('☁️ too cloudy! wait…', '#667'); return; }
+    best.got = true; found++; renderCount();
+    sparks.push({x:best.x,y:best.y,txt:'nata!',c:'#f39200',size:14/cam.s*1.4,life:1});
+    sparks.push({x:best.x+6/cam.s,y:best.y-4/cam.s,txt:'✨',c:'#f39200',size:12/cam.s*1.4,life:.8});
+    toast(['nata! 🥧','que delícia!','+1 nata','yum from orbit!','spotted! 🛰️'][found%5]);
+    if (navigator.vibrate) navigator.vibrate(30);
+    if (found >= TOTAL) setTimeout(endGame, 500);
+    return;
+  }
+  if (underCloud(p)){ toast('☁️ only clouds here', '#667'); }
+  // miss: zoom back out
+  tgt.s = 1; tgt.x = W/2; tgt.y = H/2;
+  cv.classList.remove('zoomed');
+}
+
+// ---------- flow ----------
+const startEl = document.getElementById('start'), endEl = document.getElementById('end');
+function startGame(){
+  buildWorld(); found = 0; timeLeft = TIME; renderCount(); renderTimer();
+  startEl.classList.add('hidden'); endEl.classList.add('hidden');
+  cv.classList.remove('zoomed');
+  playing = true;
+}
+function endGame(){
+  if (!playing) return;
+  playing = false;
+  const kcal = (found * 0.2).toFixed(1);
+  document.querySelector('#end h2').textContent = found >= TOTAL ? 'all natas found!' : 'time is up!';
+  document.getElementById('result').textContent =
+    `"your satellite found ${found} nata${found===1?'':'s'} = ${kcal} kcal of science"`;
+  const ranks = ['cloudy day in orbit… ☁️','junior pastry sensor 🛰️','certified nata spotter 🔭','Lisbon pastry reconnaissance unit 🥧','legendary Belém-class satellite 👑'];
+  document.getElementById('rank').textContent = ranks[Math.min(4, Math.floor(found/2.5))];
+  tgt.s = 1; tgt.x = W/2; tgt.y = H/2;
+  setTimeout(()=>endEl.classList.remove('hidden'), 350);
+}
+document.getElementById('go').onclick = startGame;
+document.getElementById('again').onclick = startGame;
+
+window.addEventListener('resize', resize);
+resize(); renderCount(); renderTimer();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# App Roulette API (Cloudflare Worker). Deploy: `npx wrangler deploy` from this folder,
+# or let .github/workflows/deploy-api.yml do it. Secrets (never commit them):
+#   npx wrangler secret put SHEET_SECRET    # same secret the sheets were printed with
+#   npx wrangler secret put BUILD_SECRET    # shared with the GitHub Actions build runner
+#   npx wrangler secret put ADMIN_KEY       # for booth volunteers
+#   npx wrangler secret put GITHUB_TOKEN    # fine-grained PAT, repo app-roulette, "Actions: read and write"
+name = "app-roulette-api"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "developmentseed/app-roulette"
+SITE_ORIGIN = "https://developmentseed.github.io"
+SHEETS_ISSUED = "1-400"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "app-roulette"

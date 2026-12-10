@@ -1,0 +1,22 @@
+{
+  "run": "dashboard",
+  "exists": true,
+  "bytes": 27495,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 5,
+    "cost_usd": 0.7751994,
+    "models": [
+      "opus"
+    ],
+    "result": "I built the EO Dashboard from the sheet as a single `index.html`, with all CSS and JS inline and no network calls. I haven't opened it in a browser or run it, so this is untested. I only read through the code, and fixed the position of the satellite icon on the map during that read.\n\n**What's on the sheet and how I built it:**\n- **Header:** \"EO Dashboard\" in handwriting-style system fonts, with the \"login\" link at top right. Since the rules don't allow logins, tapping it gives you a joke satellite name like \"CubeSat Carl\" and saves nothing.\n- **Layers:** checkboxes for NDVI, Fires, Floods and "
+  },
+  "seconds": 212,
+  "pass": true
+}

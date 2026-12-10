@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App Roulette</title>
+<script>
+// Old-style QR links (/s/SAT-0042-xxxxxxxx) -> /s/#SAT-0042-xxxxxxxx, so a reprint is never needed
+(function () {
+  var m = location.pathname.match(/^(.*)\/s\/(SAT-\d{4}-[\w-]{8})\/?$/);
+  if (m) location.replace(m[1] + '/s/#' + m[2]);
+  else document.documentElement.dataset.miss = '1';
+})();
+</script>
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#f6f6f5;color:#2a2118;padding:40px 20px;max-width:560px;margin:auto}a{color:#1A5BDB}</style>
+</head><body><h1>Not here</h1><p>Lost in orbit. <a href="./">Back to App Roulette</a>.</p></body></html>

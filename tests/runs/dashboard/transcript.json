@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 210032,
+  "total_cost_usd": 0.7751994,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 23893,
+    "cache_read_input_tokens": 126417,
+    "cache_creation_input_tokens": 34002
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 23893,
+      "cacheReadInputTokens": 126417,
+      "cacheCreationInputTokens": 34002,
+      "webSearchRequests": 0,
+      "costUSD": 0.7751994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7466,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 34002,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built the EO Dashboard from the sheet as a single `index.html`, with all CSS and JS inline and no network calls. I haven't opened it in a browser or run it, so this is untested. I only read through the code, and fixed the position of the satellite icon on the map during that read.\n\n**What's on the sheet and how I built it:**\n- **Header:** \"EO Dashboard\" in handwriting-style system fonts, with the \"login\" link at top right. Since the rules don't allow logins, tapping it gives you a joke satellite name like \"CubeSat Carl\" and saves nothing.\n- **Layers:** checkboxes for NDVI, Fires, Floods and Land cover, ticked with a blue scribble.\n  - **NDVI:** the land shades from brown to green and back with the seasons.\n  - **Fires:** flickering hotspots spread through the dry summer and leave black burn scars.\n  - **Floods:** low coasts flood during storm peaks.\n  - **Land cover:** colour-coded classes, with red cities that grow over the year.\n- **MAP:** a made-up pixel map drawn on a canvas, with shaded hills, a compass, the location name and date, and a small satellite crossing it. Tap a pixel to see its coordinates, land type, NDVI value and status (for example \"ON FIRE!\" or \"flooded\"). The big blue \"MAP\" from the drawing shows when no layer is ticked.\n- **Time series:** the green wobbly line from the drawing, which tracks NDVI, plus a coloured line for each other layer you tick. Drag across the chart to move through 2027; it plays on its own otherwise.\n- **search location...:** any place name you type creates its own world. Some words change it: \"Atlantis\" is mostly sea, \"Sahara\" is dry, \"Amazon\" is green, \"Greenland\" is icy, and \"Mars\" is a red planet. There are also quick buttons and a \ud83c\udfb2 surprise.\n\nOn a phone the parts stack vertically. On a laptop it follows the sheet's layout, with Layers on the left and the map above the time series.\n\nThe corner credit reads \"drawn by a human \u00b7 built by an agent \u00b7 SAT-0104\", because there's no GitHub handle on the sheet.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+:root{--ink:#1d1d1d;--paper:#fbfaf5;--blue:#1f5fd6;--green:#1d9a4a;--grey:#8a8a8a;
+  --hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Comic Neue","Marker Felt",cursive;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);-webkit-tap-highlight-color:transparent}
+body{background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:18px 18px}
+.sk{border:2.6px solid var(--ink);border-radius:255px 10px 225px 10px/10px 225px 10px 255px;background:#fff;box-shadow:3px 4px 0 rgba(0,0,0,.10)}
+.app{display:grid;gap:14px;padding:14px;height:100vh;height:100dvh;
+  grid-template-columns:minmax(190px,24%) 1fr;grid-template-rows:auto minmax(0,1fr) 200px auto;
+  grid-template-areas:"head head" "side map" "side ts" "search search"}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:10px 26px}
+header h1{margin:0;font-size:clamp(26px,4.5vw,42px);font-weight:700;letter-spacing:.5px;transform:rotate(-.6deg)}
+header h1 span{display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(8deg)}}
+#login{background:none;border:none;font:inherit;font-size:20px;cursor:pointer;padding:6px 10px;border-radius:12px}
+#login:hover{background:#f2f0e6}
+aside{grid-area:side;padding:16px 18px;overflow:auto}
+aside h2{margin:4px 0 12px;font-size:28px;font-weight:600}
+.layer{display:flex;align-items:center;gap:14px;font-size:24px;padding:9px 4px;cursor:pointer;user-select:none;border-radius:10px}
+.layer:hover{background:#f6f4ea}
+.layer input{position:absolute;opacity:0;pointer-events:none}
+.box{width:30px;height:30px;flex:none;border:3px solid var(--ink);border-radius:3px 6px 2px 7px/6px 2px 7px 3px;position:relative;transform:rotate(-2deg);background:#fff}
+.layer:nth-child(odd) .box{transform:rotate(3deg)}
+.box svg{position:absolute;left:-4px;top:-10px;width:40px;height:40px;stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .35s ease}
+.layer input:checked + .box svg{stroke-dashoffset:0}
+.layer small{display:block;font-size:13px;color:var(--grey);margin-top:-2px}
+.nudge .box{animation:wig 1.2s ease-in-out 3}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}
+.tip{font-size:15px;color:var(--grey);margin-top:16px;line-height:1.35}
+.map{grid-area:map;position:relative;overflow:hidden;padding:0}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:inherit}
+.map canvas:active{cursor:grabbing}
+.maptitle{position:absolute;left:16px;top:6px;font-size:40px;font-weight:700;color:var(--blue);font-style:italic;pointer-events:none;text-shadow:0 0 6px #fff,0 0 12px #fff;transform:rotate(-3deg)}
+#date{position:absolute;left:20px;top:58px;font-size:15px;background:#fff;border:2px solid var(--ink);border-radius:10px 4px 12px 5px;padding:1px 8px;pointer-events:none}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button,.pill{font:inherit;font-size:20px;width:38px;height:38px;border:2.4px solid var(--ink);background:#fff;border-radius:12px 6px 14px 5px;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.15)}
+.zoom button:active,.pill:active{transform:translate(1px,1px);box-shadow:none}
+#legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:12px 5px 14px 6px;padding:5px 10px;font-size:13px;display:none;max-width:70%}
+#legend .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#legend i{display:inline-block;width:12px;height:12px;border:1.5px solid #333;border-radius:3px;margin-right:2px;vertical-align:-1px}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);background:#fff;border:2.4px solid var(--ink);border-radius:20px 8px 22px 9px;padding:10px 16px;font-size:18px;text-align:center;pointer-events:none;transition:opacity .6s;box-shadow:3px 4px 0 rgba(0,0,0,.12)}
+.ts{grid-area:ts;position:relative;padding:0;overflow:hidden}
+.ts canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:ew-resize}
+#play{position:absolute;right:12px;top:8px;width:auto;padding:0 12px;height:32px;font-size:16px}
+.search{grid-area:search;display:flex;align-items:center;gap:10px;padding:0 6px 4px 22px;max-width:min(640px,72%)}
+.search input{flex:1;min-width:0;font:inherit;font-size:22px;border:none;border-bottom:2.4px dashed #bbb;background:transparent;padding:6px 2px;color:var(--ink);outline:none}
+.search input::placeholder{color:#8c8c8c}
+.search input:focus{border-bottom-color:var(--blue)}
+.search .pill{width:auto;padding:0 12px;font-size:17px}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);background:#fffdf0;border:2.6px solid var(--ink);border-radius:18px 8px 20px 9px;padding:10px 18px;font-size:17px;z-index:20;transition:transform .35s cubic-bezier(.3,1.4,.6,1);max-width:92vw;text-align:center;box-shadow:3px 4px 0 rgba(0,0,0,.15)}
+#toast.on{transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;background:rgba(30,30,30,.35);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal.on{display:flex}
+#modal .sk{padding:20px 22px;max-width:380px;width:100%;transform:rotate(-1deg)}
+#modal h3{margin:0 0 4px;font-size:26px}
+#modal p{margin:0 0 14px;color:#555;font-size:16px}
+#calls{display:flex;flex-wrap:wrap;gap:8px}
+#calls button{font:inherit;font-size:16px;border:2.2px solid var(--ink);background:#fff;border-radius:14px 6px 16px 7px;padding:6px 12px;cursor:pointer}
+#calls button:hover{background:#eef4ff}
+#modal .x{margin-top:14px;font:inherit;background:none;border:none;color:var(--grey);cursor:pointer;font-size:15px}
+@media (max-width:720px){
+  .app{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto 52vh 180px auto;
+    grid-template-areas:"head" "side" "map" "ts" "search";gap:12px;padding:10px 10px 90px}
+  header{padding:8px 16px}
+  aside{padding:8px 12px}
+  aside h2{font-size:20px;margin:0 0 4px}
+  .layers{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
+  .layer{font-size:19px;padding:5px 2px;gap:10px}
+  .layer small{display:none}
+  .box{width:24px;height:24px}
+  .box svg{width:34px;height:34px;top:-9px}
+  .tip{display:none}
+  .maptitle{font-size:30px}
+  #date{top:46px;font-size:13px}
+  .search{max-width:100%;padding:0 4px 0 8px;flex-wrap:wrap}
+  .search input{flex-basis:100%;font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="sk">
+    <h1>EO Dashboard <span>🛰️</span></h1>
+    <button id="login">login</button>
+  </header>
+
+  <aside class="sk">
+    <h2>Layers</h2>
+    <div class="layers" id="layers"></div>
+    <div class="tip">✋ drag the map<br>👆 tap to drop a probe<br>📈 scrub the time series<br>🔎 search anywhere (even made‑up places)</div>
+  </aside>
+
+  <section class="map sk" id="mapbox">
+    <canvas id="map"></canvas>
+    <div class="maptitle">MAP</div>
+    <div id="date">Jan 2025</div>
+    <div class="zoom"><button id="zin" aria-label="zoom in">+</button><button id="zout" aria-label="zoom out">−</button></div>
+    <div id="legend"></div>
+    <div id="hint">drag me around 🌍<br>tap to drop a probe 📍</div>
+  </section>
+
+  <section class="ts sk" id="tsbox">
+    <canvas id="chart"></canvas>
+    <button class="pill" id="play">▶ play</button>
+  </section>
+
+  <form class="search" id="search" autocomplete="off">
+    <input id="q" type="text" placeholder="search location..." aria-label="search location">
+    <button class="pill" type="submit">fly 🚀</button>
+    <button class="pill" type="button" id="dice" aria-label="random place">🎲</button>
+  </form>
+</div>
+
+<div id="toast"></div>
+<div id="modal"><div class="sk">
+  <h3>login? 🛰️</h3>
+  <p>No passwords in orbit. Just pick a mission callsign (it vanishes when you close the tab):</p>
+  <div id="calls"></div>
+  <button class="x" id="mclose">nah, stay anonymous</button>
+</div></div>
+
+<script>
+(()=>{
+/* ---------- noise ---------- */
+function h2(x,y,s){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s|0,1274126177);
+  h=Math.imul(h^(h>>>13),1103515245);h^=h>>>16;return (h>>>0)/4294967296}
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=h2(xi,yi,s),b=h2(xi+1,yi,s),c=h2(xi,yi+1,s),d=h2(xi+1,yi+1,s);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s,o){let t=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){t+=a*vn(x*f,y*f,s+i*17);n+=a;a*=.5;f*=2.03}return t/n}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- the planet ---------- */
+const SEA=.5, MONTHS=24, MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const season=m=>Math.sin(((m%12)/12)*Math.PI*2-Math.PI/2*1.15); // ~ -1 winter, +1 summer
+const floodLevel=m=>SEA+.006+.028*Math.max(0,Math.sin((m%12)/12*Math.PI*2+.9))+((m===14||m===15)?.03:0);
+const elev=(x,y)=>.5+(fbm(x*.0032,y*.0032,1,5)-.5)*1.75;
+// land cover: 0 water,1 forest,2 crops,3 bare/grass,4 urban,5 snow
+function field(x,y,m){
+  const e=elev(x,y);
+  if(e<SEA) return {e,land:false,lc:0,mo:1,ndvi:0,flood:false};
+  const mo=clamp(.5+(fbm(x*.006+71,y*.006-33,2,4)-.5)*2.3,0,1);
+  const se=season(m);
+  let lc;
+  if(e>.775+.025*se) lc=5;
+  else if(e>.69) lc=3;
+  else if(e<.63 && e>SEA+.012 && vn(x*.022,y*.022,9)>.8-m*.0025) lc=4;
+  else if(mo>.56) lc=1; else if(mo>.37) lc=2; else lc=3;
+  let ndvi = lc===5?.03: clamp(.08+mo*.85-Math.max(0,e-.64)*3+.2*se*(lc===2?1.6:1)-(lc===4?.38:0)-(lc===2&&(m%12)===8?.25:0),0,1);
+  return {e,land:true,lc,mo,ndvi,flood:e<floodLevel(m)};
+}
+const FG=36;
+function fireAt(gx,gy,m){
+  const x=(gx+h2(gx,gy,5))*FG, y=(gy+h2(gx,gy,6))*FG;
+  const f=field(x,y,m);
+  if(!f.land||f.lc<1||f.lc>3||f.flood) return null;
+  const dry=1-f.mo, se=(season(m)+1)/2;
+  const p=dry*dry*se*se*.3+(f.lc===3?.01:0);
+  const r=h2(gx,gy,100+m);
+  return r<p?{x,y,k:1-r/p}:null;
+}
+
+/* ---------- state ---------- */
+const L=[
+  {id:"ndvi",name:"NDVI",sub:"how green is it?",col:"#1d9a4a"},
+  {id:"fires",name:"Fires",sub:"hot pixels 🔥",col:"#e2461d"},
+  {id:"floods",name:"Floods",sub:"water where it shouldn't be",col:"#2a6cf0"},
+  {id:"lc",name:"Land cover",sub:"what's down there",col:"#a0522d"}];
+const on={ndvi:false,fires:false,floods:false,lc:false};
+let month=6, cam={x:0,y:0}, zoom=1, dirty=true, probe=null, place=null, series=null, fires=[];
+const $=id=>document.getElementById(id);
+
+/* layers UI */
+const lw=$("layers");
+L.forEach(l=>{
+  const lab=document.createElement("label");lab.className="layer";
+  lab.innerHTML=`<input type="checkbox" data-id="${l.id}"><span class="box"><svg viewBox="0 0 40 40"><path d="M6 22 L16 32 L36 4" fill="none" stroke="${l.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${l.name}<small>${l.sub}</small></span>`;
+  lw.appendChild(lab);
+});
+lw.addEventListener("change",e=>{
+  const id=e.target.dataset.id; on[id]=e.target.checked; dirty=true; updLegend(); computeSeries(); drawChart();
+  if(e.target.checked){
+    const msg={ndvi:"🌱 NDVI on — greener = happier plants",fires:"🔥 Fires on — spot the hot pixels!",floods:"🌊 Floods on — try scrubbing to spring '26…",lc:"🗺️ Land cover on — cities grow if you play time ▶"}[id];
+    toast(msg); hideHint();
+  }
+});
+setTimeout(()=>{ if(!Object.values(on).some(Boolean)) lw.classList.add("nudge") },2500);
+
+function updLegend(){
+  const g=$("legend"); let h="";
+  if(on.lc) h+=`<div class="row"><i style="background:#22783c"></i>forest <i style="background:#e6c846"></i>crops <i style="background:#c8966a"></i>bare <i style="background:#dc3c5a"></i>urban <i style="background:#f0f0ff"></i>snow</div>`;
+  if(on.ndvi) h+=`<div class="row">NDVI <i style="background:#8c5a32"></i>0 <i style="background:#e6d26e"></i> <i style="background:#78be50"></i> <i style="background:#0a6e28"></i>1</div>`;
+  if(on.floods) h+=`<div class="row"><i style="background:#2878ff"></i>flooded land</div>`;
+  if(on.fires) h+=`<div class="row">🔥 active fire</div>`;
+  g.innerHTML=h; g.style.display=h?"block":"none";
+}
+
+/* ---------- map rendering ---------- */
+const box=$("mapbox"), cv=$("map"), ctx=cv.getContext("2d");
+const buf=document.createElement("canvas"), bctx=buf.getContext("2d");
+let W=300,H=300,dpr=1,img=null;
+function resize(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  W=box.clientWidth;H=box.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  dirty=true; sizeChart(); drawChart();
+}
+const LCC=[null,[34,120,60],[230,200,70],[200,150,106],[220,60,90],[240,240,255]];
+function ndviCol(v){
+  const s=[[0,[140,90,50]],[.3,[230,210,110]],[.6,[120,190,80]],[1,[10,110,40]]];
+  for(let i=1;i<s.length;i++) if(v<=s[i][0]){const t=(v-s[i-1][0])/(s[i][0]-s[i-1][0]),a=s[i-1][1],b=s[i][1];return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]}
+  return s[3][1];
+}
+function renderBase(){
+  const cs=W>700?4:3, cw=Math.ceil(W/cs), ch=Math.ceil(H/cs);
+  if(buf.width!==cw||buf.height!==ch||!img){buf.width=cw;buf.height=ch;img=bctx.createImageData(cw,ch)}
+  const d=img.data,k=cs/zoom,x0=cam.x-W/2/zoom,y0=cam.y-H/2/zoom;
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
+    const x=x0+(i+.5)*k,y=y0+(j+.5)*k,f=field(x,y,month);
+    let r,g,b;
+    if(!f.land){
+      const t=clamp((SEA-f.e)/.14,0,1);r=lerp(95,22,t);g=lerp(172,52,t);b=lerp(200,108,t);
+      if(t<.08){r+=30;g+=25;b+=20}
+    }else{
+      const e=f.e,mo=f.mo;
+      if(e<SEA+.014){r=222;g=208;b=162}
+      else{r=lerp(196,72,mo);g=lerp(178,128,mo);b=lerp(118,66,mo)}
+      if(e>.66){const t=clamp((e-.66)/.08,0,1);r=lerp(r,150,t);g=lerp(g,138,t);b=lerp(b,126,t)}
+      if(f.lc===5){r=244;g=244;b=250}
+      if(f.lc===4){const s=h2(Math.floor(x/6),Math.floor(y/6),3)*40;r=150+s;g=146+s;b=148+s}
+      const e2=elev(x+5,y+5), sh=clamp((e-e2)*90,-.35,.35);
+      r*=1+sh;g*=1+sh;b*=1+sh;
+      if(on.lc){const c=LCC[f.lc];r=lerp(r,c[0],.72);g=lerp(g,c[1],.72);b=lerp(b,c[2],.72)}
+      if(on.ndvi){const c=ndviCol(f.ndvi);r=lerp(r,c[0],.8);g=lerp(g,c[1],.8);b=lerp(b,c[2],.8)}
+      if(on.floods&&f.flood){const st=((i+j)%4===0)?40:0;r=lerp(r,40+st,.82);g=lerp(g,120+st,.82);b=lerp(b,255,.82)}
+    }
+    const p=(j*cw+i)*4;d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;
+  }
+  bctx.putImageData(img,0,0);
+  fires=[];
+  if(on.fires){
+    const gx0=Math.floor(x0/FG)-1,gx1=Math.ceil((x0+W/zoom)/FG)+1,gy0=Math.floor(y0/FG)-1,gy1=Math.ceil((y0+H/zoom)/FG)+1;
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const fr=fireAt(gx,gy,month);if(fr){fr.ph=h2(gx,gy,8)*6.28;fires.push(fr)}}
+  }
+}
+const toS=(x,y)=>[(x-cam.x)*zoom+W/2,(y-cam.y)*zoom+H/2];
+const toW=(sx,sy)=>[(sx-W/2)/zoom+cam.x,(sy-H/2)/zoom+cam.y];
+
+let satT=0;
+function frame(t){
+  if(fly) stepFly(t);
+  if(dirty){renderBase();dirty=false}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(buf,0,0,W,H);
+  // fires
+  const T=t/1000;
+  for(const f of fires){
+    const [sx,sy]=toS(f.x,f.y); if(sx<-20||sy<-20||sx>W+20||sy>H+20) continue;
+    const s=(4+f.k*6)*Math.sqrt(zoom), fl=1+.25*Math.sin(T*9+f.ph)+.15*Math.sin(T*23+f.ph*2);
+    ctx.globalAlpha=.25;ctx.fillStyle="#555";ctx.beginPath();ctx.arc(sx+4+Math.sin(T+f.ph)*3,sy-s*2.2-((T*8+f.ph*5)%10),s*.9,0,7);ctx.fill();
+    ctx.globalAlpha=.55;ctx.fillStyle="#ff3d00";ctx.beginPath();ctx.arc(sx,sy,s*1.6*fl,0,7);ctx.fill();
+    ctx.globalAlpha=1;ctx.fillStyle="#ff9a00";ctx.beginPath();ctx.arc(sx,sy,s*fl,0,7);ctx.fill();
+    ctx.fillStyle="#fff3a0";ctx.beginPath();ctx.arc(sx,sy-s*.2,s*.45*fl,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // place label
+  if(place){
+    const [sx,sy]=toS(place.x,place.y);
+    ctx.font=`bold 17px ${getComputedStyle(document.body).fontFamily}`;
+    const tw=ctx.measureText(place.name).width;
+    ctx.fillStyle="#fff";ctx.strokeStyle="#1d1d1d";ctx.lineWidth=2;
+    rr(sx-tw/2-10,sy-62,tw+20,28,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#1d1d1d";ctx.textAlign="center";ctx.fillText(place.name,sx,sy-42);ctx.textAlign="left";
+  }
+  // probe
+  if(probe){
+    const [sx,sy]=toS(probe.x,probe.y), R=PR*zoom, pulse=(T%1.6)/1.6;
+    ctx.strokeStyle="#1f5fd6";ctx.lineWidth=2.5;ctx.setLineDash([6,5]);
+    ctx.beginPath();ctx.arc(sx,sy,R,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=1-pulse;ctx.beginPath();ctx.arc(sx,sy,R*pulse,0,7);ctx.stroke();ctx.globalAlpha=1;
+    const bounce=Math.abs(Math.sin(T*3))*3;
+    ctx.fillStyle="#1f5fd6";ctx.strokeStyle="#fff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sx,sy-bounce);ctx.bezierCurveTo(sx-13,sy-18-bounce,sx-11,sy-32-bounce,sx,sy-32-bounce);
+    ctx.bezierCurveTo(sx+11,sy-32-bounce,sx+13,sy-18-bounce,sx,sy-bounce);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy-23-bounce,4.5,0,7);ctx.fill();
+  }
+  // satellite pass
+  satT=(t/1000)%11; if(satT<8){
+    const p=satT/8, ax=-40, ay=H*.15, bx=W+40, by=H*.95;
+    const sx=lerp(ax,bx,p), sy=lerp(ay,by,p), ang=Math.atan2(by-ay,bx-ax);
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);
+    const g=ctx.createLinearGradient(-200,0,0,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(255,255,255,.28)");
+    ctx.fillStyle=g;ctx.fillRect(-200,-26,200,52);
+    ctx.rotate(-ang+.3);
+    ctx.fillStyle="#2b4c9a";ctx.strokeStyle="#111";ctx.lineWidth=1.5;
+    ctx.fillRect(-22,-5,14,10);ctx.strokeRect(-22,-5,14,10);ctx.fillRect(8,-5,14,10);ctx.strokeRect(8,-5,14,10);
+    ctx.fillStyle="#f0c040";ctx.fillRect(-7,-7,14,14);ctx.strokeRect(-7,-7,14,14);
+    ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(0,12);ctx.stroke();
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+/* ---------- interaction ---------- */
+const pts=new Map(); let drag=null,pinch=null;
+cv.addEventListener("pointerdown",e=>{
+  cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});fly=null;
+  if(pts.size===1) drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false};
+  else if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoom};drag&&(drag.moved=true)}
+});
+cv.addEventListener("pointermove",e=>{
+  if(!pts.has(e.pointerId))return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&pinch){const [a,b]=[...pts.values()];setZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>6){drag.moved=true;hideHint()}
+    if(drag.moved){cam.x=drag.cx-dx/zoom;cam.y=drag.cy-dy/zoom;dirty=true}}
+});
+function up(e){
+  if(!pts.has(e.pointerId))return; pts.delete(e.pointerId);
+  if(pts.size<2)pinch=null;
+  if(pts.size===0&&drag){ if(!drag.moved){const r=cv.getBoundingClientRect();const [x,y]=toW(e.clientX-r.left,e.clientY-r.top);setProbe(x,y,true);hideHint()} drag=null}
+}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+function setZoom(z){zoom=clamp(z,.35,4);dirty=true}
+$("zin").onclick=()=>setZoom(zoom*1.4);$("zout").onclick=()=>setZoom(zoom/1.4);
+function hideHint(){$("hint").style.opacity=0}
+
+/* ---------- probe + time series ---------- */
+const PR=70;
+function latlon(x,y){
+  const lat=((((-y/220)%180)+270)%180)-90, lon=((((x/220)%360)+540)%360)-180;
+  return `${Math.abs(lat).toFixed(2)}°${lat>=0?"N":"S"}, ${Math.abs(lon).toFixed(2)}°${lon>=0?"E":"W"}`;
+}
+const quips={
+  0:["Splash! That's ocean. The fish say hi 🐟","Pure water. NDVI = nope 🌊","Deep blue. A whale waved at the satellite 🐋"],
+  1:["Trees! The NDVI is smiling 🌳","Forest spotted. Squirrels detected (probably) 🐿️","So much chlorophyll 🌲"],
+  2:["Farmland — crops waving at the satellite 🌾","Fields! Watch the harvest dip in September 🚜","Patchwork quilt of crops 🌽"],
+  3:["Dusty & dry. Fire weather? 🏜️","Bare ground. Rocks don't photosynthesize 🪨","Grassy-ish, crunchy-ish 🌵"],
+  4:["City lights! It grows if you press ▶ 🏙️","Urban pixels. Lots of roofs 🏘️","Concrete jungle — low NDVI 🚦"],
+  5:["Brrr, snow! Super bright pixels ❄️","Mountain top. Bring a jacket 🏔️"]};
+function setProbe(x,y,talk){
+  probe={x,y};computeSeries();drawChart();
+  if(talk){
+    const f=field(x,y,month),q=quips[f.lc];let msg=q[Math.floor(Math.random()*q.length)];
+    if(on.fires&&series.fires[month]>0) msg="🔥 "+Math.round(series.fires[month]*series.fmax)+" fire(s) nearby! "+msg;
+    else if(on.floods&&f.flood) msg="🌊 It's flooded here! "+msg;
+    toast(`📍 ${latlon(x,y)}<br>${msg}`);
+  }
+}
+function computeSeries(){
+  if(!probe)return;
+  const s={ndvi:[],fires:[],floods:[],lc:[]},N=5;
+  const gx0=Math.floor((probe.x-PR)/FG)-1,gx1=Math.floor((probe.x+PR)/FG)+1,gy0=Math.floor((probe.y-PR)/FG)-1,gy1=Math.floor((probe.y+PR)/FG)+1;
+  for(let m=0;m<MONTHS;m++){
+    let nd=0,fl=0,ur=0,land=0,n=0;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+      const x=probe.x+(i/(N-1)-.5)*PR*1.4,y=probe.y+(j/(N-1)-.5)*PR*1.4,f=field(x,y,m);n++;
+      if(f.land){land++;nd+=f.ndvi;if(f.flood)fl++;if(f.lc===4)ur++}
+    }
+    let fc=0;for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const fr=fireAt(gx,gy,m);if(fr&&Math.hypot(fr.x-probe.x,fr.y-probe.y)<PR+FG)fc++}
+    s.ndvi.push(nd/n);s.floods.push(land?fl/land:0);s.lc.push(land?ur/land:0);s.fires.push(fc);
+  }
+  s.fmax=Math.max(3,...s.fires);s.fires=s.fires.map(v=>v/s.fmax);
+  s.umax=Math.max(.25,...s.lc);s.lc=s.lc.map(v=>v/s.umax);
+  series=s;
+}
+const tb=$("tsbox"), ch=$("chart"), cc=ch.getContext("2d");
+let CW=300,CH=150;
+function sizeChart(){CW=tb.clientWidth;CH=tb.clientHeight;ch.width=Math.round(CW*dpr);ch.height=Math.round(CH*dpr)}
+const PADL=22,PADR=18,PADT=44,PADB=26;
+function mx(m){return PADL+(m/(MONTHS-1))*(CW-PADL-PADR)}
+function drawChart(){
+  const font=getComputedStyle(document.body).fontFamily;
+  cc.setTransform(dpr,0,0,dpr,0,0);cc.clearRect(0,0,CW,CH);
+  cc.fillStyle="#1d1d1d";cc.font=`600 19px ${font}`;cc.fillText("time series",PADL,26);
+  if(!series)return;
+  let list=L.filter(l=>on[l.id]).map(l=>({...l,v:series[l.id]}));
+  const def=!list.length; if(def) list=[{...L[0],name:"NDVI",v:series.ndvi}];
+  const names={ndvi:"NDVI",fires:"fires",floods:"flooded %",lc:"built‑up"};
+  // legend
+  cc.font=`13px ${font}`;let lx=PADL+118;
+  if(CW<420){lx=PADL}
+  const ly=CW<420?CH-8:24;
+  list.forEach(l=>{cc.strokeStyle=l.col;cc.lineWidth=3;cc.beginPath();cc.moveTo(lx,ly-4);cc.lineTo(lx+14,ly-4);cc.stroke();
+    cc.fillStyle="#333";const t=names[l.id]+(def?" (tick a layer!)":"");cc.fillText(t,lx+18,ly);lx+=cc.measureText(t).width+32});
+  const top=PADT,bot=CH-(CW<420?PADB+6:PADB),h=bot-top;
+  // baseline + month ticks
+  cc.strokeStyle="#ccc";cc.lineWidth=1;cc.beginPath();cc.moveTo(PADL,bot+2);cc.lineTo(CW-PADR,bot+2);cc.stroke();
+  if(CW>=420){cc.fillStyle="#888";cc.font=`12px ${font}`;
+    for(let m=0;m<MONTHS;m+=3){cc.fillText(`${MN[m%12]} '${25+Math.floor(m/12)}`,mx(m)-12,CH-6)}}
+  // lines (hand-drawn double stroke)
+  list.forEach((l,li)=>{
+    const P=l.v.map((v,m)=>[mx(m),bot-v*h*.92]);
+    for(let pass=0;pass<2;pass++){
+      cc.strokeStyle=l.col;cc.lineWidth=pass?1.3:3.6;cc.globalAlpha=pass?.7:1;cc.lineCap="round";cc.lineJoin="round";
+      const o=pass?1.6:0;cc.beginPath();cc.moveTo(P[0][0],P[0][1]+o);
+      for(let i=1;i<P.length;i++){const xm=(P[i-1][0]+P[i][0])/2,ym=(P[i-1][1]+P[i][1])/2+o;cc.quadraticCurveTo(P[i-1][0],P[i-1][1]+o,xm,ym)}
+      cc.lineTo(P[P.length-1][0],P[P.length-1][1]+o);cc.stroke();
+    }
+    cc.globalAlpha=1;
+  });
+  // cursor
+  const cx=mx(month);
+  cc.strokeStyle="#1f5fd6";cc.lineWidth=2;cc.setLineDash([5,5]);cc.beginPath();cc.moveTo(cx,top-6);cc.lineTo(cx,bot+2);cc.stroke();cc.setLineDash([]);
+  list.forEach(l=>{const y=bot-l.v[month]*h*.92;cc.fillStyle="#fff";cc.strokeStyle=l.col;cc.lineWidth=3;cc.beginPath();cc.arc(cx,y,6,0,7);cc.fill();cc.stroke()});
+  cc.fillStyle="#1f5fd6";cc.font=`bold 13px ${font}`;const lab=`${MN[month%12]} ${2025+Math.floor(month/12)}`;
+  const lw2=cc.measureText(lab).width;cc.fillText(lab,clamp(cx-lw2/2,2,CW-lw2-2),top-10);
+}
+function setMonth(m){m=clamp(m,0,MONTHS-1);if(m===month)return;month=m;dirty=true;$("date").textContent=`📅 ${MN[m%12]} ${2025+Math.floor(m/12)}`;drawChart()}
+let scrub=false;
+function scrubAt(e){const r=ch.getBoundingClientRect();setMonth(Math.round(((e.clientX-r.left-PADL)/(CW-PADL-PADR))*(MONTHS-1)))}
+ch.addEventListener("pointerdown",e=>{scrub=true;ch.setPointerCapture(e.pointerId);stopPlay();scrubAt(e)});
+ch.addEventListener("pointermove",e=>{if(scrub)scrubAt(e)});
+ch.addEventListener("pointerup",()=>scrub=false);ch.addEventListener("pointercancel",()=>scrub=false);
+let playT=null;
+function stopPlay(){if(playT){clearInterval(playT);playT=null;$("play").textContent="▶ play"}}
+$("play").onclick=()=>{if(playT)return stopPlay();$("play").textContent="⏸ pause";
+  playT=setInterval(()=>setMonth((month+1)%MONTHS),550)};
+
+/* ---------- search ---------- */
+function shash(s){let h=2166136261;for(const c of s.toLowerCase())h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function findCoast(x0,y0){
+  for(let r=0;r<4000;r+=25){const n=Math.max(1,Math.floor(r/12));
+    for(let i=0;i<n;i++){const a=i/n*6.283+r*.01,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;
+      if(elev(x,y)>SEA+.02&&elev(x+45,y)<SEA)return [x,y]}}
+  return [x0,y0];
+}
+let fly=null;
+function flyTo(x,y,cb){fly={sx:cam.x,sy:cam.y,sz:zoom,tx:x,ty:y,t0:performance.now(),cb}}
+function stepFly(t){
+  const p=clamp((t-fly.t0)/1600,0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  cam.x=lerp(fly.sx,fly.tx,e);cam.y=lerp(fly.sy,fly.ty,e);
+  const dist=Math.hypot(fly.tx-fly.sx,fly.ty-fly.sy), zz=clamp(1.2-dist/6000,.35,1.2);
+  zoom=lerp(lerp(fly.sz,1.3,e),zz,Math.sin(p*Math.PI));dirty=true;
+  if(p>=1){const cb=fly.cb;fly=null;cb&&cb()}
+}
+const funPlaces=["Lisbon","Atlantis","Grandma's house","Mount Pixel","Null Island","Cloud 9","Band 4 Bay","Pixel Peninsula","The Office","Narnia","SatSummit","Cape Cloudfree"];
+function go(name){
+  name=name.trim();if(!name)return;hideHint();
+  let x,y;
+  if(/^null island$/i.test(name)){x=0;y=0}
+  else{const h=shash(name);[x,y]=findCoast((h2(h,1,7)-.5)*60000,(h2(h,2,7)-.5)*60000)}
+  const nice=name.replace(/\b\w/g,c=>c.toUpperCase());
+  place=null;
+  flyTo(x,y,()=>{place={name:"📍 "+nice,x,y};setProbe(x,y,false);
+    toast(/^null island$/i.test(name)?"👻 Null Island! 0°, 0° — where all bad GPS ends up":`🛰️ Found "${nice}"<br><small>${latlon(x,y)} · satellite's best guess</small>`)});
+}
+$("search").addEventListener("submit",e=>{e.preventDefault();go($("q").value);$("q").blur()});
+$("dice").onclick=()=>{const n=funPlaces[Math.floor(Math.random()*funPlaces.length)];$("q").value=n;go(n)};
+
+/* ---------- login (fake, nothing stored) ---------- */
+const calls=["Orbit Otter","Captain Pixel","Cloud Dodger","Band 4 Bandit","Sentinel Sparky","Landsat Larry","Nadir Ninja","Swath Swan"];
+let callsign=null;
+calls.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>{callsign=c;$("login").textContent="🧑‍🚀 "+c;$("modal").classList.remove("on");
+  toast(`Welcome aboard, ${c}! 🚀<br><small>(logged in to absolutely nothing — no data saved)</small>`)};$("calls").appendChild(b)});
+$("login").onclick=()=>{if(callsign){toast(`👋 ${callsign} has left orbit`);callsign=null;$("login").textContent="login";return}$("modal").classList.add("on")};
+$("mclose").onclick=()=>$("modal").classList.remove("on");
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").classList.remove("on")});
+
+/* ---------- toast ---------- */
+let tT;function toast(h){const t=$("toast");t.innerHTML=h;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),3200)}
+
+/* ---------- go ---------- */
+const [sx,sy]=findCoast(1200,-800);cam={x:sx,y:sy};
+$("date").textContent=`📅 ${MN[month%12]} 2025`;
+new ResizeObserver(resize).observe(box);new ResizeObserver(()=>{sizeChart();drawChart()}).observe(tb);
+resize();setProbe(sx,sy,false);updLegend();
+requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0104</div></body>
+</html>

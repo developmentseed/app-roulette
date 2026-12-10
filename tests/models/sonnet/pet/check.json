@@ -1,0 +1,23 @@
+{
+  "run": "pet",
+  "exists": true,
+  "bytes": 9619,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.1776959,
+    "models": [
+      "sonnet"
+    ],
+    "is_error": false,
+    "result": "I wrote the app to `index.html`. I haven't opened it in a browser, so it's untested.\n\n**Main screen**\n- A yellow satellite with solar panels orbits a blue earth on a dashed ellipse. It's labelled \"its me!!\".\n- It has battery and happy bars, and three buttons: **Feed sun**, **Wipe lens** and **Snap Lisbon!**.\n- Feed sun refills the battery. Wipe lens cleans the lens and cheers it up.\n- Snap Lisbon! uses battery, raises happiness, and smudges the lens a little.\n\n**Photo screen**\n- Tapping **Snap Lisbon!** opens \"your photo :)\", a 16×16 pixel picture of Lisbon with a wavy blue river and a red bri"
+  },
+  "seconds": 50,
+  "pass": true
+}

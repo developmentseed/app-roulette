@@ -1,0 +1,48 @@
+# One run per submitted sheet. The API (Cloudflare Worker) dispatches this when someone uploads.
+# The runner is a throwaway VM: it fetches the drawing, asks the model (OpenRouter, see config.json)
+# for index.html through a tool-only harness that never executes code, checks the result in a
+# headless browser, and uploads it back to the API. Logs of every build stay in the Actions tab.
+#
+# Secrets: OPENROUTER_API_KEY, BUILD_SECRET    Variables: API_URL (optional, else config.json "api")
+name: build-app
+run-name: build ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Sheet ID, e.g. SAT-0042
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ inputs.id }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate input
+        run: '[[ "${{ inputs.id }}" =~ ^SAT-[0-9]{4}$ ]] || { echo "bad sheet id"; exit 1; }'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium (for the rule check + screenshot)
+        run: npx playwright install --with-deps chromium
+      - name: Build the app
+        run: node scripts/runner.mjs "$SHEET_ID"
+        env:
+          SHEET_ID: ${{ inputs.id }}
+          API: ${{ vars.API_URL }}
+          BUILD_SECRET: ${{ secrets.BUILD_SECRET }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Keep the build files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.id }}
+          path: data/runs/${{ inputs.id }}
+          retention-days: 30

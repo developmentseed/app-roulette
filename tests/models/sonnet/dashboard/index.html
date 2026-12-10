@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fbfaf5;color:#1b1b1b;font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Comic Neue",cursive}
+body{display:flex;flex-direction:column;padding:10px 10px 12px;gap:10px;max-width:1100px;margin:0 auto;min-height:100%}
+.box{border:3px solid #1b1b1b;border-radius:6px 10px 5px 9px/9px 5px 10px 6px;background:#fff;box-shadow:2px 2px 0 #1b1b1b33;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 18px}
+h1{margin:0;font-size:clamp(24px,5vw,38px);font-weight:700;letter-spacing:-1px}
+h1 small{font-size:.5em;opacity:.5;font-weight:400}
+#login{font:inherit;font-size:18px;background:none;border:0;cursor:pointer;text-decoration:underline wavy #1c5fd6;color:#1b1b1b;padding:6px}
+main{display:grid;grid-template-columns:230px 1fr;grid-template-rows:minmax(260px,1fr) 190px;gap:10px;flex:1;min-height:0}
+aside{grid-row:1/3;padding:14px 16px}
+aside h2{margin:0 0 12px;font-size:24px;font-style:italic}
+label{display:flex;align-items:center;gap:12px;font-size:20px;font-style:italic;margin:14px 0;cursor:pointer;user-select:none}
+label input{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:3px solid #1b1b1b;border-radius:4px 6px 3px 5px;margin:0;flex:none;position:relative;background:#fff;cursor:pointer}
+label input:checked::after{content:"";position:absolute;left:5px;top:-6px;width:10px;height:22px;border:solid var(--c);border-width:0 5px 5px 0;transform:rotate(40deg)}
+.hint{font-size:13px;opacity:.55;margin-top:24px;line-height:1.4}
+#mapbox{overflow:hidden;touch-action:manipulation}
+canvas{width:100%;height:100%;display:block;cursor:crosshair}
+#maptxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(60px,14vw,120px);font-weight:700;font-style:italic;color:#1c5fd6;transition:all .6s;text-shadow:0 0 12px #fff,0 0 4px #fff}
+#maptxt.small{font-size:22px;align-items:flex-start;justify-content:flex-end;padding:8px 14px;opacity:.7}
+#coord{position:absolute;left:10px;bottom:8px;font-size:13px;background:#fffd;padding:2px 8px;border-radius:8px}
+#ts{padding:8px 14px}
+#ts h3{margin:0;font-size:16px;font-style:italic;font-weight:400}
+#ts svg{width:100%;height:calc(100% - 22px);display:block}
+#line{fill:none;stroke:#1a9448;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#search{display:block;width:min(60%,360px);font:inherit;font-size:18px;font-style:italic;border:0;border-bottom:3px dashed #1b1b1b88;background:transparent;padding:8px 4px;outline:none;margin-left:6px;margin-right:90px}
+#search:focus{border-bottom-color:#1c5fd6}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) rotate(-2deg);background:#ffe45c;border:3px solid #1b1b1b;padding:10px 16px;border-radius:8px;font-size:16px;max-width:86vw;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;text-align:center}
+#toast.on{opacity:1}
+@media(max-width:700px){
+ main{grid-template-columns:1fr;grid-template-rows:auto minmax(300px,1fr) 170px}
+ aside{grid-row:auto;padding:8px 12px}
+ aside h2{display:inline-block;margin:0 10px 0 0;font-size:20px}
+ aside .row{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+ label{margin:6px 0;font-size:18px}.hint{display:none}
+ #search{width:70%}
+}
+</style></head><body>
+<header class="box"><h1>EO Dashboard <small>🛰</small></h1><button id="login">login</button></header>
+<main>
+<aside class="box"><div class="row"><h2>Layers</h2>
+<label style="--c:#1a9448"><input type="checkbox" data-l="ndvi">NDVI</label>
+<label style="--c:#e8590c"><input type="checkbox" data-l="fires">Fires</label>
+<label style="--c:#1c5fd6"><input type="checkbox" data-l="floods">Floods</label>
+<label style="--c:#8a5a2b"><input type="checkbox" data-l="land">Land cover</label></div>
+<div class="hint">tap the map to drop a pin.<br>the squiggle follows you.</div></aside>
+<div class="box" id="mapbox"><canvas id="cv"></canvas><div id="maptxt">MAP</div><div id="coord"></div></div>
+<div class="box" id="ts"><h3 id="tt">time series</h3>
+<svg viewBox="0 0 600 130" preserveAspectRatio="none"><path id="line" d=""/><circle id="dot" r="7" fill="#1a9448" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
+</main>
+<input id="search" placeholder="search location..." autocomplete="off" enterkeyhint="search">
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+// seeded rng + value noise
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(27),G=[];for(let i=0;i<1024;i++)G.push(R());
+const sm=t=>t*t*(3-2*t);
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);
+ const g=(a,b)=>G[((a&31)*32+(b&31))];
+ return (g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy}
+function fbm(x,y){return vn(x,y)*.55+vn(x*2.1,y*2.1)*.3+vn(x*4.3,y*4.3)*.15}
+const W=160,H=100,land=new Float32Array(W*H),ndv=new Float32Array(W*H),lc=new Uint8Array(W*H),flo=new Uint8Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,u=x/W*6,v=y/H*4;
+ let e=fbm(u,v)-.1*Math.abs(y/H-.5)*2;land[i]=e;
+ ndv[i]=Math.max(0,Math.min(1,fbm(u+9,v+9)*1.6-.3-Math.abs(y/H-.5)*.3));
+ lc[i]=Math.floor(fbm(u*1.7+4,v*1.7+4)*4.99);
+ flo[i]=fbm(u*2.5+20,v*2.5)>.62&&e>.5&&e<.58?1:0}
+const SEA=.5;
+const LC=['#2f7d32','#c9b458','#8d8d84','#6aa84f','#d9a066'];
+const on={ndvi:0,fires:0,floods:0,land:0};
+let pin={x:.52,y:.45},t0=performance.now();
+const fires=[];{const r=rng(5);for(let i=0;i<60;i++){const x=Math.floor(r()*W),y=Math.floor(r()*H);if(land[y*W+x]>SEA+.03)fires.push({x:x/W,y:y/H,p:r()*6})}}
+const off=document.createElement('canvas');off.width=W;off.height=H;const oc=off.getContext('2d'),img=oc.createImageData(W,H);
+function hex(c){return[1,3,5].map(k=>parseInt(c.substr(k,2),16))}
+const LCR=LC.map(hex);
+function bake(){const d=img.data;
+ for(let i=0;i<W*H;i++){const e=land[i],isLand=e>SEA;let r,g,b;
+  if(!isLand){const k=Math.max(0,1-(SEA-e)*6);r=215-40*(1-k);g=232-30*(1-k);b=246-10*(1-k)}
+  else{r=244;g=240;b=225;const sh=(e-SEA)*4;r-=sh*20;g-=sh*20;b-=sh*25;
+   if(on.land){const c=LCR[lc[i]];r=c[0];g=c[1];b=c[2]}
+   if(on.ndvi){const n=ndv[i];r=r*(1-n*.85)+(40-n*20)*n*.85+10*(1-n);g=g*(1-n*.85)+(70+n*150)*n*.85;b=b*(1-n*.85)+30*n*.85}
+   if(on.floods&&flo[i]){r=40;g=110;b=225}}
+  if(!isLand&&on.floods&&e>SEA-.05&&flo[i+0]){}
+  d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}
+ oc.putImageData(img,0,0)}
+function resize(){const r=cv.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);cv.width=r.width*dp;cv.height=r.height*dp}
+function draw(t){
+ const w=cv.width,h=cv.height;ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,w,h);
+ // graticule
+ ctx.strokeStyle='#1b1b1b18';ctx.lineWidth=1;ctx.beginPath();
+ for(let i=1;i<8;i++){ctx.moveTo(w*i/8,0);ctx.lineTo(w*i/8,h)}for(let i=1;i<5;i++){ctx.moveTo(0,h*i/5);ctx.lineTo(w,h*i/5)}ctx.stroke();
+ const s=w/700+.5;
+ if(on.fires)for(const f of fires){const fl=.5+.5*Math.sin(t/180+f.p),x=f.x*w,y=f.y*h;
+  ctx.fillStyle=`rgba(255,${90+fl*100|0},0,${.25+.2*fl})`;ctx.beginPath();ctx.arc(x,y,(9+4*fl)*s,0,7);ctx.fill();
+  ctx.fillStyle='#ff3d00';ctx.beginPath();ctx.arc(x,y,3.5*s,0,7);ctx.fill()}
+ if(on.floods){ctx.strokeStyle='#ffffff88';ctx.lineWidth=2;const o=(t/60)%20;ctx.setLineDash([8,12]);ctx.lineDashOffset=-o;ctx.strokeRect(6,6,w-12,h-12);ctx.setLineDash([])}
+ // satellite orbit
+ const sa=t/4000;ctx.strokeStyle='#1c5fd655';ctx.setLineDash([6,8]);ctx.lineWidth=2;ctx.beginPath();
+ ctx.ellipse(w/2,h/2,w*.6,h*.28,-.35,0,7);ctx.stroke();ctx.setLineDash([]);
+ const sx=w/2+Math.cos(sa)*w*.6*Math.cos(-.35)-Math.sin(sa)*h*.28*Math.sin(-.35),sy=h/2+Math.cos(sa)*w*.6*Math.sin(-.35)+Math.sin(sa)*h*.28*Math.cos(-.35);
+ ctx.font=`${22*s}px sans-serif`;ctx.fillText('🛰',sx-11*s,sy+8*s);
+ // pin
+ const px=pin.x*w,py=pin.y*h,pr=(t%1500)/1500;
+ ctx.strokeStyle=`rgba(28,95,214,${1-pr})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,(8+pr*30)*s,0,7);ctx.stroke();
+ ctx.fillStyle='#d6204a';ctx.beginPath();ctx.arc(px,py-10*s,7*s,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(px-5*s,py-7*s);ctx.lineTo(px+5*s,py-7*s);ctx.lineTo(px,py);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py-10*s,2.5*s,0,7);ctx.fill();
+ requestAnimationFrame(draw)}
+// time series
+let series=[],shown=0;
+function mkSeries(){const act=Object.keys(on).filter(k=>on[k]).join('+')||'x';
+ const r=rng(hash(act+Math.round(pin.x*40)+','+Math.round(pin.y*40)));
+ const n=40,ph=r()*6,f=2+r()*2.5,am=.25+r()*.2;series=[];
+ for(let i=0;i<n;i++){const v=.5+Math.sin(i/n*f*Math.PI*2/2+ph)*am+(r()-.5)*.12+(on.fires?-.1*Math.sin(i/6):0);series.push(Math.max(.05,Math.min(.95,v)))}
+ shown=0}
+const names={ndvi:'NDVI',fires:'fire count',floods:'flood extent',land:'land cover change'};
+function path(){const p=series.map((v,i)=>[10+i/(series.length-1)*580,125-v*115]);
+ let d=`M${p[0]}`;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],m=(a[0]+b[0])/2;d+=`C${m},${a[1]} ${m},${b[1]} ${b}`}return[d,p]}
+function renderTS(){const act=Object.keys(on).filter(k=>on[k]);
+ $('#tt').textContent='time series'+(act.length?' — '+names[act[act.length-1]]:'')+' · 2016→2026';
+ const[d,p]=path(),l=$('#line');l.setAttribute('d',d);const L=l.getTotalLength();
+ l.style.transition='none';l.style.strokeDasharray=L;l.style.strokeDashoffset=L;l.getBoundingClientRect();
+ l.style.transition='stroke-dashoffset 1.2s ease';l.style.strokeDashoffset=0;
+ const dot=$('#dot');dot.setAttribute('cx',p[p.length-1][0]);dot.setAttribute('cy',p[p.length-1][1])}
+// location
+const lon=x=>((x-.5)*360).toFixed(1),lat=y=>((.5-y)*160).toFixed(1);
+function setPin(x,y){pin={x:Math.max(.02,Math.min(.98,x)),y:Math.max(.05,Math.min(.95,y))};
+ $('#coord').textContent=`📍 ${lat(pin.y)}°, ${lon(pin.x)}°`;mkSeries();renderTS()}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();setPin((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+document.querySelectorAll('input[data-l]').forEach(c=>c.onchange=()=>{on[c.dataset.l]=c.checked?1:0;bake();
+ $('#maptxt').classList.toggle('small',Object.values(on).some(v=>v));mkSeries();renderTS()});
+$('#search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.target.value.trim();if(!q)return;
+ const r=rng(hash(q.toLowerCase()));setPin(.1+r()*.8,.15+r()*.7);toast(`📡 found "${q}"… probably. the satellite squinted.`);e.target.blur()});
+const lines=['login failed: satellite is on a coffee break ☕','welcome, Sentinel-2! (you are now logged in as nobody)','password incorrect: it was "cloud-free" 🌥','401: the clouds are in the way ☁️'];let li=0;
+$('#login').onclick=()=>toast(lines[li++%lines.length]);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+addEventListener('resize',resize);resize();bake();setPin(.52,.45);requestAnimationFrame(draw);
+</script><div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0104</div></body></html>

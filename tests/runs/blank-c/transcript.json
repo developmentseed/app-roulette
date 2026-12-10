@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 121341,
+  "total_cost_usd": 0.4915096000000001,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 13834,
+    "cache_read_input_tokens": 116828,
+    "cache_creation_input_tokens": 23928
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 13834,
+      "cacheReadInputTokens": 116828,
+      "cacheCreationInputTokens": 23928,
+      "webSearchRequests": 0,
+      "costUSD": 0.4915096000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2402,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 23928,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built `index.html`, but I couldn't run it or check it: no shell was available in this session, so it hasn't been opened in a browser or syntax-checked.\n\nThe HUMAN.md frame on `sheet.png` is empty, with no drawing, words or GitHub handle. So I took the blank sheet as the drawing: the satellite looks down and sees nothing because the whole scene is 100% cloud cover.\n\n**What it does:**\n- **Look:** it copies the sheet itself: off-white paper, dot grid, blue corner brackets, the orange HUMAN.MD tag and the yellow SAT-0105 label.\n- **Play:** you have 60 seconds to rub the paper with your finger (or mouse). Each rub wipes away cloud and shows an Earth underneath that is generated fresh each round: ocean on the left, beaches, rivers, patchwork fields, forests and snowy peaks. The clouds slowly grow back, so you have to keep moving.\n- **Things to find:** six things are hidden under the clouds: a cargo ship, a whale, a lighthouse, a crop circle, the SatSummit booth in a small town, and \"the missing drawing\", a paper sheet that blew away. Each one is ticked off automatically when you uncover it, with a pop-up message and an orange hand-drawn circle around it.\n- **Extras:** a pen-drawn satellite drifts across the top with a yellow scan beam, and a live cloud-cover percentage sits under the frame.\n- **End screen:** it shows a stamp like \"SAT-0105 \u00b7 CLOUD COVER 41%\" and your count out of six. If you found the missing drawing, it adds the note \"so it wasn't blank. it was just cloudy.\"\n\nIt's a single file with all CSS and JS inline and everything drawn on canvas, so it makes no network requests. It's laid out for a phone held upright and also fits a laptop window. The corner credit reads \"drawn by a human \u00b7 built by an agent \u00b7 SAT-0105\".",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

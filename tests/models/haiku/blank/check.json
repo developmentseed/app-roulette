@@ -1,0 +1,23 @@
+{
+  "run": "blank",
+  "exists": true,
+  "bytes": 13182,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 4,
+    "cost_usd": 0.02062866,
+    "models": [
+      "haiku"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html` in the working directory: a one-minute satellite game called **Orbit Tap**.\n\n**The drawing was blank.** The image I could read is a plain white page with no visible marks, and Bash is disabled here so I couldn't enhance it. I didn't build from the drawing itself. I made a bold guess based on the theme.\n\n**What it is:**\n- A slowly spinning hand-drawn Earth with continents, drawn on canvas with no tiles, fonts or network calls.\n- Glowing city lights appear on the visible side of the globe. Tap them before they fade. Chains of hits build a combo for more points.\n- Tap a satel"
+  },
+  "seconds": 102,
+  "pass": true
+}

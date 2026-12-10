@@ -1,0 +1,23 @@
+{
+  "run": "photo-pet",
+  "exists": true,
+  "bytes": 10456,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.17568879999999998,
+    "models": [
+      "sonnet"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html` with the Satagotchi app from the drawing. I haven't opened it in a browser, so none of it has been tested.\n\n**Pet screen**\n- The satellite orbits a hatched blue \"earth\" on a dashed ellipse, with an \"its me!!\" label that follows it. The label changes to \"help!!\" when the pet is sad.\n- **Battery** and **happy** bars both drain over time.\n- **Feed sun** refills the battery.\n- **Wipe lens** cleans the smudges that build up on the lens. Smudges show on the satellite and in the photo.\n- **Snap Lisbon!** takes the photo. It needs enough battery and costs some each time.\n- If you "
+  },
+  "seconds": 49,
+  "pass": true
+}

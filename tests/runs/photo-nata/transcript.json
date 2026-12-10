@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 121924,
+  "total_cost_usd": 0.5078398000000001,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 14231,
+    "cache_read_input_tokens": 135859,
+    "cache_creation_input_tokens": 24501
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 14231,
+      "cacheReadInputTokens": 135859,
+      "cacheCreationInputTokens": 24501,
+      "webSearchRequests": 0,
+      "costUSD": 0.5078398000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2901,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24501,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **NATA FROM SPACE** from the drawing as `index.html`. I haven't opened it in a browser or on a phone, so it hasn't been tested yet.\n\n**How it follows the drawing:**\n- **Title and words:** an orange \"NATA FROM SPACE\" heading with \"you are a satellite!\" beside it.\n- **The map:** wobbly hand-drawn Lisbon streets on dotted paper, with small rooftops and yellow trams added as decoys. Along the bottom is the blue hatched river labelled **TEJO**, and the red **bridge** crosses it.\n- **Clouds move:** grey clouds drift across the map, and one says \"CLOUDS move \u2192\". A nata under a cloud can't be collected; tapping it says \"\u2601\ufe0f cloudy!\".\n- **The game:** 10 past\u00e9is de nata are hidden as tiny orange specks. You **tap to zoom** into a spot (about 3.6\u00d7), drag to look around, and tap a nata to collect it with a \"nata!\" pop. Tapping an empty spot zooms back out.\n- **Bottom row:** the `0 / 10 \ud83e\udd67` counter box, the \"tap to zoom + find natas\" hint, and a `\u23f1 0:45` countdown that turns red in the last 10 seconds.\n- **When time is up:** *\"your satellite found 7 natas = 1.4 kcal of science\"*. That's 0.2 kcal per nata, taken from their example.\n- **Extras:** orange camera-bracket corners with altitude and zoom readouts, a short vibration on phones, and an \"ORBIT AGAIN\" button.\n\nThe file has all CSS and JS inline, uses no network, and is built for touch with the whole city fitting the screen in portrait. The corner credit reads **\"drawn by @natafan42 \u00b7 built by an agent \u00b7 SAT-0102\"**.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

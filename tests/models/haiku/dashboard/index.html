@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+:root{--ink:#222;--blue:#1f5fd6;--green:#179a52;--orange:#f08a24;--paper:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE","Marker Felt",cursive,sans-serif;padding:14px 14px 70px;display:flex;flex-direction:column;gap:14px;-webkit-tap-highlight-color:transparent}
+.box{border:3px solid var(--ink);border-radius:6px 9px 5px 8px;background:#fff;min-width:0}
+
+header.box{display:flex;align-items:center;justify-content:space-between;padding:8px 18px}
+h1{margin:0;font-size:clamp(26px,4.5vw,40px);font-style:italic;font-weight:400;letter-spacing:.5px}
+#login{font:inherit;font-size:20px;background:none;color:var(--ink);border:2px dashed var(--ink);border-radius:10px 6px 9px 7px;padding:2px 14px;cursor:pointer}
+
+main{display:grid;grid-template-columns:230px 1fr;grid-template-rows:minmax(300px,1fr) minmax(190px,260px);gap:14px;flex:1;min-height:560px}
+
+.side{grid-row:1 / span 2;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.side h2{margin:4px 0 8px;font-size:30px;font-weight:400;font-style:italic}
+.layers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.layers label{position:relative;display:flex;align-items:center;gap:12px;font-size:24px;cursor:pointer}
+.layers input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.bx{width:28px;height:28px;border:3px solid var(--ink);border-radius:4px 3px 5px 3px;flex:none;background:#fff;transition:background .2s}
+.layers input:checked + .bx{background:var(--c,#222)}
+.layers input:focus-visible + .bx{outline:3px dotted var(--blue);outline-offset:3px}
+.tip{margin-top:auto;font-size:18px;color:#555;line-height:1.35}
+.doodle{width:100%;max-width:170px;height:auto;align-self:center}
+
+.mapbox{grid-column:2;grid-row:1;position:relative;overflow:hidden;padding:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+#bigmap{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .6s;font-size:clamp(56px,10vw,110px);font-style:italic;font-weight:700;color:var(--blue)}
+#bigmap.gone{opacity:0}
+#legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:6px;padding:4px 10px;font-size:17px;max-width:70%;pointer-events:none;line-height:1.35}
+
+.ts{grid-column:2;grid-row:2;display:flex;flex-direction:column;padding:10px 14px;gap:4px}
+.ts-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ts-label{font-size:24px}
+#tsInfo{font-size:18px;color:#444}
+.ts-wrap{position:relative;flex:1;min-height:100px}
+#ts{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+
+form.search{display:flex;align-items:center;padding-left:4px}
+#q{font:inherit;font-size:22px;color:var(--ink);border:none;border-bottom:2px dashed #999;background:transparent;width:min(340px,80vw);padding:4px 2px;outline:none;border-radius:0}
+#q::placeholder{color:#888}
+#q:focus{border-bottom-color:var(--blue)}
+
+#toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-160%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:19px;transition:transform .35s;max-width:92vw;text-align:center;z-index:5;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  main{grid-template-columns:1fr;grid-template-rows:auto clamp(280px,52vh,520px) 230px;min-height:0}
+  .side{grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .side h2{width:100%;margin:0;font-size:26px}
+  .layers{flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+  .layers label{font-size:21px}
+  .tip,.doodle{display:none}
+  .mapbox{grid-column:1;grid-row:2;min-height:280px}
+  .ts{grid-column:1;grid-row:3}
+  #login{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="box">
+  <h1>EO Dashboard</h1>
+  <button id="login" type="button">login</button>
+</header>
+
+<main>
+  <aside class="box side">
+    <h2>Layers</h2>
+    <ul class="layers">
+      <li><label style="--c:#3aa655"><input type="checkbox" data-layer="ndvi"><span class="bx"></span>NDVI</label></li>
+      <li><label style="--c:#f08a24"><input type="checkbox" data-layer="fires"><span class="bx"></span>Fires</label></li>
+      <li><label style="--c:#2a7fd4"><input type="checkbox" data-layer="floods"><span class="bx"></span>Floods</label></li>
+      <li><label style="--c:#8a6a3a"><input type="checkbox" data-layer="cover"><span class="bx"></span>Land cover</label></li>
+    </ul>
+    <p class="tip">tap the map to drop a pin 📍 and watch its plants on the time series</p>
+    <svg class="doodle" viewBox="0 0 160 110" aria-hidden="true">
+      <ellipse cx="80" cy="56" rx="72" ry="22" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5 6" transform="rotate(-12 80 56)"/>
+      <g transform="translate(70 40) rotate(-12)">
+        <rect x="0" y="0" width="20" height="20" fill="#fff" stroke="#222" stroke-width="3"/>
+        <rect x="-26" y="5" width="24" height="10" fill="#1f5fd6" stroke="#222" stroke-width="2.5"/>
+        <rect x="22" y="5" width="24" height="10" fill="#1f5fd6" stroke="#222" stroke-width="2.5"/>
+        <line x1="10" y1="0" x2="10" y2="-12" stroke="#222" stroke-width="2.5"/>
+        <circle cx="10" cy="-14" r="3" fill="#f08a24"/>
+      </g>
+      <path d="M14 100 Q56 80 92 92 T150 84" fill="none" stroke="#179a52" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </aside>
+
+  <section class="box mapbox" id="mapbox">
+    <canvas id="map"></canvas>
+    <div id="bigmap">MAP</div>
+    <div id="legend"></div>
+  </section>
+
+  <section class="box ts">
+    <div class="ts-top">
+      <span class="ts-label">time series</span>
+      <span id="tsInfo"></span>
+    </div>
+    <div class="ts-wrap"><canvas id="ts"></canvas></div>
+  </section>
+</main>
+
+<form class="search" id="searchForm" autocomplete="off">
+  <input id="q" type="search" enterkeyhint="search" placeholder="search location..." aria-label="search location">
+</form>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  const COLS = 64, ROWS = 40, TAU = Math.PI * 2, SAT_T = 12; // satellite passes every 12 s
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const LAND = '#f7f4ea', WATER = '#bfe0f7';
+  const COVER = { water: '#bfe0f7', wet: '#8fc1e6', forest: '#1f7a44', grass: '#7cc36a', bare: '#e7d7a4', urban: '#9b9b9b' };
+  const SAND = [233, 216, 166], GREEN = [23, 154, 82];
+  const PLACES = [
+    { name: 'Lisbon', x: 13, y: 21 }, { name: 'Amazon', x: 20, y: 28 }, { name: 'Sahara', x: 34, y: 14 },
+    { name: 'Mekong', x: 50, y: 19 }, { name: 'Arctic', x: 34, y: 2 }, { name: 'Sydney', x: 58, y: 32 }
+  ];
+
+  const $ = s => document.querySelector(s);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---- deterministic "terrain" (no network, no tiles) ----
+  function hash(x, y, s) {
+    let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function vn(x, y, s, sc) {
+    const gx = x / sc, gy = y / sc, x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const fx = gx - x0, fy = gy - y0;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s);
+    const top = a + (b - a) * ux, bot = c + (d - c) * ux;
+    return top + (bot - top) * uy;
+  }
+
+  const G = [];
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const h = 0.6 * vn(x, y, 1, 9) + 0.3 * vn(x, y, 2, 4) + 0.1 * vn(x, y, 3, 2);
+    const land = h >= 0.42;
+    const v = land ? clamp((vn(x, y, 7, 6) - 0.25) * 1.8, 0, 1) : 0;
+    const ndvi = land ? 0.05 + 0.85 * v : -0.1;
+    const prone = land && h < 0.5;
+    let cover;
+    if (!land) cover = 'water';
+    else if (prone) cover = 'wet';
+    else if (v > 0.6) cover = 'forest';
+    else if (v > 0.33) cover = 'grass';
+    else if (vn(x, y, 21, 2.5) > 0.72) cover = 'urban';
+    else cover = 'bare';
+    const fire = land && v > 0.35 && vn(x, y, 13, 2.5) > 0.7;
+    G.push({ x, y, land, v, ndvi, cover, fire, prone });
+  }
+  const FIRES = G.filter(c => c.fire);
+
+  const layers = { ndvi: false, fires: false, floods: false, cover: false };
+  let pin = { x: 13, y: 21 };       // starts on Lisbon
+  let series = [];
+  let selIdx = 23, revealStart = performance.now();
+  let lastP = 0, captured = false, flashUntil = 0;
+
+  // ---- DOM ----
+  const cv = $('#map'), ctx = cv.getContext('2d');
+  const bake = document.createElement('canvas'), bctx = bake.getContext('2d');
+  const tsEl = $('#ts'), tctx = tsEl.getContext('2d');
+  const legend = $('#legend');
+  let W = 1, H = 1, dpr = 1;
+
+  function computeSeries(c) {
+    const phase = hash(c.x, c.y, 5) * TAU, out = [];
+    for (let m = 0; m < 24; m++) {
+      const seas = 0.12 * (c.v + 0.2) * Math.sin(TAU * m / 12 + phase);
+      const noise = (hash(m, c.x * COLS + c.y, 9) - 0.5) * 0.06;
+      out.push(clamp(c.ndvi + seas + noise, -0.15, 0.95));
+    }
+    return out;
+  }
+
+  function ndviColor(v) {
+    const t = clamp(v, 0, 1);
+    return `rgb(${SAND.map((s, i) => Math.round(s + (GREEN[i] - s) * t)).join(',')})`;
+  }
+
+  function bakeMap() {
+    const cw = W / COLS, ch = H / ROWS;
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.globalAlpha = 1;
+    bctx.fillStyle = WATER;
+    bctx.fillRect(0, 0, W, H);
+    for (const c of G) {
+      const px = c.x * cw, py = c.y * ch, w = cw + 1, h = ch + 1;
+      bctx.fillStyle = layers.cover ? COVER[c.cover] : (c.land ? LAND : WATER);
+      bctx.fillRect(px, py, w, h);
+      if (layers.ndvi && c.land) {
+        bctx.globalAlpha = layers.cover ? 0.6 : 1;
+        bctx.fillStyle = ndviColor(c.v);
+        bctx.fillRect(px, py, w, h);
+        bctx.globalAlpha = 1;
+      }
+      if (layers.floods && c.prone) {
+        bctx.fillStyle = 'rgba(31,95,214,0.5)';
+        bctx.fillRect(px, py, w, h);
+      }
+    }
+    bctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    bctx.lineWidth = dpr;
+    bctx.beginPath();
+    for (let x = 0; x <= COLS; x += 8) { bctx.moveTo(x * cw, 0); bctx.lineTo(x * cw, H); }
+    for (let y = 0; y <= ROWS; y += 8) { bctx.moveTo(0, y * ch); bctx.lineTo(W, y * ch); }
+    bctx.stroke();
+  }
+
+  function drawSat(x, y) {
+    const s = dpr * 1.4;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-5, -5, 10, 10); ctx.strokeRect(-5, -5, 10, 10);
+    ctx.fillStyle = '#1f5fd6';
+    ctx.fillRect(-16, -3, 10, 6); ctx.strokeRect(-16, -3, 10, 6);
+    ctx.fillRect(6, -3, 10, 6); ctx.strokeRect(6, -3, 10, 6);
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, -10); ctx.stroke();
+    ctx.fillStyle = '#f08a24';
+    ctx.beginPath(); ctx.arc(0, -11, 1.8, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMap(t) {
+    const cw = W / COLS, ch = H / ROWS;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(bake, 0, 0);
+
+    if (layers.fires) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+      const r = Math.min(cw, ch) * (0.45 + 0.25 * pulse);
+      for (const c of FIRES) {
+        const cx = (c.x + 0.5) * cw, cy = (c.y + 0.5) * ch;
+        ctx.fillStyle = `rgba(240,138,36,${0.3 + 0.35 * pulse})`;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.8, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#e0561a';
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.6, 0, TAU); ctx.fill();
+      }
+    }
+
+    // the satellite always flies its ground track straight through your pin
+    const px = (pin.x + 0.5) * cw, py = (pin.y + 0.5) * ch;
+    const P = (t % SAT_T) / SAT_T;
+    if (P < lastP) captured = false;
+    lastP = P;
+    if (!captured && P >= px / W) { captured = true; flashUntil = t + 1.8; }
+
+    ctx.setLineDash([6 * dpr, 8 * dpr]);
+    ctx.strokeStyle = 'rgba(34,34,34,0.35)';
+    ctx.lineWidth = 2 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(0, py - 0.22 * px);
+    ctx.lineTo(W, py + (W - px) * 0.22);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const sx = P * W, sy = py + (sx - px) * 0.22;
+    drawSat(sx, sy);
+
+    const pr = Math.max(8 * dpr, Math.min(cw, ch) * 1.6) * (1 + 0.12 * Math.sin(t * 3));
+    ctx.strokeStyle = '#1f5fd6';
+    ctx.lineWidth = 3 * dpr;
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#1f5fd6';
+    ctx.beginPath(); ctx.arc(px, py, 5 * dpr, 0, TAU); ctx.fill();
+
+    if (t < flashUntil) {
+      const txt = '📸 scene captured!';
+      ctx.font = `${Math.round(15 * dpr)}px cursive`;
+      ctx.lineWidth = 4 * dpr;
+      ctx.strokeStyle = '#fff';
+      ctx.fillStyle = '#222';
+      const tx = clamp(px + 14 * dpr, 0, W - 190 * dpr), ty = clamp(py - 16 * dpr, 20 * dpr, H - 6 * dpr);
+      ctx.strokeText(txt, tx, ty);
+      ctx.fillText(txt, tx, ty);
+    }
+  }
+
+  function drawTs(ms) {
+    const cw = tsEl.width, ch = tsEl.height;
+    tctx.clearRect(0, 0, cw, ch);
+    if (!series.length) return;
+    const pad = { l: 40 * dpr, r: 16 * dpr, t: 14 * dpr, b: 30 * dpr };
+    const gw = cw - pad.l - pad.r, gh = ch - pad.t - pad.b;
+    const yOf = v => pad.t + (1 - (v + 0.2) / 1.2) * gh;
+    const xOf = i => pad.l + (i / 23) * gw;
+
+    tctx.strokeStyle = '#222';
+    tctx.lineWidth = 2 * dpr;
+    tctx.beginPath();
+    tctx.moveTo(pad.l, pad.t); tctx.lineTo(pad.l, pad.t + gh); tctx.lineTo(pad.l + gw, pad.t + gh);
+    tctx.stroke();
+
+    tctx.fillStyle = '#555';
+    tctx.font = `${Math.round(13 * dpr)}px cursive`;
+    tctx.textAlign = 'right';
+    for (const v of [0, 0.5, 1]) tctx.fillText(v.toFixed(1), pad.l - 6 * dpr, yOf(v) + 4 * dpr);
+    tctx.textAlign = 'center';
+    for (let i = 0; i < 24; i += 3) tctx.fillText(MON[i % 12], xOf(i), pad.t + gh + 18 * dpr);
+
+    const pts = series.map((v, i) => [xOf(i), yOf(v)]);
+    const n = pts.length;
+    const k = clamp((ms - revealStart) / 900, 0, 1);
+    const upto = k * (n - 1), f = Math.floor(upto);
+    const strokeLine = (ox, oy) => {
+      tctx.beginPath();
+      tctx.moveTo(pts[0][0] + ox, pts[0][1] + oy);
+      for (let i = 1; i <= f; i++) tctx.lineTo(pts[i][0] + ox, pts[i][1] + oy);
+      if (f < n - 1) {
+        const fr = upto - f, a = pts[f], b = pts[f + 1];
+        tctx.lineTo(a[0] + (b[0] - a[0]) * fr + ox, a[1] + (b[1] - a[1]) * fr + oy);
+      }
+      tctx.stroke();
+    };
+    tctx.lineJoin = 'round';
+    tctx.lineCap = 'round';
+    // two slightly offset strokes so it looks hand-drawn, like the sketch
+    tctx.strokeStyle = 'rgba(23,154,82,1)';
+    tctx.lineWidth = 5 * dpr; strokeLine(0, 0);
+    tctx.strokeStyle = 'rgba(23,154,82,0.45)';
+    tctx.lineWidth = 3 * dpr; strokeLine(1.5 * dpr, -1 * dpr);
+
+    if (k >= 1) {
+      const [sxp, syp] = pts[selIdx];
+      tctx.setLineDash([4 * dpr, 5 * dpr]);
+      tctx.strokeStyle = 'rgba(34,34,34,0.4)';
+      tctx.lineWidth = 1.5 * dpr;
+      tctx.beginPath(); tctx.moveTo(sxp, pad.t); tctx.lineTo(sxp, pad.t + gh); tctx.stroke();
+      tctx.setLineDash([]);
+      tctx.fillStyle = '#fff';
+      tctx.strokeStyle = '#1f5fd6';
+      tctx.lineWidth = 3 * dpr;
+      tctx.beginPath(); tctx.arc(sxp, syp, 6 * dpr, 0, TAU); tctx.fill(); tctx.stroke();
+    }
+  }
+
+  function loop(ms) {
+    const t = ms / 1000;
+    drawMap(t);
+    drawTs(ms);
+    requestAnimationFrame(loop);
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r1 = cv.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(r1.width * dpr));
+    cv.height = Math.max(1, Math.round(r1.height * dpr));
+    W = cv.width; H = cv.height;
+    bake.width = W; bake.height = H;
+    bakeMap();
+    const r2 = tsEl.getBoundingClientRect();
+    tsEl.width = Math.max(1, Math.round(r2.width * dpr));
+    tsEl.height = Math.max(1, Math.round(r2.height * dpr));
+  }
+
+  let toastT;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function updateLegend() {
+    const out = [];
+    if (layers.ndvi) out.push('<b>NDVI</b>: sand → green = more plants');
+    if (layers.fires) out.push('<b style="color:#e0561a">●</b> fires (pulsing)');
+    if (layers.floods) out.push('<b style="color:#2a7fd4">■</b> flood-prone land');
+    if (layers.cover) out.push('land cover: forest, grass, bare, urban, wet');
+    legend.innerHTML = out.length ? out.join('<br>') : 'pick a layer 👈';
+  }
+
+  function setPin(x, y) {
+    pin = { x, y };
+    const c = G[y * COLS + x];
+    series = computeSeries(c);
+    selIdx = 23;
+    revealStart = performance.now();
+    captured = false;
+    $('#tsInfo').textContent = c.land ? 'tap a month' : 'splash! that is water 🌊';
+  }
+  function hideBig() { $('#bigmap').classList.add('gone'); }
+
+  // ---- events ----
+  document.querySelectorAll('[data-layer]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      layers[inp.dataset.layer] = inp.checked;
+      bakeMap();
+      updateLegend();
+    });
+  });
+
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect();
+    const x = clamp(Math.floor((e.clientX - r.left) / r.width * COLS), 0, COLS - 1);
+    const y = clamp(Math.floor((e.clientY - r.top) / r.height * ROWS), 0, ROWS - 1);
+    setPin(x, y);
+    hideBig();
+  });
+
+  tsEl.addEventListener('pointerdown', e => {
+    const r = tsEl.getBoundingClientRect();
+    const padL = 40, padR = 16;
+    const gw = r.width - padL - padR;
+    const i = clamp(Math.round((e.clientX - r.left - padL) / gw * 23), 0, 23);
+    selIdx = i;
+    const v = series[i];
+    $('#tsInfo').textContent = `${MON[i % 12]} ${2025 + Math.floor(i / 12)} · NDVI ${v.toFixed(2)}`;
+  });
+
+  $('#searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = $('#q').value.trim().toLowerCase();
+    if (!q) { toast('type a place first 🔭'); return; }
+    const hit = PLACES.find(p => p.name.toLowerCase().includes(q));
+    if (hit) {
+      setPin(hit.x, hit.y);
+      toast(`🛰️ flying over ${hit.name}`);
+    } else {
+      let h = 0;
+      for (const ch of q) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      setPin(h % COLS, (h >>> 7) % ROWS);
+      toast('not on our map, so the satellite made a bold guess 🎲');
+    }
+    hideBig();
+    $('#q').blur();
+  });
+
+  $('#login').addEventListener('click', () => {
+    toast('no login needed. we do not track or save anything 🛰️');
+  });
+
+  window.addEventListener('resize', resize);
+
+  // ---- start ----
+  resize();
+  series = computeSeries(G[pin.y * COLS + pin.x]);
+  updateLegend();
+  requestAnimationFrame(loop);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0104</div></body>
+</html>

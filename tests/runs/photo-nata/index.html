@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NATA FROM SPACE</title>
+<style>
+  :root{
+    --paper:#f4f2ec; --ink:#2a2622; --orange:#e8901c; --blue:#2f5fbf; --red:#d23a2e; --purple:#6a3fb5; --cloud:#b9bfc4;
+    --hand:"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print","Bradley Hand",cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--hand);overflow:hidden;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  body{
+    background-image:radial-gradient(#cfcac0 1px,transparent 1.2px);background-size:16px 16px;
+    display:flex;flex-direction:column;height:100dvh;padding:max(10px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));
+  }
+  header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;padding:0 4px 6px}
+  h1{margin:0;color:var(--orange);font-size:clamp(26px,7vw,44px);font-style:italic;letter-spacing:1px;transform:rotate(-2deg);line-height:1}
+  .sub{font-size:clamp(15px,4vw,20px);font-style:italic}
+  #stage{position:relative;flex:1;min-height:0;border:3px solid var(--ink);border-radius:3px 6px 4px 5px;background:#fbfaf6;
+    box-shadow:2px 3px 0 rgba(0,0,0,.15);overflow:hidden}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair}
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+  .box{border:3px solid var(--ink);padding:4px 14px;font-size:clamp(20px,5.5vw,30px);background:#fbfaf6;white-space:nowrap;
+    border-radius:2px 5px 3px 4px;box-shadow:2px 2px 0 rgba(0,0,0,.15)}
+  #hint{flex:1;text-align:center;font-size:clamp(13px,3.6vw,19px);font-style:italic;line-height:1.15}
+  #timer.low{color:var(--red);animation:pulse .5s infinite alternate}
+  @keyframes pulse{to{transform:scale(1.08)}}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(244,242,236,.82);
+    backdrop-filter:blur(2px);z-index:5;padding:18px}
+  .overlay.hidden{display:none}
+  .card{max-width:440px;text-align:center;background:#fbfaf6;border:3px solid var(--ink);padding:20px 18px;transform:rotate(-1deg);
+    box-shadow:4px 5px 0 rgba(0,0,0,.18)}
+  .card h2{margin:0 0 6px;color:var(--orange);font-style:italic;font-size:clamp(26px,7vw,38px)}
+  .card p{margin:8px 0;font-size:clamp(15px,4vw,19px)}
+  .result{color:var(--purple);font-style:italic;font-size:clamp(18px,5vw,24px)!important}
+  button{font-family:var(--hand);font-size:22px;padding:8px 26px;margin-top:10px;background:var(--orange);color:#fff;border:3px solid var(--ink);
+    border-radius:4px 8px 5px 7px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .credit{position:fixed;right:8px;bottom:max(2px,env(safe-area-inset-bottom));font-size:10px;opacity:.6;font-family:ui-monospace,monospace;
+    pointer-events:none;z-index:10}
+  .tiny{font-size:13px!important;opacity:.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>NATA FROM SPACE</h1>
+  <span class="sub">you are a satellite! 🛰️</span>
+</header>
+
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div class="overlay" id="start">
+    <div class="card">
+      <h2>🛰️ NATA FROM SPACE</h2>
+      <p>You are a satellite orbiting over Lisbon.</p>
+      <p>10 pastéis de nata are hiding in the streets. From orbit they're tiny orange specks.</p>
+      <p><b>tap to zoom + find natas</b><br><span class="tiny">clouds move — you can't see through them!</span></p>
+      <button id="go">LAUNCH ▸</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="end">
+    <div class="card">
+      <h2 id="endTitle">time is up!</h2>
+      <p class="result" id="endText"></p>
+      <p class="tiny" id="endSub"></p>
+      <button id="again">ORBIT AGAIN ↻</button>
+    </div>
+  </div>
+</div>
+
+<div class="hud">
+  <div class="box" id="count">0 / 10 🥧</div>
+  <div id="hint">tap to zoom + find natas</div>
+  <div class="box" id="timer">⏱ 0:45</div>
+</div>
+
+<div class="credit">drawn by @natafan42 · built by an agent · SAT-0102</div>
+
+<script>
+(() => {
+const W = 800, H = 600, TOTAL = 10, TIME = 45, ZOOM = 3.6;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const stage = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+
+// seeded rng for stable city
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rr = (a, b) => a + rnd() * (b - a);
+
+const riverTop = x => 492 - x * 0.07 + 14 * Math.sin(x / 85 + 1);
+
+// wobbly streets
+function wobbly(x1, y1, x2, y2, amp) {
+  const pts = [], n = 14;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    pts.push([x1 + (x2 - x1) * t + rr(-amp, amp), y1 + (y2 - y1) * t + rr(-amp, amp)]);
+  }
+  return pts;
+}
+const streets = [];
+for (let i = 0; i < 8; i++) {
+  const x = 30 + i * 105 + rr(-15, 15), lean = rr(-14, 14);
+  const yEnd = riverTop(x + lean) + rr(-10, 25);
+  streets.push({ pts: wobbly(x, rr(-5, 10), x + lean, Math.min(yEnd, H), 2), w: rr(1.6, 2.6) });
+}
+const rows = [];
+for (let j = 0; j < 6; j++) {
+  const y = 25 + j * 80 + rr(-10, 10);
+  if (y > 470) break;
+  const dy = rr(-12, 12);
+  rows.push(y);
+  streets.push({ pts: wobbly(-5, y, W + 5, y + dy, 2), w: rr(1.6, 2.6) });
+}
+// rooftops (terracotta Lisbon roofs) – decoys
+const roofs = [];
+for (let k = 0; k < 340; k++) {
+  const x = rr(5, W - 5), y = rr(5, 470);
+  if (y > riverTop(x) - 12) continue;
+  const hue = rnd();
+  roofs.push({ x, y, w: rr(6, 16), h: rr(5, 12), a: rr(-0.25, 0.25),
+    c: hue < 0.55 ? '#d98a6a' : hue < 0.75 ? '#e5d3b3' : hue < 0.9 ? '#cfc6b8' : '#9cbf8a' });
+}
+// trams (yellow!) – decoys
+const trams = [];
+for (let k = 0; k < 4; k++) trams.push({ row: k % rows.length, x: rr(0, W), v: rr(14, 26) * (k % 2 ? -1 : 1) });
+
+let natas = [], clouds = [], pops = [];
+function newGame() {
+  seed = Math.floor(Math.random() * 1e9) + 1;
+  natas = [];
+  let tries = 0;
+  while (natas.length < TOTAL && tries++ < 2000) {
+    const x = rr(30, W - 30), y = rr(30, 460);
+    if (y > riverTop(x) - 25) continue;
+    if (natas.some(n => Math.hypot(n.x - x, n.y - y) < 85)) continue;
+    natas.push({ x, y, r: 6.5, got: false, rot: rr(0, 6.28), wob: rr(0, 6.28) });
+  }
+  clouds = [];
+  for (let k = 0; k < 5; k++) {
+    clouds.push({ x: rr(0, W), y: rr(40, 430), rx: rr(80, 130), ry: rr(38, 55), v: rr(12, 26), label: k === 0, bumps: [...Array(6)].map(() => rr(0.75, 1.1)) });
+  }
+  pops = [];
+}
+
+// ---------- camera ----------
+let cw = 0, ch = 0, dpr = 1, fit = 1;
+const cam = { z: 1, tz: 1, x: W / 2, y: H / 2, tx: W / 2, ty: H / 2 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cw = r.width; ch = r.height;
+  cv.width = cw * dpr; cv.height = ch * dpr;
+  fit = Math.min(cw / W, ch / H); // whole city visible from orbit
+}
+window.addEventListener('resize', resize);
+const scale = () => fit * cam.z;
+function clampCam(o, z) {
+  const s = fit * z, hw = cw / s / 2, hh = ch / s / 2;
+  o.x = hw * 2 >= W ? W / 2 : Math.max(hw, Math.min(W - hw, o.x));
+  o.y = hh * 2 >= H ? H / 2 : Math.max(hh, Math.min(H - hh, o.y));
+}
+const toWorld = (px, py) => ({ x: cam.x + (px - cw / 2) / scale(), y: cam.y + (py - ch / 2) / scale() });
+
+// ---------- drawing ----------
+function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) ctx.lineTo(p[0], p[1]); }
+
+function drawWorld(t) {
+  ctx.fillStyle = '#fbfaf6'; ctx.fillRect(-50, -50, W + 100, H + 100);
+  // paper dots
+  ctx.fillStyle = '#dcd7cc';
+  for (let x = 8; x < W; x += 16) for (let y = 8; y < H; y += 16) ctx.fillRect(x, y, 1.1, 1.1);
+  // roofs
+  for (const r of roofs) {
+    ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.a);
+    ctx.fillStyle = r.c; ctx.fillRect(-r.w / 2, -r.h / 2, r.w, r.h);
+    ctx.strokeStyle = 'rgba(60,40,30,.35)'; ctx.lineWidth = .6; ctx.strokeRect(-r.w / 2, -r.h / 2, r.w, r.h);
+    ctx.restore();
+  }
+  // streets
+  ctx.strokeStyle = '#3a3530'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const s of streets) { ctx.lineWidth = s.w; poly(s.pts); ctx.stroke(); }
+  // trams
+  for (const tr of trams) {
+    const y = rows[tr.row] + 4;
+    ctx.fillStyle = '#f3c419'; ctx.strokeStyle = '#3a3530'; ctx.lineWidth = .8;
+    ctx.fillRect(tr.x - 7, y - 3, 14, 6); ctx.strokeRect(tr.x - 7, y - 3, 14, 6);
+  }
+  // river Tejo
+  ctx.beginPath(); ctx.moveTo(-10, H + 10);
+  for (let x = -10; x <= W + 10; x += 10) ctx.lineTo(x, riverTop(x));
+  ctx.lineTo(W + 10, H + 10); ctx.closePath();
+  ctx.fillStyle = 'rgba(47,95,191,.10)'; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(47,95,191,.75)'; ctx.lineWidth = 1.6;
+  const off = (t * 6) % 14;
+  for (let x = -H; x < W + 40; x += 14) { ctx.beginPath(); ctx.moveTo(x + off, H + 10); ctx.lineTo(x + off + 140, 380); ctx.stroke(); }
+  ctx.restore();
+  ctx.beginPath(); for (let x = -10; x <= W + 10; x += 10) ctx.lineTo(x, riverTop(x));
+  ctx.strokeStyle = '#2f5fbf'; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.save(); ctx.font = 'italic 34px "Comic Sans MS",cursive'; ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.fillText('TEJO', 360, 565); ctx.restore();
+  // bridge 25 de Abril
+  ctx.strokeStyle = '#d23a2e'; ctx.lineWidth = 4;
+  for (const dx of [0, 26]) { ctx.beginPath(); ctx.moveTo(205 + dx, 440); ctx.lineTo(240 + dx, H + 10); ctx.stroke(); }
+  ctx.lineWidth = 1.2;
+  for (let k = 0; k < 9; k++) { const y = 450 + k * 18, x = 205 + (y - 440) * 35 / 170; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y); ctx.stroke(); }
+  ctx.font = 'italic 17px "Comic Sans MS",cursive'; ctx.fillStyle = '#d23a2e'; ctx.fillText('bridge', 192, 432);
+  // natas
+  for (const n of natas) drawNata(n, t);
+}
+
+function drawNata(n, t) {
+  ctx.save(); ctx.translate(n.x, n.y);
+  if (n.got) {
+    ctx.setLineDash([2, 2]); ctx.strokeStyle = 'rgba(232,144,28,.6)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, n.r, 0, 7); ctx.stroke();
+    ctx.restore(); return;
+  }
+  ctx.rotate(n.rot);
+  const r = n.r;
+  // pastry crust
+  ctx.fillStyle = '#e8a33a'; ctx.beginPath();
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rr2 = r * (1 + 0.07 * Math.sin(a * 8)); ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  ctx.fill(); ctx.strokeStyle = '#b8661a'; ctx.lineWidth = .7; ctx.stroke();
+  // custard
+  ctx.fillStyle = '#f9d65a'; ctx.beginPath(); ctx.arc(0, 0, r * .68, 0, 7); ctx.fill();
+  // caramelized spots
+  ctx.fillStyle = '#a0521a';
+  ctx.beginPath(); ctx.arc(r * .1, -r * .05, r * .26, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(120,60,20,.7)';
+  ctx.beginPath(); ctx.arc(-r * .35, r * .2, r * .1, 0, 7); ctx.arc(r * .3, r * .3, r * .08, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawClouds(t) {
+  for (const c of clouds) {
+    ctx.save(); ctx.translate(c.x, c.y);
+    ctx.fillStyle = 'rgba(185,191,196,.96)'; ctx.strokeStyle = '#7f878d'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const a = i / 60 * 6.283, b = c.bumps[Math.floor(i / 10) % 6];
+      const k = 1 + 0.05 * Math.sin(a * 7 + t * .7) * b;
+      ctx.lineTo(Math.cos(a) * c.rx * k, Math.sin(a) * c.ry * k);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (c.label) {
+      ctx.fillStyle = '#4a5157'; ctx.font = 'italic 22px "Comic Sans MS",cursive'; ctx.textAlign = 'center';
+      ctx.fillText('CLOUDS move →', 0, 8);
+    }
+    ctx.restore();
+  }
+}
+function underCloud(x, y) {
+  return clouds.some(c => ((x - c.x) / c.rx) ** 2 + ((y - c.y) / c.ry) ** 2 < 0.92);
+}
+
+function drawPops(dt) {
+  ctx.textAlign = 'center';
+  for (const p of pops) {
+    p.t += dt; const a = Math.max(0, 1 - p.t / 1.2);
+    ctx.globalAlpha = a; ctx.fillStyle = p.c;
+    ctx.font = `italic ${p.size / scale()}px "Comic Sans MS",cursive`;
+    ctx.fillText(p.txt, p.x, p.y - p.t * 40 / scale());
+    if (p.ring) { ctx.strokeStyle = p.c; ctx.lineWidth = 2 / scale(); ctx.beginPath(); ctx.arc(p.x, p.y + 10 / scale(), (10 + p.t * 60) / scale(), 0, 7); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  pops = pops.filter(p => p.t < 1.2);
+}
+
+function drawViewfinder() {
+  // satellite camera brackets
+  const m = 14, L = 26;
+  ctx.strokeStyle = zoomed() ? 'rgba(232,144,28,.95)' : 'rgba(232,144,28,.55)'; ctx.lineWidth = 3;
+  const corners = [[m, m, 1, 1], [cw - m, m, -1, 1], [m, ch - m, 1, -1], [cw - m, ch - m, -1, -1]];
+  for (const [x, y, sx, sy] of corners) { ctx.beginPath(); ctx.moveTo(x, y + sy * L); ctx.lineTo(x, y); ctx.lineTo(x + sx * L, y); ctx.stroke(); }
+  ctx.font = '12px ui-monospace,monospace'; ctx.fillStyle = '#c86f0a'; ctx.textAlign = 'left';
+  const alt = Math.round(700 / cam.z);
+  ctx.fillText(`SAT-0102 · ALT ${alt} km · ZOOM ${cam.z.toFixed(1)}×`, m + 8, ch - m - 6);
+  if (zoomed()) {
+    ctx.textAlign = 'right'; ctx.fillText('tap empty = zoom out', cw - m - 8, m + 16);
+  }
+}
+
+// ---------- game state ----------
+let running = false, timeLeft = TIME, found = 0, last = performance.now();
+const zoomed = () => cam.tz > 1.5;
+function setHint() {
+  $('hint').textContent = zoomed() ? 'tap the natas! (drag to look around)' : 'tap to zoom + find natas';
+}
+function updHud() {
+  $('count').textContent = `${found} / ${TOTAL} 🥧`;
+  const s = Math.max(0, Math.ceil(timeLeft));
+  $('timer').textContent = `⏱ 0:${String(s).padStart(2, '0')}`;
+  $('timer').classList.toggle('low', running && s <= 10);
+}
+function start() {
+  newGame(); found = 0; timeLeft = TIME; running = true;
+  cam.tz = 1; cam.tx = W / 2; cam.ty = H / 2;
+  $('start').classList.add('hidden'); $('end').classList.add('hidden');
+  updHud(); setHint();
+}
+function finish() {
+  running = false;
+  const kcal = (found * 0.2).toFixed(1);
+  $('endTitle').textContent = found === TOTAL ? 'ALL NATAS FOUND! 🎉' : 'time is up!';
+  $('endText').textContent = `"your satellite found ${found} nata${found === 1 ? '' : 's'} = ${kcal} kcal of science"`;
+  const lines = ['☁️ the clouds hid the rest.', '🛰️ Ground station says: obrigado!', '🥧 Mission rating: delicious.', '🔭 Next pass over Lisbon in 45 seconds.'];
+  $('endSub').textContent = found === TOTAL ? `with ${Math.ceil(timeLeft)}s of orbit to spare. 🛰️` : lines[found % lines.length];
+  $('end').classList.remove('hidden');
+  cam.tz = 1; cam.tx = W / 2; cam.ty = H / 2; setHint();
+}
+
+// ---------- input ----------
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  down = { x: e.offsetX, y: e.offsetY, cx: cam.tx, cy: cam.ty, drag: false };
+});
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.offsetX - down.x, dy = e.offsetY - down.y;
+  if (!down.drag && Math.hypot(dx, dy) > 10 && zoomed()) down.drag = true;
+  if (down.drag) {
+    const s = fit * cam.tz;
+    const o = { x: down.cx - dx / s, y: down.cy - dy / s }; clampCam(o, cam.tz);
+    cam.tx = cam.x = o.x; cam.ty = cam.y = o.y;
+  }
+});
+cv.addEventListener('pointerup', e => {
+  if (!down) return;
+  const wasDrag = down.drag; down = null;
+  if (wasDrag || !running) return;
+  tap(e.offsetX, e.offsetY);
+});
+cv.addEventListener('pointercancel', () => down = null);
+
+function tap(px, py) {
+  const w = toWorld(px, py);
+  if (!zoomed()) {
+    const o = { x: w.x, y: w.y }; clampCam(o, ZOOM);
+    cam.tz = ZOOM; cam.tx = o.x; cam.ty = o.y; setHint();
+    pops.push({ x: w.x, y: w.y, t: 0.4, txt: '', c: '#e8901c', size: 1, ring: true });
+    return;
+  }
+  const hitR = 24 / scale();
+  let best = null, bd = 1e9;
+  for (const n of natas) {
+    if (n.got) continue;
+    const d = Math.hypot(n.x - w.x, n.y - w.y);
+    if (d < n.r + hitR && d < bd) { bd = d; best = n; }
+  }
+  if (best) {
+    if (underCloud(best.x, best.y)) {
+      pops.push({ x: best.x, y: best.y - 8, t: 0, txt: '☁️ cloudy!', c: '#5a6268', size: 20 });
+      buzz(20); return;
+    }
+    best.got = true; found++; updHud(); buzz([15, 30, 15]);
+    pops.push({ x: best.x, y: best.y - 10, t: 0, txt: 'nata!', c: '#e8901c', size: 24, ring: true });
+    if (found === TOTAL) setTimeout(finish, 600);
+    return;
+  }
+  if (underCloud(w.x, w.y)) { pops.push({ x: w.x, y: w.y, t: 0, txt: 'only clouds…', c: '#5a6268', size: 16 }); }
+  cam.tz = 1; cam.tx = W / 2; cam.ty = H / 2; setHint();
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+$('go').onclick = start; $('again').onclick = start;
+
+// ---------- loop ----------
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  if (running) {
+    timeLeft -= dt; if (timeLeft <= 0) { timeLeft = 0; updHud(); finish(); } else updHud();
+  }
+  for (const c of clouds) { c.x += c.v * dt; if (c.x - c.rx > W + 20) c.x = -c.rx - 20; }
+  for (const tr of trams) { tr.x += tr.v * dt; if (tr.x > W + 10) tr.x = -10; if (tr.x < -10) tr.x = W + 10; }
+  const k = 1 - Math.pow(0.0008, dt);
+  cam.z += (cam.tz - cam.z) * k;
+  cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k;
+  const o = { x: cam.x, y: cam.y }; clampCam(o, cam.z); cam.x = o.x; cam.y = o.y;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#1d2433'; ctx.fillRect(0, 0, cw, ch); // deep space around the map
+  const s = scale();
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (cw / 2 - cam.x * s), dpr * (ch / 2 - cam.y * s));
+  drawWorld(t);
+  drawClouds(t);
+  drawPops(dt);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawViewfinder();
+  requestAnimationFrame(frame);
+}
+resize(); newGame(); updHud();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

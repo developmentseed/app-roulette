@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 111816,
+  "total_cost_usd": 0.5353666,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 12942,
+    "cache_read_input_tokens": 41033,
+    "cache_creation_input_tokens": 33537
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 6,
+      "outputTokens": 12942,
+      "cacheReadInputTokens": 41033,
+      "cacheCreationInputTokens": 33537,
+      "webSearchRequests": 0,
+      "costUSD": 0.5353666,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2116,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 33537,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **NATA FROM SPACE** as a single file, `index.html`, with no network requests. I haven't opened it in a browser or tested it on a phone or laptop.\n\n**What it does:**\n- **Header:** the orange hand-lettered title, with \"you are a satellite! \ud83d\udef0\ufe0f\" next to it.\n- **Map:** a Lisbon street grid drawn with slightly wobbly lines, like your drawing. It has the blue hatched **Tejo** river at the bottom, with a red two-line **bridge** labelled \"bridge\".\n- **Clouds:** grey clouds drift to the right; one is labelled \"CLOUDS move \u2192\". You can't collect a nata while a cloud covers it (\"\u2601\ufe0f too cloudy!\").\n- **The game:** 10 natas are hidden around the city. From orbit they look like the orange terracotta rooftops. **Tap to zoom** into that spot (about 3\u00d7), and the natas show their burnt caramel spots. Tap a nata to collect it (\"+1 nata! \ud83e\udd67\"). If you tap a rooftop it says \"that's a roof \ud83c\udfe0\", and tapping the river gives \"\ud83d\udc1f splash\". Tapping empty ground, or the \"\u21a9 back to orbit\" button, zooms back out.\n- **Bottom bar:** the `3 / 10 \ud83e\udd67` counter on the left, \"tap to zoom + find natas\" in the middle, and a `\u23f1 0:45` countdown on the right. The timer turns red and pulses in the last 10 seconds.\n- **When time is up:** it shows *\"your satellite found 7 natas = 1.4 kcal of science\"*, at 0.2 kcal per nata, which matches your example. It also gives a silly rank, from \"Junior Pastry Analyst\" to \"Legendary Nata Satellite\", and an \"orbit again\" button. Finding all 10 ends the round early.\n\nThe layout adjusts to phones in portrait and to laptops. There's padding under the bottom bar so the bottom-right corner stays clear for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

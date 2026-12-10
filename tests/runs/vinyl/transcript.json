@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 167197,
+  "total_cost_usd": 0.6127114,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 18593,
+    "cache_read_input_tokens": 58617,
+    "cache_creation_input_tokens": 28638
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 6,
+      "outputTokens": 18593,
+      "cacheReadInputTokens": 58617,
+      "cacheCreationInputTokens": 28638,
+      "webSearchRequests": 0,
+      "costUSD": 0.6127114,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6428,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 28638,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built the app as `index.html`. It's a single file with no network calls, but I haven't opened it in a browser or on a phone, so it hasn't been tested yet.\n\nIt follows the drawing's title, **THE EARTH IS A RECORD**: a hand-drawn turntable where the record is the Earth's orbits.\n\n- **Record:** a red \"EARTH\" label sits in the middle. The six grooves are orbits, labelled LEO, SSO, MEO and GEO, with blue satellites riding on them. The whole record turns.\n- **DROP THE NEEDLE:** tapping it lowers the tonearm (black counterweight, orange head, the \"needle\" label from the drawing) onto the record with a thunk and vinyl crackle. The record then spins at \"33\u2153 RPM\". Each satellite that passes under the needle plays a note, so you get a slow, changing melody. Inner orbits play higher notes than outer ones.\n- **Spin it with ur finger:** dragging the record speeds it up, slows it down or spins it backwards, with a scratch sound. A fast spin plays a burst of notes, and the RPM counter shows \"rewind!\" when you go backwards.\n- **Night side = slow:** the sentence is cut off at the sheet edge, so I guessed. The sun is on the right and the left half of the record is shaded as night. Satellites slow to about a third of their speed there and get a little \"z\".\n- **Extras:** tap a groove to launch a new satellite (a new note). Tap a satellite to hear it and see its made-up name, orbit and note. Drag the needle in or out to choose how many orbits get played, or off the record to lift it.\n\nNo GitHub handle was written on the sheet, so the corner credit reads: \"drawn by a human \u00b7 built by an agent \u00b7 SAT-0103\".",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

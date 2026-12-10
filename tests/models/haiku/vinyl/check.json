@@ -1,0 +1,23 @@
+{
+  "run": "vinyl",
+  "exists": true,
+  "bytes": 15895,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 4,
+    "cost_usd": 0.034402,
+    "models": [
+      "haiku"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html` at `tests/models/haiku/vinyl/work/index.html`. I could not run it: the Bash tool is disabled in this session, so I checked the code by reading it. It has not been opened in a browser or on a phone.\n\nI built it from the drawing, \"THE EARTH IS A RECORD\":\n\n- **Record:** a red EARTH label in the centre, with hand-drawn concentric grooves around it. The label has spinning white land blobs.\n- **Satellites:** five blue tape pieces, placed where they sit in the drawing. Each one is a note on a pentatonic scale.\n- **Drop the needle:** the orange headsh"
+  },
+  "seconds": 198,
+  "pass": true
+}

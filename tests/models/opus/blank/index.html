@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>100% Cloud Cover</title>
+<style>
+  :root { --ink:#2b3340; --soft:#9aa3b0; --hand:"Bradley Hand","Segoe Print","Marker Felt","Comic Sans MS","Chalkboard SE",cursive; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#fff; overflow:hidden; color:var(--ink);
+    font-family:var(--hand); user-select:none; -webkit-user-select:none; }
+  #map { position:fixed; inset:0; width:100%; height:100%; touch-action:none; display:block; cursor:crosshair; }
+  #hud { position:fixed; left:0; right:0; top:0; padding:calc(10px + env(safe-area-inset-top)) 14px 0; pointer-events:none; }
+  #bar { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; color:var(--soft); transition:color .4s; }
+  #bar b { color:var(--ink); font-size:20px; }
+  #timer { font-variant-numeric:tabular-nums; }
+  #list { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; opacity:0; transform:translateY(-6px); transition:all .5s; }
+  body.on #list { opacity:1; transform:none; }
+  .chip { background:rgba(255,255,255,.88); border:1.5px solid var(--ink); border-radius:14px 10px 15px 9px;
+    padding:3px 9px; font-size:14px; box-shadow:2px 2px 0 rgba(43,51,64,.18); transition:all .3s; }
+  .chip.got { background:#ffe36e; text-decoration:line-through; transform:rotate(-2deg) scale(1.05); }
+  #hint { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; pointer-events:none; transition:opacity .6s; padding:30px; }
+  #hint h1 { font-size:clamp(26px,7vw,44px); margin:0 0 8px; font-weight:normal; }
+  #hint p { margin:4px 0; font-size:17px; color:var(--soft); }
+  #hint .rub { margin-top:26px; font-size:20px; color:var(--ink); animation:wig 1.4s ease-in-out infinite; }
+  @keyframes wig { 0%,100%{transform:translateX(-14px) rotate(-4deg)} 50%{transform:translateX(14px) rotate(4deg)} }
+  body.on #hint { opacity:0; }
+  #sat { position:fixed; top:calc(48px + env(safe-area-inset-top)); left:-60px; width:44px; pointer-events:none; animation:fly 14s linear infinite; opacity:.85; }
+  body.on #sat { top:auto; bottom:calc(80px + env(safe-area-inset-bottom)); }
+  @keyframes fly { from{transform:translateX(0) rotate(-8deg)} to{transform:translateX(calc(100vw + 120px)) rotate(8deg)} }
+  #ping { position:fixed; left:14px; bottom:calc(16px + env(safe-area-inset-bottom)); font-family:var(--hand);
+    font-size:17px; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:18px 12px 16px 10px;
+    padding:8px 14px; box-shadow:3px 3px 0 rgba(43,51,64,.25); cursor:pointer; opacity:0; pointer-events:none; transition:opacity .4s; }
+  body.on #ping { opacity:1; pointer-events:auto; }
+  #ping:active { transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(43,51,64,.25); }
+  #ping:disabled { opacity:.35; }
+  #toast { position:fixed; left:50%; top:42%; transform:translate(-50%,-50%) scale(.6); font-size:26px; background:#ffe36e;
+    border:2px solid var(--ink); padding:8px 18px; border-radius:20px 14px 22px 12px; opacity:0; pointer-events:none;
+    transition:all .25s cubic-bezier(.3,1.6,.5,1); white-space:nowrap; }
+  #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-3deg); }
+  #end { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; pointer-events:none; }
+  #end.show { display:flex; }
+  .card { pointer-events:auto; background:#fff; border:2.5px solid var(--ink); border-radius:24px 16px 26px 14px; padding:22px 24px;
+    max-width:340px; width:100%; text-align:center; box-shadow:6px 6px 0 rgba(43,51,64,.22); animation:pop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { from{transform:scale(.5) rotate(6deg);opacity:0} }
+  .card small { color:var(--soft); font-size:13px; letter-spacing:1px; }
+  .card h2 { margin:6px 0 4px; font-size:28px; font-weight:normal; }
+  .card .big { font-size:46px; margin:8px 0 2px; }
+  .card p { margin:6px 0; font-size:16px; }
+  .card button { margin-top:14px; font-family:var(--hand); font-size:19px; background:#ffe36e; border:2px solid var(--ink);
+    border-radius:16px 10px 18px 12px; padding:9px 20px; cursor:pointer; box-shadow:3px 3px 0 rgba(43,51,64,.25); color:var(--ink); }
+  .card .peek { background:#fff; margin-left:6px; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<div id="hint">
+  <small style="color:#9aa3b0;letter-spacing:2px;font-size:12px">SCENE 001 · JUST DOWNLINKED</small>
+  <h1>Your satellite took a picture.</h1>
+  <p>It's… completely white.</p>
+  <p>Cloud cover: 100%.</p>
+  <div class="rub">☝️ rub the clouds away</div>
+</div>
+
+<svg id="sat" viewBox="0 0 60 30" aria-hidden="true">
+  <rect x="0" y="9" width="20" height="12" fill="#5b8fd6" stroke="#2b3340" stroke-width="1.5"/>
+  <line x1="7" y1="9" x2="7" y2="21" stroke="#2b3340"/><line x1="13" y1="9" x2="13" y2="21" stroke="#2b3340"/>
+  <rect x="40" y="9" width="20" height="12" fill="#5b8fd6" stroke="#2b3340" stroke-width="1.5"/>
+  <line x1="47" y1="9" x2="47" y2="21" stroke="#2b3340"/><line x1="53" y1="9" x2="53" y2="21" stroke="#2b3340"/>
+  <line x1="20" y1="15" x2="40" y2="15" stroke="#2b3340" stroke-width="1.5"/>
+  <rect x="23" y="7" width="14" height="16" rx="2" fill="#ffe36e" stroke="#2b3340" stroke-width="1.5"/>
+  <circle cx="30" cy="15" r="3" fill="#2b3340"/>
+</svg>
+
+<div id="hud">
+  <div id="bar"><span>cloud cover <b id="cover">100%</b></span><span id="timer"><b>60</b>s</span></div>
+  <div id="list"></div>
+</div>
+
+<button id="ping">📡 ping <span id="pings">×3</span></button>
+<div id="toast"></div>
+<div id="end"><div class="card" id="card"></div></div>
+
+<script>
+(() => {
+const cvs = document.getElementById('map'), ctx = cvs.getContext('2d');
+const $ = id => document.getElementById(id);
+let W, H, DPR, terrain, tctx, cloud, cctx, CS = 0.5; // cloud canvas scale (css px -> cloud px)
+let seed, targets = [], fronts = [], pings = [], sparks = [];
+let started = false, over = false, revealing = false, timeLeft = 60, lastT = 0, pingsLeft = 3, coverage = 1;
+let biome, bw, bh, BS = 2; // biome buffer at css/2
+
+// ---------- noise ----------
+function hash(x, y, s) {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 982451653);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s) {
+  let t = 0, amp = .5, f = 1, n = 0;
+  for (let i = 0; i < 5; i++) { t += vnoise(x * f, y * f, s + i * 17) * amp; n += amp; amp *= .5; f *= 2.03; }
+  return t / n;
+}
+let rnd;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// biome codes
+const DEEP=0, SEA=1, SHALLOW=2, BEACH=3, DESERT=4, GRASS=5, FOREST=6, ROCK=7, SNOW=8;
+const COL = [[29,78,137],[42,111,176],[79,163,199],[232,213,154],[221,184,112],[143,191,90],[63,125,58],[138,127,114],[244,246,248]];
+
+// ---------- the hidden things ----------
+const POOL = [
+  { id:'whale', name:'🐋 a whale', want:[DEEP,SEA], draw:drawWhale },
+  { id:'ship', name:'⛵ a lost boat', want:[SEA,SHALLOW], draw:drawShip },
+  { id:'light', name:'🗼 a lighthouse', want:[BEACH,SHALLOW], draw:drawLighthouse },
+  { id:'crop', name:'🛸 crop circle', want:[GRASS,DESERT], draw:drawCrop },
+  { id:'hi', name:'👋 someone saying hi', want:[GRASS,FOREST], draw:drawHi },
+  { id:'sock', name:'🧦 a giant sock', want:[DESERT,GRASS,BEACH], draw:drawSock },
+  { id:'volcano', name:'🌋 a volcano', want:[ROCK,SNOW,FOREST], draw:drawVolcano },
+  { id:'pool', name:'🏊 a pool shaped like a satellite', want:[GRASS,DESERT,FOREST], draw:drawPool },
+];
+
+function build() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+  seed = (Math.random() * 1e9) | 0; rnd = mulberry(seed);
+
+  // biome + colour buffer
+  bw = Math.ceil(W / BS); bh = Math.ceil(H / BS);
+  const small = document.createElement('canvas'); small.width = bw; small.height = bh;
+  const sctx = small.getContext('2d'), img = sctx.createImageData(bw, bh);
+  biome = new Uint8Array(bw * bh);
+  const sc = 1 / 110, elev = new Float32Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    elev[y * bw + x] = fbm(x * sc, y * sc, seed & 0xffff);
+  }
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const i = y * bw + x, e = elev[i], m = fbm(x * sc * 1.3 + 50, y * sc * 1.3, (seed >> 8) & 0xffff);
+    let b;
+    if (e < .40) b = DEEP; else if (e < .47) b = SEA; else if (e < .495) b = SHALLOW; else if (e < .515) b = BEACH;
+    else if (e > .7) b = SNOW; else if (e > .63) b = ROCK; else if (m < .42) b = DESERT; else if (m < .54) b = GRASS; else b = FOREST;
+    biome[i] = b;
+    let [r, g, bl] = COL[b];
+    if (b <= SHALLOW) { const k = (e - .3) * 0.9; r += k * 40; g += k * 50; bl += k * 30; }
+    else { // hillshade
+      const ex = elev[i - (x > 0 ? 1 : 0) - (y > 0 ? bw : 0)];
+      const sh = (e - ex) * 900; r += sh; g += sh; bl += sh;
+      const grain = (hash(x, y, 7) - .5) * 10; r += grain; g += grain; bl += grain;
+    }
+    img.data[i * 4] = r; img.data[i * 4 + 1] = g; img.data[i * 4 + 2] = bl; img.data[i * 4 + 3] = 255;
+  }
+  sctx.putImageData(img, 0, 0);
+
+  terrain = document.createElement('canvas'); terrain.width = cvs.width; terrain.height = cvs.height;
+  tctx = terrain.getContext('2d'); tctx.imageSmoothingEnabled = true;
+  tctx.drawImage(small, 0, 0, terrain.width, terrain.height);
+  tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // little towns + roads
+  for (let n = 0; n < 6; n++) {
+    const p = findSpot([GRASS, DESERT, BEACH], 30, []); if (!p) continue;
+    tctx.strokeStyle = 'rgba(90,80,70,.45)'; tctx.lineWidth = 1;
+    tctx.beginPath(); tctx.moveTo(p.x, p.y);
+    let x = p.x, y = p.y; for (let k = 0; k < 8; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; tctx.lineTo(x, y); } tctx.stroke();
+    for (let k = 0; k < 10; k++) {
+      tctx.fillStyle = ['#c9c2b8', '#b8aea2', '#d66a4f', '#e0d8cc'][k % 4];
+      tctx.fillRect(p.x + (rnd() - .5) * 22, p.y + (rnd() - .5) * 22, 3, 3);
+    }
+  }
+
+  // pick 5 targets
+  const pool = POOL.slice().sort(() => rnd() - .5).slice(0, 5);
+  targets = [];
+  for (const t of pool) {
+    let p = findSpot(t.want, 46, targets);
+    if (!p) p = { x: 40 + rnd() * (W - 80), y: 130 + rnd() * (H - 230), forced: true };
+    const tg = { ...t, x: p.x, y: p.y, found: false, foundAt: 0 };
+    t.draw(tctx, p.x, p.y, !!p.forced);
+    targets.push(tg);
+  }
+  tctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  // clouds
+  cloud = document.createElement('canvas');
+  cloud.width = Math.ceil(W * CS); cloud.height = Math.ceil(H * CS);
+  cctx = cloud.getContext('2d');
+  cctx.fillStyle = '#fff'; cctx.fillRect(0, 0, cloud.width, cloud.height);
+  for (let k = 0; k < 70; k++) puff(rnd() * cloud.width, rnd() * cloud.height, 8 + rnd() * 30, 'rgba(226,231,239,.55)');
+  for (let k = 0; k < 70; k++) puff(rnd() * cloud.width, rnd() * cloud.height, 6 + rnd() * 24, 'rgba(255,255,255,.9)');
+
+  fronts = []; pings = []; sparks = [];
+  renderList();
+}
+
+function puff(x, y, r, col) {
+  const g = cctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+  cctx.fillStyle = g; cctx.beginPath(); cctx.arc(x, y, r, 0, 7); cctx.fill();
+}
+
+function findSpot(want, minD, others) {
+  for (let tries = 0; tries < 600; tries++) {
+    const x = 34 + rnd() * (W - 68), y = 140 + rnd() * (H - 240);
+    if (x > W - 110 && y > H - 110) continue; // keep badge corner clear
+    if (!want.includes(biome[((y / BS) | 0) * bw + ((x / BS) | 0)])) continue;
+    if (others.some(o => Math.hypot(o.x - x, o.y - y) < Math.max(minD, 90))) continue;
+    return { x, y };
+  }
+  return null;
+}
+
+// ---------- sprite painters (css px units) ----------
+function patch(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function drawWhale(c, x, y, f) {
+  if (f) patch(c, x, y, 26, '#2a6fb0');
+  c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(x - 4, y, 20, 9, 0, 0, 7); c.fill();
+  c.fillStyle = '#3b4a5a'; c.beginPath(); c.ellipse(x, y, 14, 6, 0, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x - 22, y - 6); c.lineTo(x - 20, y); c.lineTo(x - 22, y + 6); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 8, y - 2, 1.4, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 5, y - 6); c.lineTo(x + 3, y - 11); c.moveTo(x + 5, y - 6); c.lineTo(x + 8, y - 11); c.stroke();
+}
+function drawShip(c, x, y, f) {
+  if (f) patch(c, x, y, 24, '#2a6fb0');
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 26, y - 9); c.moveTo(x - 4, y); c.lineTo(x - 26, y + 9); c.stroke();
+  c.fillStyle = '#fff'; c.strokeStyle = '#2b3340'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x - 7, y - 3.5); c.lineTo(x + 6, y - 3.5); c.lineTo(x + 10, y); c.lineTo(x + 6, y + 3.5); c.lineTo(x - 7, y + 3.5); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#e05a47'; c.fillRect(x - 3, y - 2, 5, 4);
+}
+function drawLighthouse(c, x, y, f) {
+  if (f) patch(c, x, y, 18, '#e8d59a');
+  c.fillStyle = 'rgba(255,240,120,.55)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34, y - 14); c.lineTo(x + 34, y + 6); c.closePath(); c.fill();
+  for (let r = 8; r > 0; r -= 2.5) patch(c, x, y, r, (Math.round(r / 2.5) % 2) ? '#e0473a' : '#fff');
+  patch(c, x, y, 2, '#ffe36e');
+}
+function drawCrop(c, x, y) {
+  c.fillStyle = '#dcc566'; c.fillRect(x - 20, y - 20, 40, 40);
+  c.strokeStyle = 'rgba(160,130,40,.4)'; c.lineWidth = 1;
+  for (let i = -18; i < 20; i += 4) { c.beginPath(); c.moveTo(x - 20, y + i); c.lineTo(x + 20, y + i); c.stroke(); }
+  c.strokeStyle = '#a68a2e'; c.lineWidth = 2.2;
+  [14, 9, 4].forEach(r => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); });
+  [0, 2.1, 4.2].forEach(a => { c.beginPath(); c.arc(x + Math.cos(a) * 17, y + Math.sin(a) * 17, 2.5, 0, 7); c.stroke(); });
+}
+function drawHi(c, x, y) {
+  c.fillStyle = '#6ea43f'; c.fillRect(x - 22, y - 13, 44, 26);
+  c.fillStyle = '#d6efa8'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('HI', x, y + 1);
+  c.fillStyle = '#e0473a'; c.fillRect(x + 15, y - 10, 2, 2);
+}
+function drawSock(c, x, y) {
+  c.save(); c.translate(x, y); c.rotate(.4);
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(-4, -14, 12, 22);
+  c.fillStyle = '#fff'; c.strokeStyle = '#2b3340'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-6, -16); c.lineTo(6, -16); c.lineTo(6, 6); c.quadraticCurveTo(6, 14, -6, 14); c.lineTo(-14, 14); c.quadraticCurveTo(-20, 8, -12, 4); c.lineTo(-6, 2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#e0473a'; c.fillRect(-6, -12, 12, 3); c.fillStyle = '#5b8fd6'; c.fillRect(-6, -6, 12, 3);
+  c.restore();
+}
+function drawVolcano(c, x, y) {
+  const g = c.createRadialGradient(x, y, 2, x, y, 20); g.addColorStop(0, '#5a3d2b'); g.addColorStop(1, 'rgba(110,90,70,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, 20, 0, 7); c.fill();
+  patch(c, x, y, 6, '#ff5a1f'); patch(c, x, y, 3, '#ffd23e');
+  c.strokeStyle = '#ff7a2f'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 4, y + 4); c.quadraticCurveTo(x + 10, y + 12, x + 8, y + 20); c.stroke();
+  for (let i = 0; i < 4; i++) patch(c, x + 6 + i * 6, y - 6 - i * 4, 4 + i, 'rgba(90,90,90,.45)');
+}
+function drawPool(c, x, y) {
+  c.fillStyle = '#e8e4dc'; c.fillRect(x - 24, y - 10, 48, 20);
+  c.fillStyle = '#4fd0e6'; c.fillRect(x - 21, y - 6, 12, 12); c.fillRect(x + 9, y - 6, 12, 12);
+  c.fillRect(x - 9, y - 1.5, 18, 3); c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x - 15, y - 6); c.lineTo(x - 15, y + 6); c.moveTo(x + 15, y - 6); c.lineTo(x + 15, y + 6); c.stroke();
+}
+
+// ---------- UI ----------
+function renderList() {
+  $('list').innerHTML = targets.map((t, i) => `<span class="chip${t.found ? ' got' : ''}" id="c${i}">${t.name}</span>`).join('');
+}
+let toastTimer;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1100);
+}
+
+// ---------- rubbing ----------
+let down = false, lx = 0, ly = 0;
+function erase(x, y) {
+  const cx = x * CS, cy = y * CS, r = 30 * CS;
+  const g = cctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.6, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cctx.globalCompositeOperation = 'destination-out'; cctx.fillStyle = g;
+  cctx.beginPath(); cctx.arc(cx, cy, r, 0, 7); cctx.fill();
+  cctx.globalCompositeOperation = 'source-over';
+}
+function stroke(x, y) {
+  const d = Math.hypot(x - lx, y - ly), steps = Math.max(1, Math.ceil(d / 7));
+  for (let i = 1; i <= steps; i++) erase(lx + (x - lx) * i / steps, ly + (y - ly) * i / steps);
+  lx = x; ly = y;
+}
+cvs.addEventListener('pointerdown', e => {
+  if (over) return;
+  if (!started) { started = true; document.body.classList.add('on'); }
+  down = true; lx = e.clientX; ly = e.clientY; erase(lx, ly);
+  cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', e => { if (down && !over) stroke(e.clientX, e.clientY); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => cvs.addEventListener(n, () => down = false));
+
+$('ping').addEventListener('click', () => {
+  if (pingsLeft <= 0 || over) return;
+  const left = targets.filter(t => !t.found); if (!left.length) return;
+  const t = left[(Math.random() * left.length) | 0];
+  pingsLeft--; timeLeft = Math.max(1, timeLeft - 5);
+  $('pings').textContent = '×' + pingsLeft; if (!pingsLeft) $('ping').disabled = true;
+  pings.push({ x: t.x, y: t.y, t: 0 }); toast('📡 beep… −5s');
+});
+
+// ---------- weather ----------
+function weather(dt) {
+  if (!started || over) return;
+  const rate = 0.35 + (60 - timeLeft) / 60 * 0.6; // more clouds blow in over time
+  if (Math.random() < rate * dt) {
+    const fromLeft = Math.random() < .5;
+    fronts.push({ x: fromLeft ? -40 : W + 40, y: 120 + Math.random() * (H - 160), vx: (fromLeft ? 1 : -1) * (30 + Math.random() * 40), r: 26 + Math.random() * 30, life: 0 });
+  }
+  for (const f of fronts) {
+    f.x += f.vx * dt; f.life += dt; f.y += Math.sin(f.life * 1.5) * 8 * dt;
+    puff(f.x * CS, f.y * CS, f.r * CS, 'rgba(255,255,255,.10)');
+  }
+  fronts = fronts.filter(f => f.x > -80 && f.x < W + 80);
+}
+
+// ---------- scanning ----------
+let scanAcc = 0;
+function scan() {
+  const d = cctx.getImageData(0, 0, cloud.width, cloud.height).data, cw = cloud.width;
+  let sum = 0, n = 0;
+  for (let i = 3; i < d.length; i += 4 * 7) { sum += d[i]; n++; }
+  coverage = sum / n / 255;
+  $('cover').textContent = Math.round(coverage * 100) + '%';
+  if (over) return;
+  targets.forEach((t, i) => {
+    if (t.found) return;
+    const cx = Math.round(t.x * CS), cy = Math.round(t.y * CS), R = 6;
+    let a = 0, m = 0;
+    for (let y = cy - R; y <= cy + R; y += 2) for (let x = cx - R; x <= cx + R; x += 2) {
+      if (x < 0 || y < 0 || x >= cw || y >= cloud.height) continue;
+      a += d[(y * cw + x) * 4 + 3]; m++;
+    }
+    if (m && a / m < 70) {
+      t.found = true; t.foundAt = performance.now();
+      renderList(); toast('spotted ' + t.name.split(' ').slice(1).join(' ') + '!');
+      for (let k = 0; k < 18; k++) { const ang = Math.random() * 7, sp = 60 + Math.random() * 120; sparks.push({ x: t.x, y: t.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1 }); }
+      if (navigator.vibrate) navigator.vibrate(30);
+      if (targets.every(t => t.found)) setTimeout(() => finish(true), 600);
+    }
+  });
+}
+
+// ---------- end ----------
+function finish(all) {
+  if (over) return; over = true; down = false; revealing = true;
+  const n = targets.filter(t => t.found).length;
+  const cc = Math.round(coverage * 100);
+  let title = n === 5 ? 'Chief Clear-Sky Officer' : n >= 3 ? 'Cloud Whisperer' : n >= 1 ? 'Junior Gap Finder' : 'Certified Weather Enjoyer';
+  let quip = all ? `All five found with ${Math.round(timeLeft)}s of orbit left.`
+    : cc > 90 ? 'Honestly? It might have just been a blank page.'
+    : n === 0 ? 'The clouds won this pass. They usually do.'
+    : 'The clouds rolled back in. Next pass in 90 minutes.';
+  $('card').innerHTML = `
+    <small>SCENE ${String(seed % 1000).padStart(3, '0')} · PASS COMPLETE</small>
+    <div class="big">${n === 5 ? '🛰️✨' : n ? '🛰️' : '☁️'}</div>
+    <h2>${title}</h2>
+    <p><b>${n}/5</b> things spotted · cloud cover <b>${cc}%</b></p>
+    <p style="color:#9aa3b0">${quip}</p>
+    <button id="again">🔄 next orbit</button><button class="peek" id="peek">👀 peek</button>`;
+  setTimeout(() => $('end').classList.add('show'), 900);
+  $('card').onclick = (e => {
+    if (e.target.id === 'again') restart();
+    if (e.target.id === 'peek') { $('end').classList.remove('show'); setTimeout(() => $('end').classList.add('show'), 3500); }
+  });
+}
+function restart() {
+  $('end').classList.remove('show'); document.body.classList.remove('on');
+  started = false; over = false; revealing = false; timeLeft = 60; pingsLeft = 3;
+  $('pings').textContent = '×3'; $('ping').disabled = false; $('cover').textContent = '100%';
+  $('timer').innerHTML = '<b>60</b>s';
+  build();
+}
+
+// ---------- loop ----------
+function frame(now) {
+  const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+  if (started && !over) {
+    timeLeft -= dt;
+    $('timer').innerHTML = `<b>${Math.max(0, Math.ceil(timeLeft))}</b>s`;
+    if (timeLeft <= 0) { timeLeft = 0; scan(); finish(false); }
+  }
+  weather(dt);
+  if (revealing) {
+    cctx.globalCompositeOperation = 'destination-out'; cctx.fillStyle = 'rgba(0,0,0,.04)';
+    cctx.fillRect(0, 0, cloud.width, cloud.height); cctx.globalCompositeOperation = 'source-over';
+  }
+  scanAcc += dt; if (scanAcc > .22 && started) { scanAcc = 0; scan(); }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(terrain, 0, 0);
+  // cloud shadows: faint offset darkening
+  ctx.globalAlpha = .18; ctx.globalCompositeOperation = 'multiply';
+  ctx.filter = 'brightness(0.55)';
+  ctx.drawImage(cloud, 6 * DPR, 8 * DPR, cvs.width, cvs.height);
+  ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(cloud, 0, 0, cvs.width, cvs.height);
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // found markers
+  for (const t of targets) if (t.found) {
+    const k = Math.min(1, (now - t.foundAt) / 400);
+    ctx.strokeStyle = '#ffe36e'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.arc(t.x, t.y, 30 * (2 - k), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // pings
+  for (const p of pings) {
+    p.t += dt;
+    for (let j = 0; j < 3; j++) {
+      const r = ((p.t * 90 + j * 40) % 120) + 10, a = Math.max(0, 1 - r / 130) * Math.max(0, 1 - p.t / 3);
+      ctx.strokeStyle = `rgba(224,71,58,${a})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
+    }
+  }
+  pings = pings.filter(p => p.t < 3);
+  // sparks
+  for (const s of sparks) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .94; s.vy *= .94; s.life -= dt * 1.4;
+    ctx.fillStyle = `rgba(255,214,40,${Math.max(0, s.life)})`; ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+  }
+  sparks = sparks.filter(s => s.life > 0);
+  requestAnimationFrame(frame);
+}
+
+let rz;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => { if (Math.abs(window.innerWidth - W) > 40 || Math.abs(window.innerHeight - H) > 120 || !started) { if (!started) build(); else restart(); } }, 250);
+});
+
+build();
+requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0105</div></body>
+</html>

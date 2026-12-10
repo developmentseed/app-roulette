@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>100% Cloud Cover</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#555;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;pointer-events:none;opacity:0;transition:opacity .6s}
+  #hud.on{opacity:1}
+  .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em}
+  .pill{background:rgba(255,255,255,.85);padding:4px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  #cover b,#time b{font-size:17px;color:#222}
+  #chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .chip{font-size:11px;background:rgba(255,255,255,.85);border:1px dashed #aaa;border-radius:999px;padding:3px 8px;color:#666;transition:all .3s}
+  .chip.got{background:#ff4d6d;border:1px solid #ff4d6d;color:#fff;transform:scale(1.06)}
+  #intro,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;box-sizing:border-box;pointer-events:none;transition:opacity .7s}
+  #intro .small{font-size:11px;color:#bbb;letter-spacing:.2em;text-transform:uppercase}
+  #intro h1{font-weight:400;font-size:clamp(22px,6vw,34px);color:#333;margin:.5em 0 .3em;line-height:1.2}
+  #intro p{font-size:14px;color:#888;max-width:24em;line-height:1.6;margin:.4em 0}
+  #intro .go{margin-top:1.6em;color:#ff4d6d;font-size:13px;letter-spacing:.15em;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  #end{background:rgba(255,255,255,.0);opacity:0;pointer-events:none}
+  #end.on{opacity:1;pointer-events:auto}
+  #card{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:22px 22px 18px;max-width:320px;width:100%}
+  #card .small{font-size:10px;color:#aaa;letter-spacing:.25em}
+  #card h2{font-weight:400;font-size:24px;margin:.35em 0;color:#222}
+  #card p{font-size:13px;color:#666;line-height:1.55;margin:.5em 0}
+  #snap{width:100%;border-radius:8px;margin:8px 0;display:block;background:#eee}
+  #again{margin-top:10px;font:inherit;font-size:14px;letter-spacing:.12em;background:#222;color:#fff;border:0;border-radius:999px;padding:11px 22px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="row">
+    <span class="pill" id="cover">☁ <b>100</b>%</span>
+    <span class="pill" id="time"><b>60</b>s</span>
+  </div>
+  <div id="chips"></div>
+</div>
+
+<div id="intro">
+  <div class="small">pass #1 · image received</div>
+  <h1>This page is not blank.</h1>
+  <p>It's a satellite photo with <b style="color:#333">100% cloud cover</b>.</p>
+  <p>Rub the sky clean with your finger and spot what's hiding down there before the clouds drift back.</p>
+  <div class="go">— touch the white to begin —</div>
+</div>
+
+<div id="end"><div id="card">
+  <div class="small">SCENE CAPTURED</div>
+  <h2 id="etitle">Clear skies!</h2>
+  <img id="snap" alt="your capture">
+  <p id="etext"></p>
+  <button id="again">NEW PASS ↻</button>
+</div></div>
+
+<script>
+(() => {
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const hud = document.getElementById('hud'), intro = document.getElementById('intro');
+const endEl = document.getElementById('end');
+let W, H, DPR, seed, terrain, mask, mctx, cloudTex, targets, state, timeLeft, lastT, coverPct, maskData, ptr;
+const MS = 4;       // mask scale (px per mask cell)
+const TS = 3;       // terrain scale
+const GAME = 60;
+
+// ---------- noise ----------
+function hash(x, y) {
+  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + seed | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, o = 5) {
+  let s = 0, a = .5, f = 1, n = 0;
+  for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); n += a; a *= .5; f *= 2.03; }
+  return s / n;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ---------- world ----------
+let cx0, cy0;
+function height(px, py) { // px,py in screen px
+  const k = 1 / 170;
+  let h = fbm(px * k + 11, py * k + 7);
+  const dx = (px - cx0) / W, dy = (py - cy0) / H;
+  h += .32 * (1 - Math.min(1, Math.hypot(dx * 1.3, dy) * 1.6)) - .12;
+  return h;
+}
+const SEA = .47;
+function mix(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
+const FIELD = [[155, 179, 90], [194, 182, 106], [126, 162, 76], [168, 146, 92], [110, 140, 70], [210, 196, 120]];
+
+function genTerrain() {
+  const tw = Math.ceil(W / TS), th = Math.ceil(H / TS);
+  terrain = document.createElement('canvas'); terrain.width = tw; terrain.height = th;
+  const tc = terrain.getContext('2d'), img = tc.createImageData(tw, th), d = img.data;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const px = x * TS, py = y * TS;
+    const h = height(px, py), h2 = height(px + TS, py + TS);
+    let col;
+    if (h < SEA) {
+      const t = Math.max(0, Math.min(1, (SEA - h) / .12));
+      col = mix([64, 160, 175], [22, 64, 102], t);
+      col = mix(col, [30, 80, 120], vnoise(px / 40, py / 40) * .15);
+    } else if (h < SEA + .015) {
+      col = [222, 204, 150];
+    } else if (h < .62) {
+      col = [104, 146, 72];
+      const cellX = Math.floor(px / 22 + vnoise(py / 90, 3) * 2), cellY = Math.floor(py / 16);
+      if (fbm(px / 120 + 40, py / 120, 3) > .48) col = FIELD[Math.floor(hash(cellX, cellY) * FIELD.length)];
+      else col = mix(col, [58, 102, 52], vnoise(px / 14, py / 14) * .8);
+    } else if (h < .7) {
+      col = mix([70, 108, 56], [128, 120, 100], (h - .62) / .08);
+    } else if (h < .76) {
+      col = mix([128, 120, 100], [150, 144, 132], (h - .7) / .06);
+    } else col = [240, 242, 245];
+    let shade = 1;
+    if (h >= SEA) shade = 1 + Math.max(-.35, Math.min(.35, (h - h2) * 22));
+    const i = (y * tw + x) * 4;
+    d[i] = col[0] * shade; d[i + 1] = col[1] * shade; d[i + 2] = col[2] * shade; d[i + 3] = 255;
+  }
+  tc.putImageData(img, 0, 0);
+  // a few roads
+  tc.strokeStyle = 'rgba(235,225,200,.7)'; tc.lineWidth = .7;
+  for (let r = 0; r < 4; r++) {
+    let x = rnd(0, tw), y = rnd(0, th), a = rnd(0, 6.28);
+    tc.beginPath(); tc.moveTo(x, y);
+    for (let s = 0; s < 120; s++) {
+      a += rnd(-.25, .25); x += Math.cos(a) * 2; y += Math.sin(a) * 2;
+      if (height(x * TS, y * TS) < SEA + .02) { a += Math.PI * .6; }
+      tc.lineTo(x, y);
+    }
+    tc.stroke();
+  }
+}
+
+// ---------- targets ----------
+const KINDS = [
+  { id: 'ship', name: 'cargo ship', where: h => h < SEA - .05 },
+  { id: 'whale', name: 'whale', where: h => h < SEA - .07 },
+  { id: 'light', name: 'lighthouse', where: h => h > SEA + .002 && h < SEA + .02 },
+  { id: 'tram', name: 'yellow tram', where: h => h > SEA + .03 && h < .62 },
+  { id: 'smile', name: 'crop circle', where: h => h > SEA + .04 && h < .62 },
+  { id: 'paper', name: 'a blank page', where: h => h > SEA + .03 && h < .7 },
+];
+function placeTargets() {
+  targets = [];
+  const top = 110, pad = 26;
+  for (const k of KINDS) {
+    let best = null;
+    for (let tries = 0; tries < 3000; tries++) {
+      const x = rnd(pad, W - pad), y = rnd(top, H - pad);
+      if (x > W - 110 && y > H - 80) continue;            // keep credit corner free
+      if (!k.where(height(x, y))) continue;
+      if (targets.some(t => Math.hypot(t.x - x, t.y - y) < Math.min(W, H) * .22)) continue;
+      best = { x, y }; break;
+    }
+    if (!best) { // fallback: anywhere far-ish
+      for (let tries = 0; tries < 500 && !best; tries++) {
+        const x = rnd(pad, W - pad), y = rnd(top, H - pad);
+        if (x > W - 110 && y > H - 80) continue;
+        if (!targets.some(t => Math.hypot(t.x - x, t.y - y) < 70)) best = { x, y };
+      }
+      best = best || { x: W / 2, y: H / 2 };
+    }
+    targets.push({ ...k, ...best, rot: rnd(0, 6.28), found: false, ft: 0 });
+  }
+  const chips = document.getElementById('chips'); chips.innerHTML = '';
+  targets.forEach(t => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = t.name; t.el = s; chips.appendChild(s); });
+}
+
+function drawTarget(c, t, time) {
+  c.save(); c.translate(t.x, t.y);
+  switch (t.id) {
+    case 'ship':
+      c.rotate(t.rot);
+      c.fillStyle = 'rgba(255,255,255,.55)';
+      c.beginPath(); c.moveTo(-10, 0); c.lineTo(-40, -7); c.lineTo(-40, 7); c.closePath(); c.fill();
+      c.fillStyle = '#3a3f48'; c.beginPath(); c.moveTo(-11, -4); c.lineTo(8, -4); c.lineTo(13, 0); c.lineTo(8, 4); c.lineTo(-11, 4); c.closePath(); c.fill();
+      ['#e2573d', '#3c8dd6', '#f2c230', '#5ab55a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(-9 + i * 4.2, -3, 3.6, 6); });
+      c.fillStyle = '#fff'; c.fillRect(7, -2.5, 3, 5);
+      break;
+    case 'whale': {
+      c.rotate(t.rot);
+      const sw = Math.sin(time * 3) * .3;
+      c.fillStyle = '#2b3d52';
+      c.beginPath(); c.ellipse(0, 0, 13, 5.5, 0, 0, 7); c.fill();
+      c.save(); c.translate(-12, 0); c.rotate(sw);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, -6); c.lineTo(-5, 0); c.lineTo(-7, 6); c.closePath(); c.fill(); c.restore();
+      c.fillStyle = 'rgba(255,255,255,.8)';
+      const p = (time * 1.2) % 1;
+      c.globalAlpha = 1 - p;
+      c.beginPath(); c.arc(6, 0, 1.5 + p * 7, 0, 7); c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.stroke();
+      c.globalAlpha = 1; c.beginPath(); c.arc(6, 0, 1.3, 0, 7); c.fill();
+      break; }
+    case 'light': {
+      c.rotate(time * 1.5);
+      const g = c.createLinearGradient(0, 0, 60, 0); g.addColorStop(0, 'rgba(255,250,190,.9)'); g.addColorStop(1, 'rgba(255,250,190,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(60, -12); c.lineTo(60, 12); c.closePath(); c.fill();
+      c.rotate(-time * 1.5);
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill();
+      c.fillStyle = '#d8333a'; c.beginPath(); c.arc(0, 0, 5, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill();
+      break; }
+    case 'tram':
+      c.rotate(t.rot);
+      c.strokeStyle = '#555'; c.lineWidth = 1; c.beginPath(); c.moveTo(-40, -2); c.lineTo(40, -2); c.moveTo(-40, 2); c.lineTo(40, 2); c.stroke();
+      c.fillStyle = '#f6c21c'; c.fillRect(-11, -5, 22, 10);
+      c.fillStyle = '#fff'; c.fillRect(-11, -1, 22, 2);
+      c.fillStyle = '#333'; c.fillRect(-9, -3.5, 3, 2); c.fillRect(6, -3.5, 3, 2);
+      c.fillStyle = '#333'; c.font = 'bold 5px monospace'; c.textAlign = 'center'; c.fillText('28', 0, 4);
+      break;
+    case 'smile':
+      c.fillStyle = 'rgba(232,220,160,.95)';
+      c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(120,150,60,.9)'; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(0, 0, 15, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(120,150,60,.9)';
+      c.beginPath(); c.arc(-5, -4, 2.2, 0, 7); c.arc(5, -4, 2.2, 0, 7); c.fill();
+      c.beginPath(); c.arc(0, 1, 8, .25, Math.PI - .25); c.stroke();
+      break;
+    case 'paper':
+      c.rotate(t.rot * .3 - .3);
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-8, -10, 18, 23);
+      c.fillStyle = '#fff'; c.fillRect(-10, -12, 18, 23);
+      c.strokeStyle = '#ccc'; c.lineWidth = .6; c.strokeRect(-10, -12, 18, 23);
+      c.fillStyle = '#ff4d6d'; c.font = '6px monospace'; c.textAlign = 'center'; c.fillText('?', -1, 2);
+      break;
+  }
+  c.restore();
+}
+
+function drawMarker(c, t, time) {
+  const age = time - t.ft, s = Math.min(1, age * 3);
+  c.save(); c.translate(t.x, t.y);
+  c.strokeStyle = '#ff4d6d'; c.lineWidth = 2;
+  const r = 24 + (1 - s) * 30;
+  c.globalAlpha = s;
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+  [0, 1, 2, 3].forEach(i => { c.save(); c.rotate(i * Math.PI / 2); c.beginPath(); c.moveTo(r - 5, 0); c.lineTo(r + 6, 0); c.stroke(); c.restore(); });
+  c.font = '11px ui-monospace,monospace'; c.textAlign = 'center';
+  const label = t.name.toUpperCase();
+  const tw = c.measureText(label).width + 10;
+  const ly = t.y < 160 ? r + 16 : -r - 10;
+  c.fillStyle = '#ff4d6d'; c.fillRect(-tw / 2, ly - 11, tw, 15);
+  c.fillStyle = '#fff'; c.fillText(label, 0, ly);
+  c.restore();
+}
+
+// ---------- clouds ----------
+function genClouds() {
+  const mw = Math.ceil(W / MS), mh = Math.ceil(H / MS);
+  mask = document.createElement('canvas'); mask.width = mw; mask.height = mh;
+  mctx = mask.getContext('2d');
+  mctx.fillStyle = '#fff'; mctx.fillRect(0, 0, mw, mh);
+  // tileable-ish cloud texture for regrowth
+  cloudTex = document.createElement('canvas'); cloudTex.width = mw * 2; cloudTex.height = mh;
+  const tc = cloudTex.getContext('2d'), img = tc.createImageData(mw * 2, mh), d = img.data;
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw * 2; x++) {
+    const n = fbm(x / 22 + 100, y / 22 + 50, 4);
+    const a = Math.max(0, Math.min(1, (n - .42) * 3.2));
+    const i = (y * mw * 2 + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = 250 - (1 - n) * 14; d[i + 3] = a * 255;
+  }
+  tc.putImageData(img, 0, 0);
+}
+let drift = 0;
+function regrow(dt) {
+  drift += dt * 6 / MS;
+  const mw = mask.width, off = drift % mw;
+  mctx.globalCompositeOperation = 'source-over';
+  mctx.globalAlpha = Math.min(1, dt * .1);
+  mctx.drawImage(cloudTex, -off, 0);
+  mctx.globalAlpha = 1;
+}
+function wipe(x0, y0, x1, y1) {
+  const r = Math.max(26, Math.min(W, H) * .075) / MS;
+  const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * MS * .3)));
+  mctx.globalCompositeOperation = 'destination-out';
+  for (let i = 1; i <= steps; i++) {
+    const x = (x0 + (x1 - x0) * i / steps) / MS, y = (y0 + (y1 - y0) * i / steps) / MS;
+    const g = mctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mctx.fillStyle = g; mctx.beginPath(); mctx.arc(x, y, r, 0, 7); mctx.fill();
+  }
+  mctx.globalCompositeOperation = 'source-over';
+}
+function sampleMask() {
+  maskData = mctx.getImageData(0, 0, mask.width, mask.height).data;
+  let s = 0, n = 0;
+  for (let i = 3; i < maskData.length; i += 16) { s += maskData[i]; n++; }
+  coverPct = Math.round(s / n / 255 * 100);
+}
+function alphaAt(x, y) {
+  const mx = Math.min(mask.width - 1, Math.max(0, Math.floor(x / MS))), my = Math.min(mask.height - 1, Math.max(0, Math.floor(y / MS)));
+  return maskData[(my * mask.width + mx) * 4 + 3];
+}
+
+// ---------- render ----------
+function render(time) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(terrain, 0, 0, W, H);
+  for (const t of targets) drawTarget(ctx, t, time);
+  // the clouds themselves
+  ctx.drawImage(mask, 0, 0, W, H);
+  for (const t of targets) if (t.found) drawMarker(ctx, t, time);
+  // finger reticle
+  if (ptr && state === 'play') {
+    ctx.strokeStyle = 'rgba(255,77,109,.6)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(ptr.x, ptr.y, Math.max(26, Math.min(W, H) * .075), 0, 7); ctx.stroke();
+  }
+}
+
+// ---------- loop ----------
+let sampleT = 0, startTime = 0;
+function frame(now) {
+  const t = now / 1000, dt = Math.min(.05, t - (lastT || t)); lastT = t;
+  if (state === 'play') {
+    timeLeft -= dt;
+    regrow(dt);
+    sampleT -= dt;
+    if (sampleT <= 0) {
+      sampleT = .15; sampleMask();
+      document.querySelector('#cover b').textContent = coverPct;
+      for (const tg of targets) if (!tg.found && alphaAt(tg.x, tg.y) < 70) {
+        tg.found = true; tg.ft = t; tg.el.classList.add('got');
+        if (navigator.vibrate) navigator.vibrate(30);
+      }
+    }
+    document.querySelector('#time b').textContent = Math.max(0, Math.ceil(timeLeft));
+    if (timeLeft <= 0 || targets.every(x => x.found)) finish(t);
+  }
+  render(t);
+  requestAnimationFrame(frame);
+}
+
+function finish(t) {
+  state = 'end';
+  sampleMask();
+  render(t);
+  const found = targets.filter(x => x.found).length;
+  const snap = document.createElement('canvas'); snap.width = 300; snap.height = Math.round(300 * H / W);
+  snap.getContext('2d').drawImage(cv, 0, 0, snap.width, snap.height);
+  document.getElementById('snap').src = snap.toDataURL('image/jpeg', .8);
+  const titles = ['Still blank.', 'Mostly fog.', 'Partly sunny!', 'Nice capture!', 'Sharp eyes!', 'Almost perfect!', 'Clear skies!'];
+  document.getElementById('etitle').textContent = titles[found];
+  const left = targets.filter(x => !x.found).map(x => x.name);
+  let txt = `You spotted <b>${found}/${targets.length}</b> things. Final cloud cover: <b>${coverPct}%</b>.`;
+  if (left.length) txt += `<br>Still hiding under the clouds: ${left.join(', ')}.`;
+  else txt += `<br>Even the blank page turned out to be a map.`;
+  if (targets.find(x => x.id === 'paper' && x.found)) txt += `<br><i>(You found the blank page. It's blank. Obviously.)</i>`;
+  document.getElementById('etext').innerHTML = txt;
+  setTimeout(() => endEl.classList.add('on'), 400);
+}
+
+function newGame() {
+  seed = (Math.random() * 1e9) | 0;
+  cx0 = W * rnd(.3, .7); cy0 = H * rnd(.35, .65);
+  genTerrain(); genClouds(); placeTargets(); sampleMask();
+  timeLeft = GAME; coverPct = 100; drift = 0;
+  document.querySelector('#cover b').textContent = 100;
+  document.querySelector('#time b').textContent = GAME;
+}
+
+function resize() {
+  const nw = innerWidth, nh = innerHeight;
+  DPR = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(nw * DPR); cv.height = Math.round(nh * DPR);
+  const changed = !W || Math.abs(nw - W) > 40 || Math.abs(nh - H) > 120;
+  W = nw; H = nh;
+  if (changed && state !== 'play') newGame();
+  else if (changed) { // rebuild but keep it fair
+    newGame();
+  }
+}
+
+// ---------- input ----------
+function pos(e) { return { x: e.clientX, y: e.clientY }; }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state === 'intro') {
+    state = 'play'; intro.style.opacity = 0; hud.classList.add('on');
+  }
+  if (state !== 'play') return;
+  ptr = pos(e); cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  wipe(ptr.x, ptr.y, ptr.x, ptr.y);
+});
+cv.addEventListener('pointermove', e => {
+  if (state !== 'play') return;
+  const p = pos(e);
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { ptr = null; return; }
+  if (ptr) wipe(ptr.x, ptr.y, p.x, p.y);
+  ptr = p;
+});
+const up = () => { ptr = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+document.getElementById('again').addEventListener('click', () => {
+  endEl.classList.remove('on');
+  newGame(); state = 'play'; hud.classList.add('on');
+});
+
+state = 'intro';
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0105</div></body>
+</html>

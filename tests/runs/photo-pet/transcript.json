@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 138761,
+  "total_cost_usd": 0.5463266,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 15851,
+    "cache_read_input_tokens": 121013,
+    "cache_creation_input_tokens": 25633
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 15851,
+      "cacheReadInputTokens": 121013,
+      "cacheCreationInputTokens": 25633,
+      "webSearchRequests": 0,
+      "costUSD": 0.5463266,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3444,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 25633,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **SATAGOTCHI** from the drawing on sheet SAT-0101. It's one file, `index.html`, with no network calls. I haven't opened it in a browser, so it's untested on a phone or a laptop.\n\n**Main screen (as drawn):**\n- **The satellite:** a yellow body with a `^ ^` face and hatched blue solar panels, with the red **\"its me!!\"** label following it. It orbits a hatched blue **earth** (green label) on a dashed ellipse and passes behind the planet on the far side. Tapping it makes it say something.\n- **Bars:** green **battery** and red **happy**. Both drain all the time and blink when they get low.\n- **FEED SUN:** charges the battery. My guess here: a sun sits in the corner and Earth casts a night shadow, so feeding works properly only on the sunny side. In the shadow the button shows \ud83c\udf19 and you get \"it's night here!\"\n- **WIPE LENS:** dust slowly builds up on the satellite's camera, which makes it sadder. Wiping clears the dust, gives a sparkle and raises happiness.\n- **SNAP LISBON!:** uses some battery, makes it happy, and moves to the photo screen (the \"tap\" arrow).\n- **\"if you ignore it, it drifts off into space :(\":** this is real. If either bar hits zero, the orbit widens and the satellite spirals outward, shrinking, with a `T T` face. Feeding it in time pulls it back. If you don't, you get a starfield screen: \"it drifted off into space :(\", with a button to lure it back with sunshine.\n\n**Photo screen:**\n- **\"your photo :)\":** a pixel-art image of Lisbon drawn on a canvas, with the Atlantic, a wavy blue Tejo, the red 25 de Abril bridge, Monsanto park, terracotta roofs and sometimes clouds. Hatching and a pixel grid give it the sketch look.\n- **Picture quality:** how dirty the lens is and how low the battery is decide how blocky the picture gets, from 9\u00d79 to about 30\u00d730 pixels, and it gets a crispiness star rating.\n- **\"pixely is ok! its from space\"**, then a purple **\"+ fun fact about lisbon\"** picked at random from 10, and a green **again!** button that goes back.\n\nThe corner credit reads \"drawn by @orbit-ola \u00b7 built by an agent \u00b7 SAT-0101\".\n\n**Limitations:**\n- No custom fonts are allowed, so the handwriting depends on which handwriting-style fonts the device already has.\n- Tapping the satellite at the exact moment it passes behind Earth may sometimes not register.\n- I wrote the Lisbon fun facts from memory and didn't check them.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

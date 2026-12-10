@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Blank Page Planet</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fdfdfb;font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:0;left:0;right:0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#223}
+#hud b{font-size:20px}
+#bar{height:10px;width:100%;background:#0001;border-radius:8px;margin-top:6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#e9c46a,#e76f51)}
+#msg{position:fixed;left:0;right:0;bottom:64px;text-align:center;font-size:18px;color:#445;pointer-events:none;padding:0 20px}
+#win{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#fffd;text-align:center;padding:24px}
+#win h1{margin:0 0 8px;font-size:30px}
+button{font:inherit;font-size:18px;padding:12px 22px;border-radius:30px;border:3px solid #223;background:#ffd166;margin-top:16px;cursor:pointer}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div style="flex:1"><b>🛰️ Blank Page Planet</b><div id="bar"><i></i></div></div><b id="pct" style="margin-left:14px">0%</b></div>
+<div id="msg">This paper is empty. Drag your satellite across it to map the world!</div>
+<div id="win"><h1>🌍 Page 100% mapped!</h1><div>You turned nothing into a planet.<br>Somebody call the cartographers.</div><button id="again">Map a new blank page</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const bar=document.querySelector('#bar i'),pct=document.getElementById('pct'),msg=document.getElementById('msg'),win=document.getElementById('win');
+let W,H,G=36,cols,rows,cell,seen,count,seed,sat,drag,t=0,trail;
+const SZ=64; // terrain resolution
+function rnd(n){const x=Math.sin(n*127.1+seed)*43758.5453;return x-Math.floor(x)}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+ const s=a=>a*a*(3-2*a);const h=(i,j)=>rnd(i*57+j*131);
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);
+ return a+(b-a)*s(xf)+(c-a)*s(yf)+(a-b-c+d)*s(xf)*s(yf)}
+function height(x,y){return vn(x*4,y*4)*.55+vn(x*9,y*9)*.3+vn(x*20,y*20)*.15}
+function color(x,y){const h=height(x,y),lat=Math.abs(y-.5)*2;
+ if(lat>.88+vn(x*12,3)*.1)return[245,250,255];
+ if(h<.42)return[20,70+h*150|0,160+h*100|0];
+ if(h<.46)return[80,170,210];
+ if(h<.5)return[236,214,150];
+ if(h<.62)return[70+h*60|0,160-h*40|0,70];
+ if(h<.72)return[110,120,70];
+ if(h<.8)return[130,110,95];
+ return[240,240,245]}
+let terrain;
+function reset(){seed=Math.random()*1000;
+ W=cv.width=innerWidth;H=cv.height=innerHeight;
+ cell=Math.ceil(Math.max(W,H)/G);cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);
+ seen=new Uint8Array(cols*rows);count=0;
+ terrain=document.createElement('canvas');terrain.width=cols;terrain.height=rows;
+ const tc=terrain.getContext('2d'),im=tc.createImageData(cols,rows);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const c=color(i/cols,j/rows),k=(j*cols+i)*4;
+  const n=(rnd(i*7+j*13)-.5)*14;im.data[k]=c[0]+n;im.data[k+1]=c[1]+n;im.data[k+2]=c[2]+n;im.data[k+3]=255}
+ tc.putImageData(im,0,0);
+ // reveal layer drawn on separate canvas
+ reveal=document.createElement('canvas');reveal.width=W;reveal.height=H;
+ sat={x:W/2,y:H/2};drag=false;trail=[];win.style.display='none';
+ msg.style.opacity=1;msg.textContent='This paper is empty. Drag your satellite across it to map the world!';
+ upd()}
+let reveal;
+function scan(x,y){const r=Math.max(2,Math.round(Math.max(W,H)/G/cell*2.2));
+ const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let fresh=0;
+ for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){
+  if(i<0||j<0||i>=cols||j>=rows)continue;
+  if((i-ci)**2+(j-cj)**2>r*r)continue;
+  const k=j*cols+i;if(!seen[k]){seen[k]=1;count++;fresh++;
+   const rc=reveal.getContext('2d');rc.imageSmoothingEnabled=false;
+   rc.drawImage(terrain,i,j,1,1,i*cell,j*cell,cell+1,cell+1)}}
+ if(fresh)upd()}
+const quips=['Is that a lake? Probably a lake.','Mountains! Very pointy.','Spotted: suspicious amounts of forest.','Cloud cover: 0%. Paper cover: 100%.','Orbit looking great.','Ice caps detected. Brr.'];
+let qi=0;
+function upd(){const p=Math.floor(count/(cols*rows)*100);pct.textContent=p+'%';bar.style.width=p+'%';
+ if(count>0&&count%120<6&&p<100){msg.style.opacity=1;msg.textContent=quips[qi++%quips.length]}
+ if(count>cols*rows*.97){win.style.display='flex'}}
+function pos(e){const p=e.touches?e.touches[0]:e;return[p.clientX,p.clientY]}
+function down(e){drag=true;[sat.x,sat.y]=pos(e);scan(sat.x,sat.y);e.preventDefault()}
+function move(e){if(!drag)return;[sat.x,sat.y]=pos(e);scan(sat.x,sat.y);trail.push([sat.x,sat.y,t]);e.preventDefault()}
+function up(){drag=false}
+cv.addEventListener('mousedown',down);addEventListener('mousemove',move);addEventListener('mouseup',up);
+cv.addEventListener('touchstart',down,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',up);
+document.getElementById('again').onclick=reset;
+addEventListener('resize',reset);
+function draw(){t+=.03;
+ ctx.fillStyle='#fdfdfb';ctx.fillRect(0,0,W,H);
+ // faint paper grid
+ ctx.strokeStyle='#0000000d';ctx.lineWidth=1;
+ for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.drawImage(reveal,0,0);
+ // scan beam
+ const sx=sat.x,sy=sat.y,bob=drag?0:Math.sin(t*2)*6;
+ if(drag){ctx.fillStyle='rgba(255,230,100,.35)';ctx.beginPath();ctx.moveTo(sx,sy-30);ctx.lineTo(sx-cell*2.2,sy+cell*2);ctx.lineTo(sx+cell*2.2,sy+cell*2);ctx.fill()}
+ // satellite
+ ctx.save();ctx.translate(sx,sy-30+bob);ctx.rotate(Math.sin(t)*.2+(drag?.3:0));
+ ctx.fillStyle='#2b4acb';ctx.strokeStyle='#223';ctx.lineWidth=2.5;
+ for(const s of[-1,1]){ctx.fillRect(s>0?14:-44,-8,30,16);ctx.strokeRect(s>0?14:-44,-8,30,16)}
+ ctx.fillStyle='#ddd';ctx.fillRect(-14,-14,28,28);ctx.strokeRect(-14,-14,28,28);
+ ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();
+ ctx.restore();
+ if(count>20)msg.style.opacity=Math.max(0,msg.style.opacity-.004);
+ requestAnimationFrame(draw)}
+reset();draw();
+</script><div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0105</div></body></html>

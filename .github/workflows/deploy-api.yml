@@ -1,0 +1,25 @@
+# Deploys the API (api/, a Cloudflare Worker + R2 bucket) when it changes.
+# Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The Worker's own secrets (SHEET_SECRET,
+# BUILD_SECRET, ADMIN_KEY, GITHUB_TOKEN) are set once with `wrangler secret put`, see README.
+name: deploy-api
+on:
+  push:
+    branches: [main]
+    paths: [api/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if Cloudflare is not set up yet
+        id: cf
+        run: echo "ready=${{ secrets.CLOUDFLARE_API_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.cf.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: api

@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 205805,
+  "total_cost_usd": 0.7564500000000001,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 23237,
+    "cache_read_input_tokens": 128870,
+    "cache_creation_input_tokens": 33237
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 10,
+      "outputTokens": 23237,
+      "cacheReadInputTokens": 128870,
+      "cacheCreationInputTokens": 33237,
+      "webSearchRequests": 0,
+      "costUSD": 0.7564500000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 8875,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 33237,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **\"THE EARTH IS A RECORD\"** from sheet SAT-0103. It's a single file, `index.html`, with no network calls, and it works with touch or a mouse. I haven't opened it in a browser or on a phone, so it's untested.\n\n**From the drawing:**\n- **The record:** a hand-drawn turntable with wobbly ink grooves on dotted paper. Earth is the red centre label with \"EARTH\" written on it. The blue satellites sit on the grooves, and there's a small blue \"sats\" label as on the sheet.\n- **The needle:** a black tonearm in the top-right with an orange cartridge, labelled \"needle\". The orange **DROP THE NEEDLE** button lowers it onto the record; you can also drag the arm onto any groove.\n- **\"spin it with ur finger\":** you grab the record and fling it, and it keeps spinning and slowly loses speed. Spinning backwards plays notes too, with a scratch sound.\n- **\"each satellite = a note \u266b\":** when the needle is down, every satellite that passes under it plays a note. Outer grooves are low notes and inner grooves are high, on a pentatonic scale. Each note sends a \u266a floating up.\n\n**Where I guessed:**\n- **\"night side = slo\u2026\" (cut off on the sheet):** I read it as \"slow\". A sun and moon circle the record and half the disc is in night shading with twinkling stars. When the needle is in the dark half, the record slows down and the notes drop an octave and ring longer.\n- **Needle movement:** like a real record, the needle moves inward as the record spins, so it eventually plays every groove. When it reaches the Earth label it lifts off with a \"touchdown on Earth! side A complete\" message.\n- **Adding notes:** I added this to make it more playful. Tapping an empty spot on a groove adds a satellite there, and tapping a satellite removes it.\n- **Readout:** an RPM counter in the corner, with a \"\u2713 33\u2153!\" bonus when you hit record speed.\n\nThe handle field on the sheet was blank, so the corner credit reads: \"drawn by a human \u00b7 built by an agent \u00b7 SAT-0103\".",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

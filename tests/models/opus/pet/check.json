@@ -1,0 +1,23 @@
+{
+  "run": "pet",
+  "exists": true,
+  "bytes": 26683,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.6369826000000001,
+    "models": [
+      "opus"
+    ],
+    "is_error": false,
+    "result": "I built **SATAGOTCHI** as a single `index.html` file, following the drawing. I haven't opened it in a browser yet, so it's untested on both phone and laptop.\n\n**Main screen (the left box in the drawing)**\n- Your yellow satellite with its `^ ^` face orbits a blue, hand-hatched \"earth\" along the dashed ring. It goes behind the planet on the far side, and the red \"its me!!\" label follows it.\n- The **battery** (green) and **happy** (red) bars drain on their own, and they blink when they get low.\n- The satellite's face changes with its mood: `^ᴗ^` when happy, `• •` when meh, `T T` when sad, and `- "
+  },
+  "seconds": 147,
+  "pass": true
+}

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Nata from Space</title>
+<style>
+  :root{--w:360px;--orange:#f0861a;--ink:#1e1e1e;--purple:#7b3fd4}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:#fbfaf6;color:var(--ink);
+    font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Marker Felt",cursive,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:12px 12px 64px;           /* bottom strip kept free for the credit badge */
+    height:100vh;height:100dvh;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  }
+  header{width:var(--w);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+  h1{margin:0;color:var(--orange);font-size:clamp(26px,8vw,44px);line-height:1;transform:rotate(-2deg);letter-spacing:1px}
+  .sub{font-size:clamp(14px,4.2vw,20px);transform:rotate(2deg)}
+  #stage{position:relative;width:var(--w);border:3px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+  canvas{display:block;touch-action:none;cursor:pointer}
+  #over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.85)}
+  #over[hidden]{display:none}
+  #over h2{margin:0;font-size:clamp(28px,8vw,44px);color:var(--orange)}
+  button{font:inherit;font-size:22px;padding:10px 20px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+  button:active{transform:translateY(2px)}
+  #hud{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .box{border:3px solid var(--ink);border-radius:6px;padding:6px 12px;font-size:clamp(20px,6vw,28px);white-space:nowrap;background:#fff}
+  #hint{flex:1;min-width:0;text-align:center;font-size:clamp(14px,4vw,19px);line-height:1.2}
+  #result{width:var(--w);margin:4px 0 0;text-align:center;color:var(--purple);font-size:clamp(15px,4.2vw,21px);line-height:1.3;min-height:2.6em}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NATA FROM SPACE</h1>
+  <span class="sub">you are a satellite!</span>
+</header>
+
+<div id="stage">
+  <canvas id="map"></canvas>
+  <div id="over" hidden>
+    <h2 id="over-title">time's up!</h2>
+    <button id="again">orbit again</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="box" id="count">0 / 10 🥧</div>
+  <div id="hint">tap to zoom + find natas</div>
+  <div class="box" id="timer">⏱ 0:45</div>
+</div>
+
+<p id="result" aria-live="polite">when time is up: "your satellite found … natas = … kcal of science"</p>
+
+<script>
+(() => {
+  const W = 1000, H = 900;          // world units for the map
+  const HIT = 55;                   // tap radius around a nata (world units)
+  const CAPACITY = 10;              // natas on the map
+  const START_TIME = 45;            // seconds
+  const KCAL = 0.2;                 // science per nata (7 natas = 1.4 kcal)
+  const FONT = '"Segoe Print","Bradley Hand","Comic Sans MS",cursive,sans-serif';
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const canvas = document.getElementById('map');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const countEl = $('count'), timerEl = $('timer'), resultEl = $('result');
+  const overEl = $('over'), overTitle = $('over-title');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // seeded random: the sketchy grid looks the same every visit
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ----- map contents (world coordinates) -----
+  const GRID_V = [40, 120, 245, 365, 500, 575, 700, 820, 935]
+    .map(x => ({ x0: x + (rnd() - 0.5) * 14, x1: x + (rnd() - 0.5) * 44 }));
+  const GRID_H = [40, 190, 335, 480, 625]
+    .map(y => ({ y0: y + (rnd() - 0.5) * 10, y1: y + (rnd() - 0.5) * 22 }));
+
+  const clouds = [
+    { x: 270, y: 127, rx: 137, ry: 83,  v: 12, label: false },
+    { x: 659, y: 367, rx: 147, ry: 106, v: 16, label: true  }   // "CLOUDS move →"
+  ];
+
+  const makeNata = (x, y, revealed = true) => ({ x, y, got: false, revealed, bob: rnd() * 6 });
+  const natas = [[136,174],[728,143],[410,285],[864,480],[535,561],[90,525],[330,700],[820,660],[520,50]]
+    .map(([x, y]) => makeNata(x, y));
+  const hidden = makeNata(457, 831, false);   // the faded nata in the river, revealed by the bridge
+  const all = [...natas, hidden];
+
+  const waterTop = x => 760 - 40 * Math.exp(-((x - 880) ** 2) / (2 * 180 * 180)) + 8 * Math.sin(x / 70);
+  const covered = (x, y) => clouds.some(c => ((x - c.x) / c.rx) ** 2 + ((y - c.y) / c.ry) ** 2 < 1);
+
+  // ----- state -----
+  let cssW = 360, cssH = 324;
+  let collected = 0, timeLeft = START_TIME, started = false, over = false;
+  let view = { s: 1, cx: W / 2, cy: H / 2 };
+  let goal = { s: 1, cx: W / 2, cy: H / 2 };
+  let parts = [];
+
+  function layout() {
+    cssW = Math.floor(clamp(Math.min(innerWidth - 36, (innerHeight - 280) / 0.9), 160, 680));
+    cssH = Math.round(cssW * H / W);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    document.documentElement.style.setProperty('--w', (cssW + 6) + 'px');
+  }
+
+  function pop(x, y, text, color = '#f0861a') {
+    parts.push({ x, y, text, color, t: 0 });
+  }
+
+  function endGame() {
+    over = true;
+    timeLeft = 0;
+    const n = collected;
+    overTitle.textContent = n === CAPACITY ? 'all 10 natas! 🛰️' : "time's up!";
+    resultEl.textContent = `when time is up: "your satellite found ${n} natas = ${(n * KCAL).toFixed(1)} kcal of science"`;
+    overEl.hidden = false;
+  }
+
+  function reset() {
+    for (const n of all) n.got = false;
+    hidden.revealed = false;
+    collected = 0;
+    timeLeft = START_TIME;
+    started = false;
+    over = false;
+    view = { s: 1, cx: W / 2, cy: H / 2 };
+    goal = { ...view };
+    parts = [];
+    overEl.hidden = true;
+    resultEl.textContent = 'when time is up: "your satellite found … natas = … kcal of science"';
+  }
+
+  // ----- input -----
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (over) return;
+    started = true;
+    const r = canvas.getBoundingClientRect();
+    const sc = (cssW / W) * view.s;                       // css px per world unit
+    const wx = view.cx + (e.clientX - r.left - cssW / 2) / sc;
+    const wy = view.cy + (e.clientY - r.top - cssH / 2) / sc;
+
+    // 1) grab a nata (not under a cloud)
+    let best = null, bd = HIT;
+    for (const n of all) {
+      if (n.got || !n.revealed || covered(n.x, n.y)) continue;
+      const d = Math.hypot(n.x - wx, n.y - wy);
+      if (d < bd) { bd = d; best = n; }
+    }
+    if (best) {
+      best.got = true;
+      collected++;
+      pop(best.x, best.y - 30, '+1 nata!');
+      if (collected === CAPACITY) endGame();
+      return;
+    }
+
+    // 2) the bridge reveals the nata hidden in the river
+    if (!hidden.revealed && wx > 265 && wx < 360 && wy > 600) {
+      hidden.revealed = true;
+      pop(hidden.x, hidden.y - 40, 'bridge!', '#e0372b');
+      return;
+    }
+
+    // 3) anywhere else: zoom in, tap again to zoom out
+    if (goal.s < 1.5) {
+      const s = 2.2;
+      goal = { s, cx: clamp(wx, W / 2 / s, W - W / 2 / s), cy: clamp(wy, H / 2 / s, H - H / 2 / s) };
+    } else {
+      goal = { s: 1, cx: W / 2, cy: H / 2 };
+    }
+  });
+
+  $('again').addEventListener('click', reset);
+
+  // ----- drawing -----
+  function drawNata(n, t) {
+    const y = n.y + Math.sin(t * 2 + n.bob) * 4;
+    ctx.save();
+    ctx.translate(n.x, y);
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fillStyle = '#f7a21e'; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#c85e0c'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.fillStyle = '#e5760f'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffb84d'; ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(t) {
+    const sc = (cssW / W) * view.s;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc,
+                     dpr * (cssW / 2 - view.cx * sc), dpr * (cssH / 2 - view.cy * sc));
+
+    // sketchy grid (the "map" you are looking at)
+    ctx.strokeStyle = '#8e9699'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const g of GRID_V) { ctx.moveTo(g.x0, 20); ctx.lineTo(g.x1, 700); }
+    for (const g of GRID_H) { ctx.moveTo(-10, g.y0); ctx.lineTo(W + 10, g.y1); }
+    ctx.stroke();
+
+    // river: white with blue hatching
+    const wpath = new Path2D();
+    wpath.moveTo(0, waterTop(0));
+    for (let x = 0; x <= W; x += 10) wpath.lineTo(x, waterTop(x));
+    wpath.lineTo(W, H); wpath.lineTo(0, H); wpath.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill(wpath);
+    ctx.save();
+    ctx.clip(wpath);
+    ctx.strokeStyle = '#2a62d6'; ctx.lineWidth = 7;
+    ctx.beginPath();
+    for (let x = -H; x < W + H; x += 28) { ctx.moveTo(x, H); ctx.lineTo(x + H, 0); }
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#2a62d6'; ctx.lineWidth = 9;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 10) x ? ctx.lineTo(x, waterTop(x)) : ctx.moveTo(x, waterTop(x));
+    ctx.stroke();
+
+    // hidden nata shows through the river as a faint word
+    if (!hidden.revealed) {
+      ctx.save();
+      ctx.font = `bold 42px ${FONT}`;
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.shadowColor = '#2a62d6'; ctx.shadowBlur = 8;
+      ctx.fillText('nata', hidden.x - 44, hidden.y + 14);
+      ctx.restore();
+    }
+
+    // bridge
+    ctx.strokeStyle = '#e0372b'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(282, 640); ctx.lineTo(313, 900);
+    ctx.moveTo(307, 640); ctx.lineTo(340, 900);
+    ctx.stroke();
+    ctx.fillStyle = '#e0372b';
+    ctx.font = `italic 44px ${FONT}`;
+    ctx.fillText('bridge', 205, 628);
+
+    // natas
+    for (const n of all) if (n.revealed && !n.got) drawNata(n, t);
+
+    // clouds drift over everything (natas under them are dimmed and untappable)
+    for (const c of clouds) {
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(205,214,219,.9)'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#98a4aa'; ctx.stroke();
+      if (c.label) {
+        ctx.fillStyle = '#55626a';
+        ctx.textAlign = 'center';
+        ctx.font = `italic 44px ${FONT}`;
+        ctx.fillText('CLOUDS', c.x - 50, c.y + 14);
+        ctx.font = `italic 30px ${FONT}`;
+        ctx.fillText('move →', c.x + 80, c.y + 12);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // floating feedback
+    ctx.textAlign = 'center';
+    for (const p of parts) {
+      ctx.globalAlpha = 1 - p.t;
+      ctx.fillStyle = p.color;
+      ctx.font = `bold 46px ${FONT}`;
+      ctx.fillText(p.text, p.x, p.y - p.t * 80);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+  }
+
+  let lastTimerText = '';
+  function updateHud() {
+    countEl.textContent = `${collected} / ${CAPACITY} 🥧`;
+    const sec = Math.ceil(timeLeft);
+    const txt = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    if (txt !== lastTimerText) { timerEl.textContent = txt; lastTimerText = txt; }
+  }
+
+  // ----- loop -----
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (started && !over) {
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft === 0) endGame();
+    }
+
+    for (const c of clouds) {
+      c.x += c.v * dt;
+      if (c.x - c.rx > W + 40) c.x = -c.rx - 40;
+    }
+
+    const k = 1 - Math.exp(-dt * 9);          // smooth zoom
+    view.s += (goal.s - view.s) * k;
+    view.cx += (goal.cx - view.cx) * k;
+    view.cy += (goal.cy - view.cy) * k;
+
+    for (const p of parts) p.t += dt;
+    parts = parts.filter(p => p.t < 1);
+
+    draw(now / 1000);
+    updateHud();
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', layout);
+  layout();
+  reset();
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by @natafan42 · built by a robot · SAT-0102</div></body>
+</html>

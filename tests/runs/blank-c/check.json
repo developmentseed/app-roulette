@@ -1,0 +1,22 @@
+{
+  "run": "blank-c",
+  "exists": true,
+  "bytes": 18807,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 5,
+    "cost_usd": 0.4915096000000001,
+    "models": [
+      "opus"
+    ],
+    "result": "I built `index.html`, but I couldn't run it or check it: no shell was available in this session, so it hasn't been opened in a browser or syntax-checked.\n\nThe HUMAN.md frame on `sheet.png` is empty, with no drawing, words or GitHub handle. So I took the blank sheet as the drawing: the satellite looks down and sees nothing because the whole scene is 100% cloud cover.\n\n**What it does:**\n- **Look:** it copies the sheet itself: off-white paper, dot grid, blue corner brackets, the orange HUMAN.MD tag and the yellow SAT-0105 label.\n- **Play:** you have 60 seconds to rub the paper with your finger (o"
+  },
+  "seconds": 123,
+  "pass": true
+}

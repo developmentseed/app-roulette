@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 248796,
+  "total_cost_usd": 0.9324118000000001,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 27135,
+    "cache_read_input_tokens": 41039,
+    "cache_creation_input_tokens": 47685
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 6,
+      "outputTokens": 27135,
+      "cacheReadInputTokens": 41039,
+      "cacheCreationInputTokens": 47685,
+      "webSearchRequests": 0,
+      "costUSD": 0.9324118000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10183,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 47685,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built the drawing as a working app in one file, `index.html`. I couldn't open it in a browser or check the code for errors here, so it hasn't been run yet.\n\nIt keeps your layout: the \"EO Dashboard\" header with \"login\" on the right, the Layers sidebar, a big blue **MAP**, the green-line time series below it, and \"search location...\" in grey at the bottom.\n\n- **MAP:** a made-up planet the app draws itself, with oceans, coastlines, mountains, snow and cities. You can drag it, pinch or scroll to zoom, and use the + and \u2212 buttons. A little satellite flies across it every few seconds.\n- **Layers:** the boxes get a hand-drawn tick when you tap them.\n  - **NDVI** colours the land from brown to green by how green the plants are.\n  - **Fires** adds flickering hot spots with smoke, mostly in dry places in summer.\n  - **Floods** shades flooded land blue. The water rises in the rainy season, with a big flood in spring 2026.\n  - **Land cover** colours forest, crops, bare ground, cities and snow, and the cities grow over time.\n- **Probe:** tap anywhere on the map to drop a bouncing pin. A pop-up gives made-up coordinates and a joke about what's there (\"Trees! The NDVI is smiling \ud83c\udf33\").\n- **Time series:** one line for each layer that's ticked, covering 24 months at the pin. With no layer ticked it shows the green NDVI line from your drawing. Drag across the chart to move through the months and the map changes with it. **\u25b6 play** runs through them on its own.\n- **Search:** type any name, even a made-up one, and the map flies to a coastline picked from that name. \"Null Island\" goes to 0\u00b0, 0\u00b0. The \ud83c\udfb2 button picks a random silly place.\n- **Login:** a joke, because the rules don't allow real logins. You pick a callsign like \"Orbit Otter\" and nothing is saved.\n\nIt works on a phone and a laptop, uses no network, and leaves the bottom-right corner empty for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

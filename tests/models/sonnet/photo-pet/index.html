@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#d9d6d0;font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;color:#222}
+#app{max-width:480px;height:100%;margin:0 auto;padding:10px 14px 56px;display:flex;flex-direction:column}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:1px;font-style:italic;transform:rotate(-2deg)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;border:3px solid #222;border-radius:4px;padding:10px;background:#e8e5df;position:relative}
+.screen.on{display:flex}
+#stage{flex:1;min-height:0;position:relative}
+svg#sky{width:100%;height:100%;display:block}
+.lbl{position:absolute;color:#d33;font-size:16px;font-style:italic;pointer-events:none;transition:left .1s,top .1s}
+.bar{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:17px}
+.bar span{width:64px}
+.bar div{flex:1;height:22px;border:3px solid #222;background:#fff;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:50%;transition:width .3s}
+#bat i{background:#2a9d4f}#hap i{background:#d63a2f}
+.row{display:flex;gap:10px;margin-top:8px}
+button{font:inherit;font-weight:bold;font-size:19px;background:transparent;border:3px solid;padding:10px 4px;cursor:pointer;flex:1;text-transform:uppercase;transform:rotate(-1deg);touch-action:manipulation}
+button:active{transform:scale(.95)}
+#feed{color:#e8901a;border-color:#e8901a}#wipe{color:#2a5fc9;border-color:#2a5fc9}
+#snap{color:#d63a2f;border-color:#d63a2f;font-size:28px;width:100%;margin-top:10px;padding:14px;font-style:italic}
+#again{color:#2a9d4f;border-color:#2a9d4f;font-size:26px;text-transform:none;font-style:italic;margin-top:12px;width:100%}
+.hand{font-size:22px;font-style:italic;margin:2px 4px 8px}
+#ph{width:100%;aspect-ratio:1;border:3px solid #222;image-rendering:pixelated;background:#8ab;display:block}
+#cap{text-align:center;margin:10px 0;font-size:17px}
+#fact{color:#6a3bb5;font-size:17px;font-style:italic;margin:6px 4px;min-height:60px}
+#msg{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:20px;color:#d33;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #fff}
+#over{position:absolute;inset:0;background:rgba(20,20,40,.88);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:20px;z-index:5}
+#over button{color:#fff;border-color:#fff;flex:none;padding:10px 24px;margin-top:20px}
+.pop{position:absolute;pointer-events:none;font-size:24px;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+</style></head><body>
+<div id="app">
+<h1>SATAGOTCHI</h1>
+<div class="screen on" id="s1">
+  <div id="stage">
+    <svg id="sky" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">
+      <defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#cfe0ff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#2a5fc9" stroke-width="2.5"/></pattern></defs>
+      <g id="stars"></g>
+      <ellipse id="orb" cx="150" cy="170" rx="125" ry="70" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="9 7"/>
+      <g id="earthg"><circle cx="150" cy="170" r="50" fill="url(#h)" stroke="#2a5fc9" stroke-width="4"/><text x="150" y="175" text-anchor="middle" fill="#2a9d4f" font-size="16" font-style="italic" font-weight="bold">earth</text></g>
+      <g id="sat">
+        <line x1="-22" y1="0" x2="22" y2="0" stroke="#222" stroke-width="3"/>
+        <rect x="-34" y="-8" width="16" height="16" fill="#cfe0ff" stroke="#2a5fc9" stroke-width="2.5"/><path d="M-34-8L-18 8M-34 8L-18-8" stroke="#2a5fc9"/>
+        <rect x="18" y="-8" width="16" height="16" fill="#cfe0ff" stroke="#2a5fc9" stroke-width="2.5"/><path d="M18 0H34M26-8V8" stroke="#2a5fc9"/>
+        <rect id="body" x="-14" y="-12" width="28" height="24" rx="2" fill="#f2c230" stroke="#222" stroke-width="3"/>
+        <path id="mouth" d="M-6 3Q0 8 6 3" fill="none" stroke="#222" stroke-width="2"/>
+        <path id="eyes" d="M-8 -3L-5-6L-2-3M2-3L5-6L8-3" fill="none" stroke="#222" stroke-width="2"/>
+        <g id="smudge" opacity="0"><circle cx="-10" cy="-8" r="5" fill="#654"/><circle cx="8" cy="6" r="4" fill="#654"/></g>
+      </g>
+    </svg>
+    <div class="lbl" id="me">its me!!</div>
+    <div id="msg"></div>
+  </div>
+  <div class="bar" id="bat"><span>battery</span><div><i></i></div></div>
+  <div class="bar" id="hap"><span>happy</span><div><i></i></div></div>
+  <div class="row"><button id="feed">Feed sun</button><button id="wipe">Wipe lens</button></div>
+  <button id="snap">SNAP LISBON!</button>
+  <div id="over"><div id="overt"></div><button id="restart">Launch new one</button></div>
+</div>
+<div class="screen" id="s2">
+  <div class="hand">your photo :)</div>
+  <canvas id="ph" width="16" height="16"></canvas>
+  <div id="cap">pixely is ok! its from space</div>
+  <div id="fact"></div>
+  <button id="again">again!</button>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let bat,hap,dirt,drift,ang,last,over=false,ignore;
+const facts=["Lisbon is older than Rome — it's one of the oldest cities in Western Europe, around 3,000 years!","The 25 de Abril Bridge looks like San Francisco's Golden Gate — and was built by the same US company.","Lisbon's famous yellow Tram 28 climbs hills so steep it feels like a rollercoaster.","The Tagus river is so wide at Lisbon that from orbit it looks like a lake.","A 1755 earthquake flattened Lisbon; the rebuilt Baixa grid is visible from space!","Lisbon gets ~290 sunny days a year — great for solar panels, and for satellite selfies.","Pastéis de nata were invented by monks at Jerónimos Monastery. Not visible from space. Yet."];
+// stars
+let s='';for(let i=0;i<40;i++)s+=`<circle cx="${Math.random()*300}" cy="${Math.random()*300}" r="${Math.random()*1.3+.3}" fill="#889"/>`;$('stars').innerHTML=s;
+function reset(){bat=60;hap=40;dirt=20;drift=0;ang=0;over=false;ignore=0;$('over').style.display='none';}
+function say(t){$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',1400)}
+function pop(e,t){const p=document.createElement('div');p.className='pop';p.textContent=t;const r=$('s1').getBoundingClientRect();p.style.left=(e.clientX-r.left-10)+'px';p.style.top=(e.clientY-r.top-30)+'px';$('s1').appendChild(p);setTimeout(()=>p.remove(),1000)}
+function act(f){ignore=0;drift=Math.max(0,drift-.25);f()}
+$('feed').onclick=e=>act(()=>{bat=Math.min(100,bat+22);hap=Math.min(100,hap+6);pop(e,'☀️ yum');say('nom nom sunlight')});
+$('wipe').onclick=e=>act(()=>{dirt=Math.max(0,dirt-40);hap=Math.min(100,hap+12);pop(e,'✨');say('squeaky clean!')});
+$('snap').onclick=()=>{ if(over)return; if(bat<15){say('too tired... feed sun!');return}
+  bat-=15;ignore=0;hap=Math.min(100,hap+10);dirt=Math.min(100,dirt+15);shot();$('s1').classList.remove('on');$('s2').classList.add('on')};
+$('again').onclick=()=>{$('s2').classList.remove('on');$('s1').classList.add('on')};
+$('restart').onclick=reset;
+function shot(){
+  const q=dirt>60?10:dirt>30?14:20; // blurrier when lens dirty
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  // land
+  g.fillStyle='#d9a066';g.fillRect(0,0,64,64);
+  // roofs & green parks
+  for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){const r=Math.random();g.fillStyle=r<.15?'#5c9a52':r<.5?'#c8563a':r<.75?'#f0e2c8':'#e3b67c';g.fillRect(x,y,3,3)}
+  // river Tagus
+  g.strokeStyle='#2a5fc9';g.lineWidth=16;g.beginPath();
+  for(let x=0;x<=64;x+=2){const y=44+Math.sin(x/64*Math.PI*2+Math.random()*.1)*8;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  // bridge
+  g.strokeStyle='#e03a2f';g.lineWidth=2;g.beginPath();g.moveTo(40,10);g.lineTo(40,62);g.stroke();
+  g.fillStyle='#fff';g.fillRect(41,40,1,1);
+  // dirt smudges
+  g.fillStyle='rgba(80,60,40,.5)';for(let i=0;i<dirt/12;i++){g.beginPath();g.arc(Math.random()*64,Math.random()*64,3+Math.random()*5,0,7);g.fill()}
+  const p=$('ph'),pg=p.getContext('2d');p.width=p.height=q;pg.imageSmoothingEnabled=true;pg.drawImage(c,0,0,q,q);
+  $('fact').textContent='+ fun fact about lisbon: '+facts[Math.floor(Math.random()*facts.length)];
+  $('cap').textContent=dirt>60?'pixely is ok! its from space (lens is dirty tho...)':'pixely is ok! its from space';
+}
+function loop(t){
+  const dt=Math.min(.1,(t-(last||t))/1000);last=t;
+  if($('s1').classList.contains('on')&&!over){
+    bat=Math.max(0,bat-dt*2.2);dirt=Math.min(100,dirt+dt*1.5);
+    hap=Math.max(0,hap-dt*(1.2+(dirt>60?1.5:0)+(bat<20?1.5:0)));
+    ignore+=dt; if(ignore>6&&hap<30||bat<=0&&hap<20)drift+=dt*.06;
+    if(ignore>12)drift+=dt*.04;
+    if(hap>50&&bat>30)drift=Math.max(0,drift-dt*.05);
+    if(drift>=1){over=true;$('overt').innerHTML='🛰️ ...<br>you ignored it.<br>it drifted off into space :(';$('over').style.display='flex'}
+    ang+=dt*(1.1);
+  }
+  const rx=125+drift*400,ry=70+drift*300;
+  const x=150+Math.cos(ang)*rx,y=170+Math.sin(ang)*ry;
+  const sc=(1-drift*.7)*(0.8+.2*Math.sin(ang));
+  $('orb').setAttribute('rx',125);
+  $('sat').setAttribute('transform',`translate(${x} ${y}) scale(${Math.max(.1,sc)}) rotate(${Math.sin(ang*2)*10})`);
+  $('smudge').setAttribute('opacity',dirt/100);
+  const sad=hap<35;
+  $('mouth').setAttribute('d',sad?'M-6 6Q0 1 6 6':'M-6 3Q0 8 6 3');
+  $('eyes').setAttribute('d',sad?'M-8-5L-3-3M8-5L3-3':'M-8 -3L-5-6L-2-3M2-3L5-6L8-3');
+  $('bat').querySelector('i').style.width=bat+'%';$('hap').querySelector('i').style.width=hap+'%';
+  $('bat').querySelector('i').style.background=bat<25?'#d63a2f':'#2a9d4f';
+  // label follow
+  const sv=$('sky').getBoundingClientRect(),st=$('stage').getBoundingClientRect(),k=Math.min(sv.width,sv.height)/300;
+  const ox=(sv.width-300*k)/2,oy=(sv.height-300*k)/2;
+  $('me').style.left=(ox+x*k-20)+'px';$('me').style.top=(oy+y*k-44*Math.max(.3,sc))+'px';
+  $('me').textContent=drift>.5?'bye...':sad?'help!!':'its me!!';
+  requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+</script>
+<div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by @orbit-ola · built by a robot · SAT-0101</div></body></html>

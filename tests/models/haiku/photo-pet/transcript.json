@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 105011,
+  "total_cost_usd": 0.0214262,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 23820,
+    "cache_read_input_tokens": 42780,
+    "cache_creation_input_tokens": 45439
+  },
+  "modelUsage": {
+    "haiku": {
+      "inputTokens": 6,
+      "outputTokens": 23820,
+      "cacheReadInputTokens": 42780,
+      "cacheCreationInputTokens": 45439,
+      "webSearchRequests": 0,
+      "costUSD": 0.0214262,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 17352,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 45439,
+      "canonicalModel": "haiku",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built the app as `index.html` in the working directory: one self-contained file with inline CSS and JS, no network calls. I did not open it in a browser or on a phone, so the layout and touch behaviour are unverified.\n\nThe drawing shows **SATAGOTCHI**, a little satellite orbiting a hatched blue Earth, with battery and happy bars and three buttons (FEED SUN, WIPE LENS, SNAP LISBON!). Tapping SNAP opens \"your photo :)\": a pixel grid of blue squares along a diagonal with a wavy river, a \"pixely is ok! its from space\" caption, a purple Lisbon fun fact, and an \"again!\" button.\n\nHow it plays:\n- **Battery** drains slowly. FEED SUN refills it. SNAP costs battery and won't work below 12, so the app tells you to feed the sun first.\n- **Happy** drains over time, faster when the lens is dirty. WIPE LENS cleans the lens, and a smudge appears on the satellite as it gets dirty.\n- **Ignore it and it drifts off into space**: the satellite flies out of its orbit and fades. \"call it back!\" brings it home.\n- A dirty lens makes the photo chunkier.\n- The fun facts are about Lisbon and are kept to ones I'm confident of; the \"older than Rome\" line is explicitly labelled as legend.\n\nChoices I made where the brief was open:\n- Single screen, centred and capped at 440px wide, on both phone and laptop. I did not reproduce the side-by-side layout from the drawing.\n- The footnote \"if you ignore it\u2026\" sits at the bottom-left of the home card. Bottom padding keeps the bottom-right corner clear for the credit badge.\n- The game state is kept in memory only, so nothing is saved between visits.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

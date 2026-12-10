@@ -1,0 +1,23 @@
+{
+  "run": "nata",
+  "exists": true,
+  "bytes": 17296,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.5353666,
+    "models": [
+      "opus"
+    ],
+    "is_error": false,
+    "result": "I built **NATA FROM SPACE** as a single file, `index.html`, with no network requests. I haven't opened it in a browser or tested it on a phone or laptop.\n\n**What it does:**\n- **Header:** the orange hand-lettered title, with \"you are a satellite! 🛰️\" next to it.\n- **Map:** a Lisbon street grid drawn with slightly wobbly lines, like your drawing. It has the blue hatched **Tejo** river at the bottom, with a red two-line **bridge** labelled \"bridge\".\n- **Clouds:** grey clouds drift to the right; one is labelled \"CLOUDS move →\". You can't collect a nata while a cloud covers it (\"☁️ too cloudy!\").\n"
+  },
+  "seconds": 117,
+  "pass": true
+}

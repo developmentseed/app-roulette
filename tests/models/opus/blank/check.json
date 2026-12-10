@@ -1,0 +1,23 @@
+{
+  "run": "blank",
+  "exists": true,
+  "bytes": 24682,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 4,
+    "cost_usd": 0.603714,
+    "models": [
+      "opus"
+    ],
+    "is_error": false,
+    "result": "The drawing was a completely blank sheet, so I treated the blank page as the idea: a satellite image that's 100% cloud cover. I built it as `index.html`, but I haven't opened it in a browser or on a phone, so it's untested.\n\n**How it plays:**\n- **Start screen:** almost entirely white, like the paper. A small caption reads \"Your satellite took a picture. It's… completely white. Cloud cover: 100%.\" A hand-drawn satellite drifts across, with the prompt \"☝️ rub the clouds away\".\n- **Rubbing:** your finger or mouse wipes the clouds away. Underneath is a new random Earth each round, with oceans, coa"
+  },
+  "seconds": 170,
+  "pass": true
+}

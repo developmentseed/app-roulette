@@ -1,0 +1,23 @@
+{
+  "run": "dashboard",
+  "exists": true,
+  "bytes": 11681,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.19480650000000002,
+    "models": [
+      "sonnet"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html`, an \"EO Dashboard\" built from the drawing. I haven't opened it in a browser or tested it, on phone or laptop.\n\n- **Header:** \"EO Dashboard 🛰\" with a wavy-underlined \"login\" button. Login is a joke: each tap shows a silly toast, and nothing is stored.\n- **Layers:** hand-drawn checkboxes for NDVI, Fires, Floods and Land cover.\n  - NDVI paints the land green.\n  - Fires adds flickering orange hotspots.\n  - Floods adds blue patches and a marching border.\n  - Land cover gives a coloured patchwork.\n- **MAP:** a procedurally generated world drawn on canvas, with a satellite orbit"
+  },
+  "seconds": 58,
+  "pass": true
+}

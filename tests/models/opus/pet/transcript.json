@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 141375,
+  "total_cost_usd": 0.6369826000000001,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 16552,
+    "cache_read_input_tokens": 41033,
+    "cache_creation_input_tokens": 37214
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 6,
+      "outputTokens": 16552,
+      "cacheReadInputTokens": 41033,
+      "cacheCreationInputTokens": 37214,
+      "webSearchRequests": 0,
+      "costUSD": 0.6369826000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2630,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 37214,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built **SATAGOTCHI** as a single `index.html` file, following the drawing. I haven't opened it in a browser yet, so it's untested on both phone and laptop.\n\n**Main screen (the left box in the drawing)**\n- Your yellow satellite with its `^ ^` face orbits a blue, hand-hatched \"earth\" along the dashed ring. It goes behind the planet on the far side, and the red \"its me!!\" label follows it.\n- The **battery** (green) and **happy** (red) bars drain on their own, and they blink when they get low.\n- The satellite's face changes with its mood: `^\u1d17^` when happy, `\u2022 \u2022` when meh, `T T` when sad, and `- -` with \"z z\" when tired. Tapping it gives it a little boop.\n- **FEED SUN** throws a sun at the satellite to recharge its battery. If you overfeed it, it burps.\n- **WIPE LENS** cleans the space dust off its lens with sparkles and makes it happier.\n- **SNAP LISBON!** uses some battery and takes you to the photo screen, following the \"tap\" arrow.\n\n**Photo screen (the right box)**\n- It's titled \"your photo :)\" and shows a Lisbon I drew from scratch: the Tagus, the red 25 de Abril bridge, Monsanto park, terracotta roofs, the Baixa grid, the airport and the Vasco da Gama bridge.\n- The photo is turned into chunky pixels, with the blue wavy river line and a few hatched squares from your sketch.\n- The photo's quality depends on how you've treated the satellite: a dirty lens gives bigger pixels, a grumpy satellite gives clouds, and low battery gives a dark photo. It also gets a star rating.\n- Below the photo are \"pixely is ok! its from space\", a purple \"+ fun fact about lisbon\" (12 facts that rotate), and the green **again!** button.\n\n**\"if you ignore it, it drifts off into space :(\"**\n- If either bar reaches zero, the satellite spins away. A starry screen shows a sad `T_T` satellite, how long it stayed with you and how many photos it took.\n- The \"whistle it back\" button brings it back to start over.\n\nIt works in portrait on phones and on laptops, uses no network at all, and leaves the bottom-right corner empty for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Blank Page Orbit</title>
+<style>
+html,body{margin:0;height:100%;background:#fdfdfb;overflow:hidden;font-family:"Comic Sans MS","Chalkboard SE",cursive;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:10px;left:0;right:0;text-align:center;pointer-events:none;color:#223}
+#hud h1{margin:0;font-size:22px}
+#hud p{margin:4px 0 0;font-size:14px;opacity:.7}
+#bar{position:fixed;bottom:14px;left:14px;display:flex;gap:8px}
+button{font:inherit;font-size:16px;padding:10px 14px;border:3px solid #223;border-radius:14px 6px 14px 6px;background:#ffe45e;color:#223;cursor:pointer}
+button:active{transform:scale(.95)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><h1>🛰️ The Blank Page</h1><p id="msg">Nothing here yet. Tap the paper to launch a satellite!</p></div>
+<div id="bar"><button id="clr">Erase sky</button><button id="mode">Shape: ▲</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,dpr;
+function rs(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',rs);rs();
+const cols=['#e63946','#2a9d8f','#f4a261','#6a4c93','#1d7ae0','#e76f9a'];
+let sats=[],launched=0,shapes=['▲','■','●','★'],si=0,seed=[];
+for(let i=0;i<9;i++)seed.push({a:Math.random()*6.28,r:.3+Math.random()*.5,s:.2+Math.random()*.3});
+const msgs=['Nice! Now it has company.','Is that a LEO? Looks like a doodle.','Observing Earth, badly, with love.','The page is getting crowded!','Pixels per pixel: 1.','Crash them into Earth for a surprise.','Ground sample distance: crayon.'];
+function msg(t){document.getElementById('msg').textContent=t}
+function E(){return{x:W/2,y:H/2-10,r:Math.min(W,H)*.14}}
+function launch(px,py){
+ const e=E(),dx=px-e.x,dy=py-e.y,d=Math.hypot(dx,dy);
+ if(d<e.r){ // tapped Earth
+  msg('Ouch! Earth says hi 🌍');e.bump=1;bump=1;return}
+ const k=Math.sqrt(GM/d)*(0.85+Math.random()*.3),dir=Math.random()<.5?1:-1;
+ sats.push({x:px,y:py,vx:-dy/d*k*dir,vy:dx/d*k*dir,col:cols[launched%cols.length],sh:shapes[si],trail:[],life:0});
+ launched++;if(sats.length>40)sats.shift();
+ msg(launched+' launched. '+msgs[launched%msgs.length]);
+}
+let GM=9000,bump=0,t=0;
+function wob(cx,cy,r,n,j,seedv){x.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,rr=r+Math.sin(a*5+seedv)*j+Math.sin(a*9+t*0)*j*.5;
+ const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}}
+function draw(){
+ t+=1/60;x.clearRect(0,0,W,H);
+ const e=E();GM=.03*e.r*e.r*e.r;
+ // paper grid
+ x.strokeStyle='#e8eef5';x.lineWidth=1;for(let i=0;i<W;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=32){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+ // faint orbit guides
+ x.setLineDash([6,8]);x.strokeStyle='#bbc';x.lineWidth=1.5;for(const s of seed){x.beginPath();x.arc(e.x,e.y,e.r*(1.6+s.r*3),0,6.3);x.stroke()}x.setLineDash([]);
+ // earth
+ const sc=1+bump*.08;bump*=.9;
+ x.save();x.translate(e.x,e.y);x.scale(sc,sc);x.rotate(t*.1);
+ x.fillStyle='#5db7f0';x.strokeStyle='#223';x.lineWidth=4;x.beginPath();x.arc(0,0,e.r,0,6.3);x.fill();
+ x.save();x.beginPath();x.arc(0,0,e.r,0,6.3);x.clip();
+ x.fillStyle='#6fcf6f';
+ [[-.3,-.3,.4],[.35,.2,.35],[-.1,.5,.25],[.5,-.4,.2]].forEach(([a,b,s],i)=>{wob(a*e.r,b*e.r,s*e.r,24,e.r*.06,i*2);x.fill();x.stroke()});
+ x.restore();x.lineWidth=4;wob(0,0,e.r,40,1.5,0);x.stroke();
+ x.restore();
+ // happy face on earth? keep it playful
+ x.fillStyle='#223';x.beginPath();x.arc(e.x-e.r*.3,e.y-e.r*.05,3,0,6.3);x.arc(e.x+e.r*.1,e.y-e.r*.05,3,0,6.3);x.fill();
+ x.beginPath();x.arc(e.x-e.r*.1,e.y+e.r*.1,e.r*.15,.1,3,false);x.lineWidth=2.5;x.stroke();
+ // sats
+ for(let i=sats.length-1;i>=0;i--){const s=sats[i];
+  for(let n=0;n<4;n++){const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),a=GM/(d*d)/4;
+   const dt=8/240;s.vx+=dx/d*a*4*dt;s.vy+=dy/d*a*4*dt;
+   s.x+=s.vx*dt;s.y+=s.vy*dt;
+   if(d<e.r){sats.splice(i,1);bump=1;boom(s.x,s.y,s.col);msg('💥 Reentry! Burned up like a shooting star.');break}}
+  if(!sats[i]||sats[i]!==s)continue;
+  s.trail.push([s.x,s.y]);if(s.trail.length>90)s.trail.shift();
+  x.strokeStyle=s.col;x.lineWidth=2;x.beginPath();s.trail.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+  x.save();x.translate(s.x,s.y);x.rotate(Math.atan2(s.vy,s.vx));
+  x.fillStyle=s.col;x.strokeStyle='#223';x.lineWidth=2;
+  x.fillRect(-4,-14,8,10);x.strokeRect(-4,-14,8,10);x.fillRect(-4,4,8,10);x.strokeRect(-4,4,8,10); // panels
+  x.beginPath();
+  if(s.sh=='▲'){x.moveTo(8,0);x.lineTo(-6,-7);x.lineTo(-6,7);x.closePath()}
+  else if(s.sh=='■')x.rect(-6,-6,12,12);
+  else if(s.sh=='●')x.arc(0,0,7,0,6.3);
+  else for(let k=0;k<10;k++){const r=k%2?3.5:8,a=k/10*6.283;k?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(r,0)}
+  x.closePath();x.fillStyle='#fff';x.fill();x.stroke();x.restore();
+ }
+ // booms
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.02;if(p.l<=0){parts.splice(i,1);continue}
+  x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,6.3);x.fill();x.globalAlpha=1}
+ requestAnimationFrame(draw)}
+let parts=[];
+function boom(px,py,col){for(let i=0;i<24;i++){const a=Math.random()*6.28,v=1+Math.random()*3;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:i%2?col:'#ffb703'})}}
+c.addEventListener('pointerdown',ev=>{launch(ev.clientX,ev.clientY)});
+document.getElementById('clr').onclick=()=>{sats=[];msg('Blank page again. Tap to start over!')};
+document.getElementById('mode').onclick=function(){si=(si+1)%shapes.length;this.textContent='Shape: '+shapes[si]};
+draw();
+</script><div id="rar-credit" aria-label="credit" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:600 11px/1.3 system-ui,sans-serif;background:rgba(42,33,24,.88);color:#fff;padding:3px 7px;border-radius:3px;pointer-events:none;letter-spacing:.2px">drawn by a human · built by a robot · SAT-0105</div></body></html>

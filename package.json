@@ -1,0 +1,30 @@
+{
+  "name": "app-roulette",
+  "version": "1.0.0",
+  "description": "Same prompt, same agent: the only thing that changes is a drawing. A SatSummit Lisbon '27 booth activity.",
+  "scripts": {
+    "site": "node scripts/build-site.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:fake": "node scripts/dev.mjs --fake-agent",
+    "test": "node --test tests/unit/*.test.mjs",
+    "e2e": "node tests/e2e.mjs",
+    "sheet": "node scripts/make-sheet.mjs",
+    "print": "node scripts/print-batch.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "js-aruco2": "^2.0.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "roughjs": "^4.6.6"
+  },
+  "private": true,
+  "type": "module"
+}

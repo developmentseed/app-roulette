@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>THE EARTH IS A RECORD</title>
+<style>
+  :root{
+    --ink:#1d1b19; --red:#d23b2e; --blue:#2c5fd4; --orange:#e98a12;
+    --green:#1f9a4c; --purple:#6b3fb8; --paper:#f3f1ec;
+    --hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Marker Felt","Noteworthy",cursive;
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);
+    background-image:radial-gradient(#c9c4ba 1.1px,transparent 1.3px);background-size:22px 22px;
+    font-family:var(--hand);color:var(--ink);-webkit-user-select:none;user-select:none;
+    touch-action:none;-webkit-tap-highlight-color:transparent}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  h1{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));margin:0;text-align:center;
+    font-size:clamp(24px,7.2vw,46px);letter-spacing:1px;font-weight:700;transform:rotate(-2deg);
+    pointer-events:none;z-index:2}
+  #under{position:fixed;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;pointer-events:none}
+  #drop{pointer-events:auto;font-family:var(--hand);font-weight:700;font-size:clamp(20px,5.6vw,30px);
+    color:var(--orange);background:#fff8ec;border:3px solid var(--orange);border-radius:14px 22px 12px 20px;
+    padding:4px 18px;transform:rotate(-3deg);cursor:pointer;box-shadow:3px 4px 0 rgba(233,138,18,.35);
+    transition:transform .12s}
+  #drop:active{transform:rotate(-3deg) scale(.94)}
+  #drop.down{color:#fff;background:var(--orange)}
+  .hint{pointer-events:none;font-size:clamp(14px,4vw,19px);font-weight:700;white-space:nowrap}
+  .g{color:var(--green)} .p{color:var(--purple)}
+  #stats{position:fixed;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + clamp(34px,9vw,58px));
+    font-size:13px;color:#6d675e;z-index:2;pointer-events:none;line-height:1.3}
+  #toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-2deg) scale(.6);opacity:0;
+    background:#fff;border:3px solid var(--ink);border-radius:16px 10px 18px 12px;padding:10px 16px;
+    font-weight:700;font-size:clamp(16px,4.6vw,22px);text-align:center;z-index:5;pointer-events:none;
+    transition:opacity .25s,transform .25s;box-shadow:4px 5px 0 rgba(0,0,0,.18);max-width:80vw}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}
+  #credit{position:fixed;right:8px;bottom:max(6px,env(safe-area-inset-bottom));font-size:11px;color:#7b756b;
+    z-index:4;font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(243,241,236,.85);padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<h1>THE EARTH IS A RECORD</h1>
+<div id="stats">0 RPM<br>♫ 0 notes</div>
+<div id="under">
+  <button id="drop">DROP THE NEEDLE</button>
+  <div class="hint g">⟵══ spin it with ur finger</div>
+  <div class="hint p">each satellite = a note ♫ &nbsp;night side = slow ☾</div>
+  <div class="hint p" style="font-size:clamp(12px,3.4vw,15px);opacity:.8">tap a groove to launch a sat · tap a sat to deorbit it</div>
+</div>
+<div id="toast"></div>
+<div id="credit">drawn by a human · built by an agent · SAT-0103</div>
+
+<script>
+(() => {
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const dropBtn = document.getElementById('drop'), under = document.getElementById('under');
+const statsEl = document.getElementById('stats'), toastEl = document.getElementById('toast');
+const TAU = Math.PI * 2;
+const FONT = getComputedStyle(document.body).fontFamily;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+
+let W, H, DPR, cx, cy, R, labelR, NG = 7, sp, outerG, pivot, L;
+function grooveR(g){ return outerG - g * sp; }
+
+function layout(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  const top = Math.min(110, Math.max(70, W * 0.1 + 40));
+  const bottomRoom = 175;
+  R = Math.min(W * 0.40, (H - top - bottomRoom) / 2.15, 330);
+  R = Math.max(R, 90);
+  cx = W / 2 - R * 0.06; cy = top + R * 1.17;
+  labelR = R * 0.22;
+  outerG = R * 0.92; sp = (outerG - R * 0.32) / (NG - 1);
+  pivot = { x: cx + R * 0.95, y: cy - R * 1.08 };
+  L = R * 1.3;
+  under.style.top = (cy + R + 14) + 'px';
+  if (!arm.dragging && !needleDown) arm.r = arm.target = restR();
+}
+const restR = () => R * 1.12;
+
+// tip position from tip radius: intersect circle(pivot,L) with circle(center,r)
+function tipFor(r){
+  const dx = pivot.x - cx, dy = pivot.y - cy, D = Math.hypot(dx, dy);
+  r = Math.max(D - L + 1, Math.min(D + L - 1, r));
+  const a = (r*r - L*L + D*D) / (2*D);
+  const h = Math.sqrt(Math.max(0, r*r - a*a));
+  const mx = cx + a*dx/D, my = cy + a*dy/D;
+  const p1 = { x: mx + h*dy/D, y: my - h*dx/D }, p2 = { x: mx - h*dy/D, y: my + h*dx/D };
+  const cr = p => dx*(p.y-cy) - dy*(p.x-cx);
+  return cr(p1) > cr(p2) ? p1 : p2;
+}
+
+// ---------- state ----------
+let theta = 0, omega = 1.2, sunAng = -0.6, needleDown = false, notes = 0;
+const arm = { r: 0, target: 0, dragging: false, lift: 1 };
+const sats = [];
+const parts = [];
+let seed = 103;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const wob = [];
+for (let g = 0; g < NG; g++) wob.push([rnd()*TAU, rnd()*TAU, 0.6 + rnd()*0.8, rnd()*TAU]);
+const stars = []; for (let i = 0; i < 26; i++) stars.push([rnd()*Math.PI - Math.PI/2, 0.2 + rnd()*0.8, rnd()*TAU]);
+const melody = [[0,0.3],[0,2.4],[1,1.1],[1,4.2],[2,0.2],[2,3.0],[2,5.1],[3,1.9],[3,4.6],[4,0.8],[4,3.6],[5,2.2],[5,5.4],[6,1.2],[6,4.0]];
+melody.forEach(([g,a]) => sats.push({ g, a, prev: null, flash: 0, cd: 0 }));
+
+// ---------- audio ----------
+let AC = null, master, noiseGain, noiseFilt;
+const SCALE = [0,2,4,7,9,12,14,16,19,21,24];
+function initAudio(){
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A();
+  const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination);
+  master = AC.createGain(); master.gain.value = 0.7; master.connect(comp);
+  const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * (Math.random() < 0.002 ? 6 : 0.35);
+  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+  noiseFilt = AC.createBiquadFilter(); noiseFilt.type = 'bandpass'; noiseFilt.Q.value = 0.9; noiseFilt.frequency.value = 900;
+  noiseGain = AC.createGain(); noiseGain.gain.value = 0;
+  src.connect(noiseFilt); noiseFilt.connect(noiseGain); noiseGain.connect(master); src.start();
+}
+function playNote(g, night){
+  if (!AC) return;
+  const t = AC.currentTime;
+  let f = 261.63 * Math.pow(2, SCALE[g] / 12);
+  if (night) f /= 2;
+  const dec = night ? 1.8 : 0.55;
+  const out = AC.createGain(); out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(night ? 0.22 : 0.28, t + (night ? 0.06 : 0.008));
+  out.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = night ? 900 : 4000;
+  out.connect(lp); lp.connect(master);
+  const o1 = AC.createOscillator(); o1.type = 'sine';
+  o1.frequency.setValueAtTime(f * 1.03, t); o1.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+  const o2 = AC.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2;
+  const g2 = AC.createGain(); g2.gain.value = 0.25;
+  if (night){ const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5; lg.gain.value = f*0.012; lfo.connect(lg); lg.connect(o1.frequency); lfo.start(t); lfo.stop(t+dec); }
+  o1.connect(out); o2.connect(g2); g2.connect(out);
+  o1.start(t); o2.start(t); o1.stop(t + dec + 0.05); o2.stop(t + dec + 0.05);
+}
+function thump(){
+  if (!AC) return; const t = AC.currentTime;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.22);
+}
+function poof(up){
+  if (!AC) return; const t = AC.currentTime;
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square';
+  o.frequency.setValueAtTime(up ? 500 : 900, t); o.frequency.exponentialRampToValueAtTime(up ? 1400 : 200, t + 0.12);
+  g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
+}
+
+// ---------- helpers ----------
+let toastT = 0;
+function toast(msg, ms = 2000){ toastEl.innerHTML = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms); }
+const isNightAt = ang => Math.cos(ang - sunAng) < 0;
+function needleOnRecord(){ return arm.r <= outerG + sp * 0.6 && arm.r >= grooveR(NG-1) - sp * 0.6; }
+function needleGroove(){ return Math.max(0, Math.min(NG-1, Math.round((outerG - arm.r) / sp))); }
+
+function setNeedle(down){
+  needleDown = down;
+  dropBtn.textContent = down ? 'LIFT THE NEEDLE' : 'DROP THE NEEDLE';
+  dropBtn.classList.toggle('down', down);
+  if (down){ thump(); if (Math.abs(omega) < 0.6) omega = 2.2; }
+}
+dropBtn.addEventListener('click', e => {
+  initAudio();
+  if (needleDown){ setNeedle(false); arm.target = restR(); }
+  else { if (!needleOnRecord() || arm.r > outerG) arm.r = arm.target = outerG; setNeedle(true); toast('▶ now playing: Planet Earth (side A)', 1600); }
+});
+
+function distSeg(px, py, a, b){
+  const vx = b.x - a.x, vy = b.y - a.y; let t = ((px-a.x)*vx + (py-a.y)*vy) / (vx*vx + vy*vy);
+  t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a.x - t*vx, py - a.y - t*vy);
+}
+function armPts(){
+  const tip = tipFor(arm.r);
+  const elbow = { x: pivot.x + (tip.x - pivot.x) * 0.82, y: pivot.y + (tip.y - pivot.y) * 0.82 };
+  // kink the elbow sideways a bit, like the drawing
+  const nx = -(tip.y - pivot.y) / L, ny = (tip.x - pivot.x) / L;
+  elbow.x -= nx * R * 0.07; elbow.y -= ny * R * 0.07;
+  return { tip, elbow };
+}
+
+// ---------- input ----------
+let ptr = null; // {mode, id, sx, sy, t0, lastAng, lastT, vel}
+cv.addEventListener('pointerdown', e => {
+  initAudio();
+  if (ptr) return;
+  const x = e.clientX, y = e.clientY;
+  const { tip, elbow } = armPts();
+  if (Math.hypot(x - tip.x, y - tip.y) < 34 || distSeg(x, y, pivot, elbow) < 20 || distSeg(x, y, elbow, tip) < 22){
+    ptr = { mode: 'arm', id: e.pointerId };
+    arm.dragging = true; if (needleDown) setNeedle(false);
+  } else if (Math.hypot(x - cx, y - cy) < R + 30){
+    const ang = Math.atan2(y - cy, x - cx);
+    ptr = { mode: 'spin', id: e.pointerId, sx: x, sy: y, t0: performance.now(), lastAng: ang, lastT: performance.now(), vel: 0, moved: false };
+    omega = 0;
+  } else return;
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  const x = e.clientX, y = e.clientY;
+  if (ptr.mode === 'arm'){
+    arm.r = arm.target = Math.max(grooveR(NG-1) - sp*0.3, Math.min(restR(), Math.hypot(x - cx, y - cy)));
+  } else {
+    if (Math.hypot(x - ptr.sx, y - ptr.sy) > 8) ptr.moved = true;
+    const ang = Math.atan2(y - cy, x - cx), now = performance.now();
+    const d = wrap(ang - ptr.lastAng), dt = Math.max(1, now - ptr.lastT) / 1000;
+    theta += d;
+    ptr.vel = ptr.vel * 0.6 + (d / dt) * 0.4;
+    ptr.lastAng = ang; ptr.lastT = now;
+  }
+});
+function endPtr(e){
+  if (!ptr || e.pointerId !== ptr.id) return;
+  if (ptr.mode === 'arm'){
+    arm.dragging = false;
+    if (arm.r <= outerG + sp * 0.6){ arm.r = arm.target = Math.min(arm.r, outerG); setNeedle(true); }
+    else arm.target = restR();
+  } else {
+    const now = performance.now();
+    if (!ptr.moved && now - ptr.t0 < 350) tapRecord(e.clientX, e.clientY);
+    omega = (now - ptr.lastT > 90) ? 0 : Math.max(-25, Math.min(25, ptr.vel));
+  }
+  ptr = null;
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+
+function tapRecord(x, y){
+  const r = Math.hypot(x - cx, y - cy);
+  if (r < labelR){ toast('🌍 that\'s Earth. it\'s the label.<br>spin it!', 1500); return; }
+  const g = Math.round((outerG - r) / sp);
+  if (g < 0 || g >= NG || Math.abs(r - grooveR(g)) > sp * 0.7) return;
+  const a = wrap(Math.atan2(y - cy, x - cx) - theta);
+  const gr = grooveR(g);
+  const hit = sats.findIndex(s => s.g === g && Math.abs(wrap(s.a - a)) * gr < 18);
+  if (hit >= 0){
+    const s = sats[hit]; sats.splice(hit, 1); poof(false);
+    for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random()-.5)*120, vy: (Math.random()-.5)*120, life: 0.6, ch: '·', col: '#2c5fd4', sz: 22 });
+  } else if (sats.length < 70){
+    sats.push({ g, a, prev: null, flash: 1, cd: 0 }); poof(true);
+    playNote(g, isNightAt(a + theta));
+    parts.push({ x, y: y - 10, vx: 0, vy: -50, life: 1, ch: '+♪', col: '#2c5fd4', sz: 18 });
+  }
+}
+
+// ---------- drawing ----------
+function wobblyCircle(r, w, amp, alpha, lw){
+  ctx.beginPath();
+  const n = 90;
+  for (let i = 0; i <= n; i++){
+    const a = i / n * TAU;
+    const rr = r + amp * (Math.sin(3*a + w[0]) * w[2] + Math.sin(5*a + w[1]) * 0.6 + Math.sin(2*a + w[3]) * 0.5);
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.globalAlpha = alpha; ctx.lineWidth = lw; ctx.stroke(); ctx.globalAlpha = 1;
+}
+
+function drawRecord(t){
+  ctx.save(); ctx.translate(cx, cy);
+  // shadow + disc
+  ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.arc(5, 7, R + 4, 0, TAU); ctx.fill();
+  const grd = ctx.createLinearGradient(-R, -R, R, R);
+  grd.addColorStop(0, '#fbfaf7'); grd.addColorStop(.45, '#ecE8e0'); grd.addColorStop(.55, '#fdfcf9'); grd.addColorStop(1, '#e6e1d7');
+  ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, TAU); ctx.fill();
+
+  ctx.rotate(theta);
+  ctx.strokeStyle = '#1d1b19'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  wobblyCircle(R, [1,2,1,3], 1.6, 1, 2.6);
+  wobblyCircle(R - 4, [2,4,.7,1], 1.8, .55, 1.4);
+  const ng = needleDown && needleOnRecord() ? needleGroove() : -1;
+  for (let g = 0; g < NG; g++){
+    ctx.strokeStyle = g === ng ? '#e98a12' : '#1d1b19';
+    wobblyCircle(grooveR(g), wob[g], sp * 0.09, 0.95, g === ng ? 2.6 : 1.8);
+    ctx.strokeStyle = '#1d1b19';
+    wobblyCircle(grooveR(g) + sp * 0.12, [wob[g][1], wob[g][0], 1, wob[g][3] + 1], sp * 0.1, 0.35, 1);
+  }
+  // little "sats" label like the sheet
+  ctx.save(); ctx.rotate(-2.3); ctx.fillStyle = '#2c5fd4'; ctx.font = `700 ${Math.max(11, R*0.075)}px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.fillText('sats', 0, -grooveR(0) - sp * 0.35); ctx.restore();
+
+  // Earth label
+  ctx.fillStyle = '#d23b2e'; ctx.beginPath();
+  for (let i = 0; i <= 40; i++){ const a = i/40*TAU, rr = labelR + Math.sin(a*3+1)*1.2; i ? ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : ctx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+  ctx.fill();
+  ctx.fillStyle = '#a82a20';
+  blob(-labelR*.45, -labelR*.35, labelR*.32, labelR*.2, .5);
+  blob(labelR*.4, -labelR*.5, labelR*.25, labelR*.14, -.3);
+  blob(labelR*.25, labelR*.45, labelR*.3, labelR*.16, .9);
+  blob(-labelR*.5, labelR*.45, labelR*.16, labelR*.12, 0);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${labelR*0.42}px ${FONT}`;
+  ctx.save(); ctx.rotate(-0.08); ctx.fillText('EARTH', 0, 0); ctx.restore();
+  ctx.fillStyle = '#1d1b19'; ctx.beginPath(); ctx.arc(0, labelR*0.62, 2.6, 0, TAU); ctx.fill();
+
+  // satellites
+  for (const s of sats){
+    const gr = grooveR(s.g);
+    ctx.save(); ctx.rotate(s.a); ctx.translate(gr, 0);
+    const sz = Math.max(7, sp * 0.42) * (1 + s.flash * 0.5);
+    if (s.flash > 0){
+      ctx.strokeStyle = `rgba(233,138,18,${s.flash})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, sz * (2.4 - s.flash), 0, TAU); ctx.stroke();
+    }
+    ctx.strokeStyle = '#1b3d8f'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-sz*0.2, -sz*1.25); ctx.lineTo(-sz*0.2, sz*1.25); ctx.stroke();
+    ctx.fillStyle = s.flash > 0.3 ? '#7fb0ff' : '#2c5fd4';
+    ctx.fillRect(-sz*0.5, -sz*0.7, sz, sz*1.4);
+    ctx.fillStyle = '#9ec0ff'; ctx.fillRect(-sz*0.5, -sz*1.6, sz*0.6, sz*0.5); ctx.fillRect(-sz*0.5, sz*1.1, sz*0.6, sz*0.5);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function blob(x, y, rx, ry, rot){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fill(); }
+
+function drawNight(t){
+  ctx.save(); ctx.translate(cx, cy);
+  const nA = sunAng + Math.PI;
+  ctx.beginPath(); ctx.arc(0, 0, R + 5, nA - Math.PI/2, nA + Math.PI/2); ctx.closePath();
+  const g = ctx.createRadialGradient(Math.cos(nA)*R*.5, Math.sin(nA)*R*.5, 0, 0, 0, R + 5);
+  g.addColorStop(0, 'rgba(18,22,70,.42)'); g.addColorStop(1, 'rgba(18,22,70,.30)');
+  ctx.fillStyle = g; ctx.fill();
+  // terminator line
+  ctx.strokeStyle = 'rgba(18,22,70,.5)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(Math.cos(nA - Math.PI/2)*(R+5), Math.sin(nA - Math.PI/2)*(R+5));
+  ctx.lineTo(Math.cos(nA + Math.PI/2)*(R+5), Math.sin(nA + Math.PI/2)*(R+5)); ctx.stroke(); ctx.setLineDash([]);
+  for (const s of stars){
+    const a = nA + s[0] * 0.95, rr = R * s[1];
+    const tw = 0.5 + 0.5 * Math.sin(t * 3 + s[2] * 5);
+    ctx.fillStyle = `rgba(255,248,200,${0.3 + tw * 0.6})`;
+    ctx.beginPath(); ctx.arc(Math.cos(a)*rr, Math.sin(a)*rr, 1 + tw * 1.2, 0, TAU); ctx.fill();
+  }
+  // sun & moon
+  const sx = Math.cos(sunAng)*(R + 22), sy = Math.sin(sunAng)*(R + 22);
+  ctx.fillStyle = '#f5c518'; ctx.strokeStyle = '#e98a12'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, sy, 9, 0, TAU); ctx.fill();
+  for (let i = 0; i < 8; i++){ const a = i/8*TAU + t; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*12, sy + Math.sin(a)*12); ctx.lineTo(sx + Math.cos(a)*17, sy + Math.sin(a)*17); ctx.stroke(); }
+  const mx = Math.cos(nA)*(R + 22), my = Math.sin(nA)*(R + 22);
+  ctx.fillStyle = '#2a2f6e'; ctx.beginPath(); ctx.arc(mx, my, 9, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f3f1ec'; ctx.beginPath(); ctx.arc(mx + 4, my - 3, 8, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawArm(){
+  const { tip, elbow } = armPts();
+  const lift = arm.lift;
+  // shadow
+  ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pivot.x + 3, pivot.y + 5); ctx.lineTo(elbow.x + 3 + lift*8, elbow.y + 5 + lift*10); ctx.lineTo(tip.x + 3 + lift*10, tip.y + 5 + lift*12); ctx.stroke();
+  // base
+  ctx.save(); ctx.translate(pivot.x, pivot.y); ctx.rotate(0.6);
+  ctx.fillStyle = '#1d1b19'; ctx.fillRect(-15, -12, 30, 24);
+  ctx.fillStyle = '#4a4540'; ctx.fillRect(-8, -6, 16, 12);
+  ctx.restore();
+  // arm
+  ctx.strokeStyle = '#1d1b19'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(pivot.x, pivot.y); ctx.lineTo(elbow.x, elbow.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+  // cartridge
+  const ang = Math.atan2(tip.y - elbow.y, tip.x - elbow.x);
+  ctx.save(); ctx.translate(tip.x, tip.y); ctx.rotate(ang);
+  const s = Math.max(16, R * 0.11);
+  ctx.fillStyle = '#e98a12'; ctx.strokeStyle = '#1d1b19'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.rect(-s*0.55, -s*0.4, s*1.1, s*0.8); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  // needle tip marker
+  if (needleDown){ ctx.fillStyle = '#1d1b19'; ctx.beginPath(); ctx.arc(tip.x, tip.y, 2.5, 0, TAU); ctx.fill(); }
+  // "needle" label along the arm
+  ctx.save(); ctx.translate((pivot.x + elbow.x)/2, (pivot.y + elbow.y)/2);
+  let la = Math.atan2(elbow.y - pivot.y, elbow.x - pivot.x); ctx.rotate(la);
+  ctx.fillStyle = '#1d1b19'; ctx.font = `700 13px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.fillText('needle', 0, -9); ctx.restore();
+}
+
+// ---------- loop ----------
+let last = performance.now(), totalT = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; totalT += dt;
+  sunAng += dt * TAU / 32;
+
+  const tip = tipFor(arm.r);
+  const tipAng = Math.atan2(tip.y - cy, tip.x - cx);
+  const night = isNightAt(tipAng);
+  const playing = needleDown && needleOnRecord();
+
+  let dTheta;
+  if (ptr && ptr.mode === 'spin'){
+    dTheta = 0; // theta already moved by pointer; measure via stored
+    if (performance.now() - ptr.lastT > 90) ptr.vel *= 0.5;
+    omega = ptr.vel;
+  } else {
+    const k = 0.12 + (playing ? 0.08 : 0) + (playing && night ? 0.55 : 0);
+    omega *= Math.exp(-k * dt);
+    if (Math.abs(omega) < 0.02) omega = 0;
+    theta += omega * dt;
+  }
+
+  // arm motion
+  if (!arm.dragging && !needleDown) arm.r += (arm.target - arm.r) * Math.min(1, dt * 6);
+  arm.lift += ((needleDown ? 0 : 1) - arm.lift) * Math.min(1, dt * 10);
+  if (playing){
+    arm.r -= Math.abs(omega) * dt / TAU * sp * 0.33; // slowly spiral inward like a real record
+    if (arm.r < grooveR(NG-1) - sp * 0.55){
+      setNeedle(false); arm.target = restR();
+      toast('🌍 touchdown on Earth!<br>side A complete · drop the needle again', 2600);
+    }
+  }
+
+  // note triggering
+  const ng = playing ? needleGroove() : -1;
+  for (const s of sats){
+    const d = wrap(s.a + theta - tipAng);
+    s.cd -= dt; s.flash = Math.max(0, s.flash - dt * 2.2);
+    if (s.g === ng && s.prev !== null && Math.sign(d) !== Math.sign(s.prev) && Math.abs(d) < 1.2 && Math.abs(s.prev) < 1.2 && s.cd <= 0){
+      playNote(s.g, night); s.flash = 1; s.cd = 0.08; notes++;
+      parts.push({ x: tip.x + (Math.random() - .5) * 20, y: tip.y - 18, vx: (Math.random() - .5) * 40, vy: -70 - Math.random()*30, life: 1.3,
+        ch: ['♪','♫','♩','♬'][notes % 4], col: night ? '#6b3fb8' : '#2c5fd4', sz: night ? 30 : 24 });
+    }
+    s.prev = d;
+  }
+
+  // vinyl crackle / scratch
+  if (AC && noiseGain){
+    const sp2 = Math.abs(omega);
+    const target = playing ? Math.min(0.22, 0.012 + sp2 * (ptr ? 0.02 : 0.004)) : 0;
+    noiseGain.gain.setTargetAtTime(target, AC.currentTime, 0.04);
+    noiseFilt.frequency.setTargetAtTime(400 + Math.min(4000, sp2 * 260), AC.currentTime, 0.05);
+  }
+
+  // draw
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  drawRecord(totalT);
+  drawNight(totalT);
+  drawArm();
+  if (playing && night){
+    ctx.fillStyle = '#6b3fb8'; ctx.font = `700 14px ${FONT}`;
+    ctx.textAlign = 'right'; ctx.fillText('☾ night side… sloooow', Math.min(W - 6, tip.x + 40), tip.y + 34);
+  }
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life -= dt; if (p.life <= 0){ parts.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.fillStyle = p.col;
+    ctx.font = `700 ${p.sz}px ${FONT}`; ctx.textAlign = 'center';
+    ctx.fillText(p.ch, p.x, p.y); ctx.globalAlpha = 1;
+  }
+  statsEl.innerHTML = `${(Math.abs(omega) * 60 / TAU).toFixed(0)} RPM${Math.abs(Math.abs(omega)*60/TAU - 33.3) < 3 ? ' ✓ 33⅓!' : ''}<br>♫ ${notes} notes · 🛰 ${sats.length} sats`;
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', layout);
+arm.r = arm.target = 0;
+layout();
+arm.r = arm.target = restR();
+setTimeout(() => toast('spin the Earth with ur finger,<br>then DROP THE NEEDLE ♫', 2600), 400);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

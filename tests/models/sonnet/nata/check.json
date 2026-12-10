@@ -1,0 +1,23 @@
+{
+  "run": "nata",
+  "exists": true,
+  "bytes": 8586,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.1771979,
+    "models": [
+      "sonnet"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html` with the app from the drawing, but I haven't opened it or run it in a browser, so it is untested.\n\n- **Map:** a hand-drawn street grid with a hatched blue sea along the bottom and a red bridge crossing it. Ten pastéis de nata are hidden on the land.\n- **Clouds:** grey clouds labelled \"CLOUDS move →\" drift to the right and hide some natas. Three of the natas start under clouds.\n- **Playing:** tap the map to zoom in, then tap a nata to collect it. Tapping anywhere else zooms back out. A nata under a cloud can't be collected, and the hint line says \"cloud in the way!\".\n- **Co"
+  },
+  "seconds": 50,
+  "pass": true
+}

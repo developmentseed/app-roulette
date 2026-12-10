@@ -1,0 +1,6 @@
+node_modules/
+data/
+.sheet-tmp.html
+sheet/print*.pdf
+*.log
+_site/

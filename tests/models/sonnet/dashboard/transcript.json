@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 52905,
+  "total_cost_usd": 0.19480650000000002,
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 7612,
+    "cache_read_input_tokens": 40905,
+    "cache_creation_input_tokens": 28646
+  },
+  "modelUsage": {
+    "sonnet": {
+      "inputTokens": 6,
+      "outputTokens": 7612,
+      "cacheReadInputTokens": 40905,
+      "cacheCreationInputTokens": 28646,
+      "webSearchRequests": 0,
+      "costUSD": 0.19480650000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 555,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 28646,
+      "canonicalModel": "sonnet",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I wrote `index.html`, an \"EO Dashboard\" built from the drawing. I haven't opened it in a browser or tested it, on phone or laptop.\n\n- **Header:** \"EO Dashboard \ud83d\udef0\" with a wavy-underlined \"login\" button. Login is a joke: each tap shows a silly toast, and nothing is stored.\n- **Layers:** hand-drawn checkboxes for NDVI, Fires, Floods and Land cover.\n  - NDVI paints the land green.\n  - Fires adds flickering orange hotspots.\n  - Floods adds blue patches and a marching border.\n  - Land cover gives a coloured patchwork.\n- **MAP:** a procedurally generated world drawn on canvas, with a satellite orbiting it. \"MAP\" shows large in blue until you turn on a layer, then it shrinks into the corner. Tapping the map drops a pulsing pin.\n- **Time series:** the green squiggle redraws itself whenever you move the pin or change layers, and its title follows the layer you picked last.\n- **Search location\u2026:** type a place and press Enter. It jumps the pin to a made-up spot for that name, so it isn't real geocoding. It sits bottom-left with a gap on the right for your badge.\n\nOn a phone in portrait, the layout stacks: layers, map, then time series, then search. Everything is drawn inline with no network.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

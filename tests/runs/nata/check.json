@@ -1,0 +1,22 @@
+{
+  "run": "nata",
+  "exists": true,
+  "bytes": 17025,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.4329622,
+    "models": [
+      "opus"
+    ],
+    "result": "I built **NATA FROM SPACE** from the sheet and wrote it to `index.html`. I haven't opened it in a browser or on a phone yet.\n\n**How it plays:** you're a satellite looking down on a hand-drawn Lisbon. It has the sketchy street grid, the hatched blue **TEJO** with the red **bridge**, and clouds labelled **\"CLOUDS move →\"** drifting over the map.\n- **\"tap to zoom + find natas\"**: from far away the natas are tiny orange dots. Tap anywhere to zoom in on that spot. Then tap a nata to grab it, or tap empty ground to zoom back out. You can drag to move around while zoomed in.\n- **Clouds** hide natas, "
+  },
+  "seconds": 103,
+  "pass": true
+}

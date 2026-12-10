@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 125611,
+  "total_cost_usd": 0.482175,
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 14230,
+    "cache_read_input_tokens": 88515,
+    "cache_creation_input_tokens": 22480
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 8,
+      "outputTokens": 14230,
+      "cacheReadInputTokens": 88515,
+      "cacheCreationInputTokens": 22480,
+      "webSearchRequests": 0,
+      "costUSD": 0.482175,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3036,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22480,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built `index.html`, but I didn't open it in a browser or on a phone to test it.\n\nThe drawing came through completely blank: a plain white sheet with nothing on it. So I took that as the idea: **the page isn't blank, it's a satellite photo with 100% cloud cover.**\n\n**How it plays:**\n- **Start:** the app opens on the same plain white. Small grey text says *\"This page is not blank. It's a satellite photo with 100% cloud cover.\"* and asks you to touch the white to begin.\n- **Wipe:** you rub the clouds away with your finger (or the mouse). Underneath is a different made-up landscape each time: sea, beaches, patchwork fields, forest, mountains with snow, and a few roads.\n- **Clouds come back:** they slowly drift back in. The top bar shows the live cloud-cover % and a 60-second timer.\n- **Find six hidden things:** a cargo ship, a whale (its tail moves and it spouts), a lighthouse with a turning beam, Lisbon's yellow tram 28, a smiley crop circle, and *a blank page*, which is the lost drawing itself. When you clear the cloud over one, it gets a red target marker and its name lights up in the top bar.\n- **End:** the game ends when the timer runs out or you find all six. A card shows a small snapshot of your view, how many things you found and the final cloud cover, plus a \"NEW PASS \u21bb\" button to play again.\n\nEverything is drawn in code, with no network calls. It works with touch or a mouse, and nothing is placed in the bottom-right corner, so the credit badge has room.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

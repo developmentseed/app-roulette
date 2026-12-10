@@ -1,0 +1,23 @@
+{
+  "run": "blank",
+  "exists": true,
+  "bytes": 6105,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "agent": {
+    "turns": 5,
+    "cost_usd": 0.16779889999999997,
+    "models": [
+      "sonnet"
+    ],
+    "is_error": false,
+    "result": "I wrote `index.html`, but `drawing.png` came through as a completely blank white page, so there was no spec to follow. I haven't opened or run the app, so the orbit physics is untested.\n\nI treated the blank page as the idea and built \"The Blank Page\", a sketchbook-style app:\n\n- **Paper:** a grid-paper background with a wobbly, hand-drawn smiling Earth in the middle.\n- **Launch:** tap or touch anywhere on the empty paper to launch a satellite from that spot. It gets an orbital speed and arcs around Earth, leaving a coloured trail.\n- **Crashes:** satellites that hit Earth burn up in a particle b"
+  },
+  "seconds": 45,
+  "pass": true
+}

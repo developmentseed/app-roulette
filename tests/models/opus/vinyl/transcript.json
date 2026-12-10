@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 175510,
+  "total_cost_usd": 0.735412,
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 19716,
+    "cache_read_input_tokens": 78620,
+    "cache_creation_input_tokens": 40667
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 8,
+      "outputTokens": 19716,
+      "cacheReadInputTokens": 78620,
+      "cacheCreationInputTokens": 40667,
+      "webSearchRequests": 0,
+      "costUSD": 0.735412,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6039,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 40667,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "I built the app as a single file, `index.html`. I haven't opened it in a browser or on a phone, so it hasn't been tested.\n\nIt follows your drawing closely: **THE EARTH IS A RECORD** in a hand-drawn style. A red **EARTH** label sits in the middle of a turntable record drawn as sketchy black grooves, with blue square satellites on them. A black tonearm hangs on the right with an orange head and the word \"needle\" on it.\n\n- **DROP THE NEEDLE:** tap the orange button or the orange head. The arm swings onto the record and it starts spinning clockwise. Tap again to lift it, and the record coasts to a stop.\n- **spin it with ur finger:** drag the record to spin it. Flick it to throw it faster, or hold it still to stop it. Dragging while the needle is down makes a scratch sound, and there's a quiet vinyl crackle while it plays.\n- **each satellite = a note \u266b:** a satellite plays a note when it passes under the needle. Satellites on inner grooves play higher notes, from a five-note scale. Each note shows a ripple, a little \u266a and the note name below the record.\n- **night side = slow:** your writing was cut off after \"slo\", so I guessed. Half of the record (and of Earth) is a starry night side that spins with it. Satellites there play slow, low notes that warble and sag in pitch like a record slowing down. Day-side satellites play bright, short plucks.\n- **Extras I added:** tap an empty groove to launch a new satellite, or tap one to remove it. You can have up to 24, so people can compose their own loop.\n\nThere are no network calls; everything is drawn on a canvas and the sound is generated in the browser. It's laid out for a phone held upright and works with a mouse too. The bottom-right corner is left empty for the badge.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}

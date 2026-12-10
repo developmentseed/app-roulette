@@ -1,0 +1,22 @@
+{
+  "run": "photo-pet",
+  "exists": true,
+  "bytes": 21724,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "agent": {
+    "turns": 6,
+    "cost_usd": 0.5463266,
+    "models": [
+      "opus"
+    ],
+    "result": "I built **SATAGOTCHI** from the drawing on sheet SAT-0101. It's one file, `index.html`, with no network calls. I haven't opened it in a browser, so it's untested on a phone or a laptop.\n\n**Main screen (as drawn):**\n- **The satellite:** a yellow body with a `^ ^` face and hatched blue solar panels, with the red **\"its me!!\"** label following it. It orbits a hatched blue **earth** (green label) on a dashed ellipse and passes behind the planet on the far side. Tapping it makes it say something.\n- **Bars:** green **battery** and red **happy**. Both drain all the time and blink when they get low.\n-"
+  },
+  "seconds": 140,
+  "pass": true
+}

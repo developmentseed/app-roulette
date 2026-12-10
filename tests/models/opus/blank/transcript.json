@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 164283,
+  "total_cost_usd": 0.603714,
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 18580,
+    "cache_read_input_tokens": 93010,
+    "cache_creation_input_tokens": 26685
+  },
+  "modelUsage": {
+    "opus": {
+      "inputTokens": 8,
+      "outputTokens": 18580,
+      "cacheReadInputTokens": 93010,
+      "cacheCreationInputTokens": 26685,
+      "webSearchRequests": 0,
+      "costUSD": 0.603714,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4491,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26685,
+      "canonicalModel": "opus",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "The drawing was a completely blank sheet, so I treated the blank page as the idea: a satellite image that's 100% cloud cover. I built it as `index.html`, but I haven't opened it in a browser or on a phone, so it's untested.\n\n**How it plays:**\n- **Start screen:** almost entirely white, like the paper. A small caption reads \"Your satellite took a picture. It's\u2026 completely white. Cloud cover: 100%.\" A hand-drawn satellite drifts across, with the prompt \"\u261d\ufe0f rub the clouds away\".\n- **Rubbing:** your finger or mouse wipes the clouds away. Underneath is a new random Earth each round, with oceans, coasts, deserts, forests, mountains, snow and little towns, all drawn in the page.\n- **The hunt:** five hidden things to find in 60 seconds, picked at random from: a whale, a lost boat, a lighthouse, a crop circle, someone mowing \"HI\" into a field, a giant sock, a volcano, and a pool shaped like a satellite. Clearing the clouds over one ticks it off the list with a pop of sparks.\n- **Weather fights back:** new clouds keep drifting in, faster as time runs out. The cloud-cover percentage at the top updates as you rub.\n- **\ud83d\udce1 Ping button:** sits bottom-left. It flashes red rings over one hidden thing and costs 5 seconds. You get three per round.\n- **End card:** gives you a title, from \"Certified Weather Enjoyer\" up to \"Chief Clear-Sky Officer\". If you barely touched it, it says: \"Honestly? It might have just been a blank page.\" The clouds then clear to show the whole map, with \"\ud83d\udc40 peek\" and \"\ud83d\udd04 next orbit\" buttons.\n\nIt follows the booth rules: one file with no network use. The bottom-right corner is kept free, and no hidden things are placed there.",
+  "stop_reason": "end_turn",
+  "harness_note": "Claude Code CLI (test rounds 1-3), trimmed to the useful fields"
+}
