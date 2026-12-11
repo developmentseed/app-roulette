@@ -14,8 +14,9 @@ const port = 8000 + Math.floor(Math.random() * 900);
 const base = `http://localhost:${port}`;
 const shots = process.env.E2E_SHOTS; // folder for screenshots, optional
 
-const publishDir = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'ar-pub-'));
-const dev = spawn(process.execPath, [path.join(root, 'scripts/dev.mjs'), '--fake-agent', '--port', String(port)], { env: { ...process.env, SHEET_SECRET: 'e2e-secret', PUBLISH_DIR: publishDir }, stdio: ['ignore', 'pipe', 'inherit'] });
+// a throwaway folder plays the GitHub repo
+const repoDir = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'ar-repo-'));
+const dev = spawn(process.execPath, [path.join(root, 'scripts/dev.mjs'), '--fake-agent', '--port', String(port)], { env: { ...process.env, SHEET_SECRET: 'e2e-secret', REPO_DIR: repoDir }, stdio: ['ignore', 'pipe', 'inherit'] });
 let log = '';
 dev.stdout.on('data', (d) => { log += d; });
 const stop = () => dev.kill();
@@ -95,30 +96,25 @@ try {
     assert.match(csp, /^sandbox allow-scripts/);
     assert.match(csp, /default-src 'none'/);
   });
-  await step('build artefacts stored: drawing, app, check, transcript, screenshot', async () => {
-    const list = await (await fetch(`${base}/internal/list`, { headers: { Authorization: 'Bearer dev-build' } })).json();
-    const s = list.sheets.find((x) => x.id === 'SAT-0001');
-    assert.equal(s.state, 'done');
-    assert.equal(s.handle, '@orbit-ola');
-    assert.equal(s.title, 'Fake Orbit');
-    assert.equal(s.pass, true);
-  });
-  await step('published folder for the open gallery: files + public state only', async () => {
-    const dir = path.join(publishDir, 'SAT-0001');
+  await step('the repo holds the sheet: drawing, app, screenshot, check, transcript, state', async () => {
+    const dir = path.join(repoDir, 'gallery', 'SAT-0001');
     assert.deepEqual(fs.readdirSync(dir).sort(), ['check.json', 'drawing.png', 'index.html', 'phone.png', 'state.json', 'transcript.json']);
     const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+    assert.equal(st.state, 'done');
     assert.equal(st.handle, '@orbit-ola');
     assert.equal(st.title, 'Fake Orbit');
-    assert.deepEqual(Object.keys(st).sort(), ['cost', 'handle', 'harness', 'id', 'model', 'pass', 'seconds', 'title']);
+    assert.equal(st.pass, true);
+  });
+  await step('admin lists the sheet from the repo', async () => {
+    const list = await (await fetch(`${base}/admin?key=dev-admin`)).json();
+    assert.equal(list.sheets.find((x) => x.id === 'SAT-0001').state, 'done');
   });
   await step('done page links to the gallery entry and the repo folder', async () => {
     assert.match(await page.getAttribute('#gallery-link', 'href'), /\/apps\/event-sat-0001\/$/);
     assert.match(await page.getAttribute('#repo-link', 'href'), /\/tree\/main\/gallery\/SAT-0001$/);
   });
-  await step('internal and admin endpoints need their secrets', async () => {
-    assert.equal((await fetch(`${base}/internal/list`)).status, 401);
+  await step('admin needs its key', async () => {
     assert.equal((await fetch(`${base}/admin`)).status, 403);
-    assert.equal((await fetch(`${base}/admin?key=dev-admin`)).status, 200);
   });
   assert.deepEqual(errors, [], 'page errors: ' + errors.join('; '));
   console.log(`\n${results.length} e2e steps passed`);

@@ -1,13 +1,14 @@
-# One run per submitted sheet. The API (Cloudflare Worker) dispatches this when someone uploads.
+# One run per submitted sheet. The API (Cloudflare Worker) commits the drawing to gallery/<ID>/
+# and then dispatches this workflow.
 #
-# build:   throwaway VM, read-only repo token. Fetches the drawing, asks the model (OpenRouter, see
-#          config.json) for index.html through a tool-only harness that never executes code, checks
-#          the result in a headless browser, reports back to the API.
-# publish: commits gallery/<ID>/ (drawing, app, screenshot, check, transcript) to main and
-#          redeploys Pages. Kept apart so the job that opens model-written HTML in a browser never
-#          holds a token that can write to the repo.
+# build:   throwaway VM, read-only repo token. Reads gallery/<ID>/drawing.png from the checkout,
+#          asks the model (OpenRouter, see config.json) for index.html through a tool-only harness
+#          that never executes code, checks the result in a headless browser.
+# publish: commits the result (app, screenshot, check, transcript, state.json: done or failed) to
+#          gallery/<ID>/ on main and redeploys Pages. Kept apart so the job that opens
+#          model-written HTML in a browser never holds a token that can write to the repo.
 #
-# Secrets: OPENROUTER_API_KEY, BUILD_SECRET    Variables: API_URL (optional, else config.json "api")
+# Secrets: OPENROUTER_API_KEY
 name: build-app
 run-name: build ${{ inputs.id }}
 on:
@@ -44,18 +45,19 @@ jobs:
         run: node scripts/runner.mjs "$SHEET_ID"
         env:
           SHEET_ID: ${{ inputs.id }}
-          API: ${{ vars.API_URL }}
-          BUILD_SECRET: ${{ secrets.BUILD_SECRET }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PUBLISH_DIR: publish
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: gallery-${{ inputs.id }}
+          name: result-${{ inputs.id }}
           path: publish/${{ inputs.id }}
           retention-days: 7
+          if-no-files-found: ignore
 
   publish:
     needs: build
+    if: ${{ !cancelled() }}   # failures get committed too, so the phone can say so
     runs-on: ubuntu-latest
     permissions:
       contents: write   # commit gallery/<ID>/
@@ -63,18 +65,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
-          name: gallery-${{ inputs.id }}
+          name: result-${{ inputs.id }}
           path: gallery/${{ inputs.id }}
       - name: Commit to gallery/
         env:
           SHEET_ID: ${{ inputs.id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          f="gallery/$SHEET_ID/state.json"
+          # the build crashed before writing a result: record the failure ourselves
+          node -e '
+            const fs = require("fs"), f = process.argv[1];
+            const s = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+            if (s.state !== "done" && s.state !== "failed") fs.writeFileSync(f, JSON.stringify({ ...s, state: "failed", error: "build crashed", runUrl: process.env.RUN_URL }, null, 2) + "\n");
+          ' "$f"
           git config user.name "app-roulette[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "gallery/$SHEET_ID"
-          TITLE=$(node -p "require('./gallery/$SHEET_ID/state.json').title || ''")
-          git commit -m "$SHEET_ID: ${TITLE:-new app}" || { echo "nothing to commit"; exit 0; }
+          MSG=$(node -p "const s = require('./$f'); s.state === 'done' ? process.env.SHEET_ID + ': ' + (s.title || 'new app') : process.env.SHEET_ID + ': build failed'")
+          git commit -m "$MSG" || { echo "nothing to commit"; exit 0; }
           # many builds finish at once: each touches only its own folder, so a rebase always applies
           for i in 1 2 3 4 5 6; do
             git pull --rebase --quiet origin main && git push origin HEAD:main && exit 0

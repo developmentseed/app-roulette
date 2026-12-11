@@ -53,10 +53,10 @@ function collect(src, kind) {
     const title = state.title || titleOf(html) || d;
     const handle = state.handle || check.handle || null;
     fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title, credit: handle || '' }));
-    return [{ key, id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
+    return [{ key, built: state.built || '', id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
   });
 }
-const event = collect(path.join(root, 'gallery'), 'event').reverse();
+const event = collect(path.resolve(process.env.GALLERY_DIR || path.join(root, 'gallery')), 'event').sort((a, b) => b.built.localeCompare(a.built));
 const tests = collect(path.join(root, 'tests', 'runs'), 'test');
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ event, tests }, null, 2));
 

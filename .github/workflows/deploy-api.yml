@@ -1,6 +1,6 @@
-# Deploys the API (api/, a Cloudflare Worker + R2 bucket) when it changes.
+# Deploys the API (api/, a Cloudflare Worker, no storage) when it changes.
 # Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The Worker's own secrets (SHEET_SECRET,
-# BUILD_SECRET, ADMIN_KEY, GITHUB_TOKEN) are set once with `wrangler secret put`, see README.
+# ADMIN_KEY, GITHUB_TOKEN) are set once with `wrangler secret put`, see README.
 name: deploy-api
 on:
   push:

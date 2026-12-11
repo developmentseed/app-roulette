@@ -137,10 +137,11 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
     const drawingUrl = API + '/api/drawing/' + encodeURIComponent(code);
     if (s.state === 'queued' || s.state === 'building') {
       $('sheet-sub').textContent = s.handle ? 'drawn by ' + s.handle : 'submitted';
-      $('build-line').textContent = s.state === 'queued' ? 'Your drawing is in the queue. The agent picks it up in a moment.' : 'The agent is reading your drawing and writing code.';
+      const mins = s.submitted ? Math.floor((Date.now() - Date.parse(s.submitted)) / 60000) : 0;
+      $('build-line').textContent = mins < 1 ? 'Your drawing is in. A build machine is starting up.' : 'The agent is reading your drawing and writing code (' + mins + ' min so far).';
       if (!$('drawing-thumb').src) $('drawing-thumb').src = drawingUrl;
       show('building');
-      timer = setTimeout(render, 6000);
+      timer = setTimeout(render, 8000);
       return;
     }
     if (s.state === 'done') {

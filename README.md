@@ -16,7 +16,7 @@ session we put the drawn apps next to what the agent builds from *blank* sheets:
 | [`prompt/AGENT.md`](prompt/AGENT.md) | the prompt, the only one, for everybody |
 | [`config.json`](config.json) | event name, site + API URLs, **model** (OpenRouter) |
 | `web/` | static site: participant page `s/` (QR target, crops the photo on the phone), styles |
-| `api/` | Cloudflare Worker + R2: upload, status, serves apps sandboxed, dispatches builds |
+| `api/` | Cloudflare Worker (free plan, no storage): checks QR tokens, commits uploads to the repo, starts builds, serves apps sandboxed |
 | `harness/agent.mjs` | the coding harness: AGENT.md + drawing → `index.html`, via any OpenAI-compatible API |
 | `scripts/` | `runner.mjs` (one build), `build-site.mjs`, `dev.mjs`, sheet printing, checks |
 | `.github/workflows/` | `pages` (site), `build-app` (one run per sheet: build, then commit to `gallery/`), `deploy-api`, `ci` |
@@ -29,10 +29,13 @@ session we put the drawn apps next to what the agent builds from *blank* sheets:
 ```
 QR on the sheet → <site>/s/#SAT-0042-<token>  (GitHub Pages)
    phone photographs the frame, the page finds the 4 corner marks and crops to the drawing
-   → POST to the API (Cloudflare Worker + R2): checks the token, stores, dispatches a build
-   → GitHub Actions build-app: harness → model on OpenRouter → index.html → check → upload
-   → phone polls, shows the app (sandboxed, no network)
-   → second job commits gallery/<ID>/ to main → Pages redeploys: it's in the public gallery
+   → POST to the API (Cloudflare Worker): checks the token, commits drawing.png + state.json to
+     gallery/<ID>/ through the GitHub API, dispatches a build
+   → GitHub Actions build-app: harness → model on OpenRouter → index.html → check
+   → second job commits the result to gallery/<ID>/ → Pages redeploys: it's in the public gallery
+   → the phone polls the API (which reads gallery/<ID>/state.json) and shows the app (sandboxed)
+
+The repo is the only storage. There is no database or bucket.
 ```
 
 The harness gives the model four tools (write/read/edit `index.html`, finish) and never runs code,
@@ -57,26 +60,27 @@ One-time setup, about 20 minutes. Nothing here needs a server.
 **1. GitHub Pages.** Settings → Pages → Source: **GitHub Actions**. Every push to `main`
 deploys the site (`pages.yml`).
 
-**2. API (Cloudflare).** With a Cloudflare account and `npx wrangler login`:
+**2. API (Cloudflare, free plan, no card needed).** With a Cloudflare account and `npx wrangler login`:
 
 ```bash
 cd api
-npx wrangler r2 bucket create app-roulette
 npx wrangler secret put SHEET_SECRET    # the secret the QR codes were printed with
-npx wrangler secret put BUILD_SECRET    # random; also set as a GitHub secret (below)
 npx wrangler secret put ADMIN_KEY       # random; for volunteers: <api>/admin?key=…
-npx wrangler secret put GITHUB_TOKEN    # fine-grained PAT, this repo only, "Actions: read and write"
+npx wrangler secret put GITHUB_TOKEN    # fine-grained PAT, this repo only:
+                                        #   Contents read/write + Actions read/write
 npx wrangler deploy
 ```
+
+Commits from the Worker appear under the token owner's name. A bot account or a GitHub App
+token keeps them out of a person's profile.
 
 Put the Worker's URL in `config.json` → `api` (or set the repo variable `API_URL`), and check
 `SITE_ORIGIN` / `SHEETS_ISSUED` in `api/wrangler.toml`. For deploys from Actions instead, add the
 secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; `deploy-api.yml` then deploys on every
 change under `api/`.
 
-**3. Builds.** Repo secrets `OPENROUTER_API_KEY` and `BUILD_SECRET` (same value as the Worker's).
-Optional repo variable `API_URL`. Test it: Actions → build-app → Run workflow with a sheet ID that
-has an upload.
+**3. Builds.** Repo secret `OPENROUTER_API_KEY`. Optional repo variable `API_URL`. Test it:
+Actions → build-app → Run workflow with a sheet ID that has a `gallery/<ID>/drawing.png`.
 
 **4. Print.** Set `config.json` → `site` to the final URL first: it is baked into the QR codes.
 
@@ -89,8 +93,9 @@ is branch-protected, allow GitHub Actions to bypass the rule (or point the publi
 branch). If the org restricts workflow permissions, allow read/write for this repo.
 
 Volunteers: `<api>/admin?key=…` lists every sheet; `POST <api>/admin/SAT-0042/hide?key=…`
-hides an app on the phone page, `…/retry` rebuilds it. To take an app out of the gallery, also
-delete its `gallery/SAT-0042/` folder in a commit.
+commits `hidden: true` to its `state.json`, which takes it off the phone page and, after the next
+Pages deploy, out of the gallery. `…/retry` rebuilds it. The files stay in the repo; delete the
+folder (and rewrite history) only if something must truly go.
 
 Inspired by [HUMAN.md](https://www.human-md.ai/) by Briana May. A Development Seed booth.
 License: code MIT, drawings, generated apps and transcripts CC BY 4.0.

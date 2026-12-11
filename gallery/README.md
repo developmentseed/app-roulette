@@ -1,7 +1,8 @@
 # Gallery
 
-One folder per sheet, committed by the `build-app` workflow the moment its app is built:
-`gallery/SAT-0042/` holds the cropped drawing, the app (`index.html`), a phone screenshot, the rule
-check and the agent transcript, plus `state.json` (handle, model, time, cost). CC BY 4.0.
+One folder per sheet. The API commits `drawing.png` and `state.json` (queued) the moment someone
+uploads; the `build-app` workflow adds the app (`index.html`), a phone screenshot, the rule check
+and the agent transcript, and sets `state.json` to done or failed. This folder is the event's only
+storage, and its record. CC BY 4.0.
 
-To take an app down, delete its folder in a commit (and hide it in the API: `<api>/admin`).
+`state.json` with `"hidden": true` means a volunteer took the app out of the gallery.

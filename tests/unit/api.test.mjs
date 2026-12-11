@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import worker, { parseCode } from '../../api/src/worker.js';
-import { MemoryBucket } from '../../scripts/lib/memory-bucket.mjs';
+import { fsStore } from '../../scripts/lib/fs-store.mjs';
 
 process.env.SHEET_SECRET = 'unit-secret';
 const { codeFor, parseCode: nodeParse } = await import('../../scripts/lib/token.mjs');
@@ -10,15 +12,18 @@ const png = fs.readFileSync(new URL('../cases/pet/drawing.png', import.meta.url)
 
 function setup() {
   const dispatched = [];
-  const env = { BUCKET: new MemoryBucket(), SHEET_SECRET: 'unit-secret', BUILD_SECRET: 'b', ADMIN_KEY: 'a', SHEETS_ISSUED: '1-400', SITE_ORIGIN: 'https://example.github.io', dispatch: (id) => dispatched.push(id) };
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ar-api-'));
+  const store = fsStore(repo, { dispatch: (id) => dispatched.push(id) });
+  const env = { store, SHEET_SECRET: 'unit-secret', ADMIN_KEY: 'a', SHEETS_ISSUED: '1-400', SITE_ORIGIN: 'https://example.github.io' };
   const call = async (method, p, { body, headers = {} } = {}) => {
     const r = await worker.fetch(new Request('https://api.test' + p, { method, body, headers }), env);
     const type = r.headers.get('content-type') || '';
     return { status: r.status, headers: r.headers, body: type.includes('json') ? await r.json() : await r.text() };
   };
-  return { env, call, dispatched };
+  const state = (id) => JSON.parse(fs.readFileSync(path.join(repo, 'gallery', id, 'state.json'), 'utf8'));
+  const put = (id, f, content) => { fs.mkdirSync(path.join(repo, 'gallery', id), { recursive: true }); fs.writeFileSync(path.join(repo, 'gallery', id, f), content); };
+  return { env, call, dispatched, repo, store, state, put };
 }
-const B = { Authorization: 'Bearer b' };
 
 test('printed codes (Node) are accepted by the Worker, forged and unissued ones are not', async () => {
   const env = { SHEET_SECRET: 'unit-secret', SHEETS_ISSUED: '1-400' };
@@ -29,74 +34,74 @@ test('printed codes (Node) are accepted by the Worker, forged and unissued ones 
   assert.equal(await parseCode({ ...env, SHEET_SECRET: 'other' }, codeFor('SAT-0042')), null);
 });
 
-test('submit: stores the drawing, queues a build, one shot per sheet', async () => {
-  const { call, dispatched } = setup();
+test('submit: drawing + state in one commit, build dispatched, one shot per sheet', async () => {
+  const { call, dispatched, repo, store, state } = setup();
   const code = codeFor('SAT-0007');
   assert.equal((await call('GET', `/api/sheet/${code}`)).body.state, 'empty');
   const r = await call('POST', `/api/submit/${code}`, { body: png, headers: { 'Content-Type': 'image/png', 'X-Handle': '@orbit-ola' } });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('access-control-allow-origin'), 'https://example.github.io');
   assert.deepEqual(dispatched, ['SAT-0007']);
+  assert.deepEqual(store.commits, [{ message: 'SAT-0007: new drawing by @orbit-ola', files: ['gallery/SAT-0007/drawing.png', 'gallery/SAT-0007/state.json'] }]);
+  assert.deepEqual(fs.readFileSync(path.join(repo, 'gallery/SAT-0007/drawing.png')), png);
+  assert.equal(state('SAT-0007').state, 'queued');
+  assert.equal(state('SAT-0007').handle, '@orbit-ola');
   const s = (await call('GET', `/api/sheet/${code}`)).body;
   assert.equal(s.state, 'queued');
-  assert.equal(s.handle, '@orbit-ola');
   assert.equal((await call('POST', `/api/submit/${code}`, { body: png })).status, 409);
-  const meta = (await call('GET', '/internal/sheet/SAT-0007/meta.json', { headers: B })).body;
-  assert.deepEqual(meta, { id: 'SAT-0007', handle: 'orbit-ola' });
+  assert.equal((await call('GET', `/api/drawing/${code}`)).status, 200);
 });
 
 test('submit rejects forged codes, bad handles, non-PNG bodies', async () => {
-  const { call, dispatched } = setup();
+  const { call, dispatched, store } = setup();
   assert.equal((await call('POST', '/api/submit/SAT-0007-AAAAAAAA', { body: png })).status, 404);
   assert.equal((await call('POST', `/api/submit/${codeFor('SAT-0007')}`, { body: png, headers: { 'X-Handle': 'no spaces' } })).status, 400);
   assert.equal((await call('POST', `/api/submit/${codeFor('SAT-0007')}`, { body: 'GIF89a nope' })).status, 400);
   assert.deepEqual(dispatched, []);
+  assert.deepEqual(store.commits, []);
 });
 
 test('failed builds can be resubmitted', async () => {
-  const { call } = setup();
+  const { call, put, state } = setup();
   const code = codeFor('SAT-0008');
-  await call('POST', `/api/submit/${code}`, { body: png });
-  await call('POST', '/internal/state/SAT-0008', { body: JSON.stringify({ state: 'failed', error: 'x' }), headers: B });
+  put('SAT-0008', 'state.json', JSON.stringify({ id: 'SAT-0008', state: 'failed', attempts: 1 }));
   assert.equal((await call('POST', `/api/submit/${code}`, { body: png })).status, 200);
+  assert.equal(state('SAT-0008').attempts, 2);
 });
 
-test('runner endpoints: secret required, state patch whitelisted, app served sandboxed', async () => {
-  const { call } = setup();
+test('apps are served sandboxed, only with a valid code', async () => {
+  const { call, put } = setup();
   const code = codeFor('SAT-0009');
-  await call('POST', `/api/submit/${code}`, { body: png });
-  assert.equal((await call('PUT', '/internal/sheet/SAT-0009/index.html', { body: '<p>hi' })).status, 401);
-  assert.equal((await call('PUT', '/internal/sheet/SAT-0009/evil.js', { body: 'x', headers: B })).status, 404);
-  assert.equal((await call('PUT', '/internal/sheet/SAT-0009/index.html', { body: '<p>hi', headers: B })).status, 200);
-  const st = await call('POST', '/internal/state/SAT-0009', { body: JSON.stringify({ state: 'done', title: 'Hi', hidden: false, handle: '@mallory' }), headers: B });
-  assert.equal(st.body.state, 'done');
-  assert.equal(st.body.handle, null, 'handle cannot be changed by the runner');
+  put('SAT-0009', 'state.json', JSON.stringify({ state: 'done', title: 'Hi' }));
+  put('SAT-0009', 'index.html', '<p>hi');
   const app = await call('GET', `/app/${code}`);
   assert.equal(app.body, '<p>hi');
   assert.match(app.headers.get('content-security-policy'), /^sandbox allow-scripts allow-pointer-lock; default-src 'none'/);
   assert.equal((await call('GET', '/app/SAT-0009-AAAAAAAA')).status, 404);
+  assert.equal((await call('GET', `/api/sheet/${code}`)).body.title, 'Hi');
 });
 
-test('admin: hide takes an app offline, retry re-dispatches', async () => {
-  const { call, dispatched } = setup();
+test('admin: list, hide takes an app offline, retry re-queues and re-dispatches', async () => {
+  const { call, put, dispatched, state } = setup();
   const code = codeFor('SAT-0010');
-  await call('POST', `/api/submit/${code}`, { body: png });
-  await call('PUT', '/internal/sheet/SAT-0010/index.html', { body: '<p>hi', headers: B });
+  put('SAT-0010', 'state.json', JSON.stringify({ state: 'done' }));
+  put('SAT-0010', 'index.html', '<p>hi');
   assert.equal((await call('POST', '/admin/SAT-0010/hide')).status, 403);
   assert.equal((await call('POST', '/admin/SAT-0010/hide?key=a')).status, 200);
+  assert.equal(state('SAT-0010').hidden, true);
   assert.equal((await call('GET', `/app/${code}`)).status, 404);
   await call('POST', '/admin/SAT-0010/retry?key=a');
-  assert.deepEqual(dispatched, ['SAT-0010', 'SAT-0010']);
+  assert.equal(state('SAT-0010').state, 'queued');
+  assert.deepEqual(dispatched, ['SAT-0010']);
   const list = (await call('GET', '/admin?key=a')).body;
   assert.equal(list.sheets[0].id, 'SAT-0010');
   assert.equal(list.sheets[0].hidden, true);
+  assert.equal((await call('POST', '/admin/SAT-0099/retry?key=a')).status, 404);
 });
 
-test('a dispatch failure is recorded, not lost', async () => {
-  const { env, call } = setup();
-  env.dispatch = () => { throw new Error('GitHub said no'); };
-  const code = codeFor('SAT-0011');
-  assert.equal((await call('POST', `/api/submit/${code}`, { body: png })).status, 200);
-  const list = (await call('GET', '/internal/list', { headers: B })).body;
-  assert.equal(list.sheets[0].dispatchError, 'GitHub said no');
+test('a failed dispatch still keeps the drawing', async () => {
+  const { env, call, state } = setup();
+  env.store.dispatch = async () => { throw new Error('GitHub said no'); };
+  assert.equal((await call('POST', `/api/submit/${codeFor('SAT-0011')}`, { body: png })).status, 200);
+  assert.equal(state('SAT-0011').state, 'queued');
 });

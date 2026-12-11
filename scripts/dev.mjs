@@ -1,5 +1,6 @@
-// Local dev: the real Worker code on Node, an in-memory R2, the built site, and builds run
-// in-process instead of dispatching GitHub Actions. No Cloudflare account needed.
+// Local dev: the real Worker code on Node, a local folder standing in for the GitHub repo
+// (data/repo/gallery/<ID>/, or REPO_DIR), the built site, and builds run locally instead of
+// dispatching GitHub Actions. No Cloudflare or GitHub account needed.
 //
 //   node scripts/dev.mjs [--port 8787] [--fake-agent]
 //
@@ -12,7 +13,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import worker from '../api/src/worker.js';
 import { codeFor } from './lib/token.mjs';
-import { MemoryBucket } from './lib/memory-bucket.mjs';
+import { fsStore } from './lib/fs-store.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -20,26 +21,28 @@ const port = +(args[args.indexOf('--port') + 1] || 0) || 8787;
 const fake = args.includes('--fake-agent');
 const base = `http://localhost:${port}`;
 process.env.SHEET_SECRET ||= 'dev-secret';
+const repoDir = path.resolve(process.env.REPO_DIR || path.join(root, 'data', 'repo'));
 const env = {
-  BUCKET: new MemoryBucket(), SHEET_SECRET: process.env.SHEET_SECRET, BUILD_SECRET: 'dev-build', ADMIN_KEY: 'dev-admin',
-  SHEETS_ISSUED: '1-400', SITE_ORIGIN: '*', DEBUG: '1',
-  dispatch: (id) => {
-    const child = spawn(process.execPath, [path.join(root, 'scripts/runner.mjs'), id], {
-      stdio: 'inherit',
-      env: { ...process.env, API: base, BUILD_SECRET: 'dev-build', PUBLISH_DIR: process.env.PUBLISH_DIR || path.join(root, 'data', 'gallery'), ...(fake ? { OPENROUTER_BASE_URL: `${base}/__fake-openrouter`, OPENROUTER_API_KEY: 'fake' } : {}) },
-    });
-    child.on('exit', (c) => console.log(`build ${id} exited ${c}`));
-  },
+  SHEET_SECRET: process.env.SHEET_SECRET, ADMIN_KEY: 'dev-admin', SHEETS_ISSUED: '1-400', SITE_ORIGIN: '*', DEBUG: '1',
+  store: fsStore(repoDir, {
+    dispatch: (id) => {
+      const child = spawn(process.execPath, [path.join(root, 'scripts/runner.mjs'), id], {
+        stdio: 'inherit',
+        env: { ...process.env, GALLERY_DIR: path.join(repoDir, 'gallery'), PUBLISH_DIR: '', RUN_DIR: path.join(repoDir, '.runs', id), ...(fake ? { OPENROUTER_BASE_URL: `${base}/__fake-openrouter`, OPENROUTER_API_KEY: 'fake' } : {}) },
+      });
+      child.on('exit', (c) => console.log(`build ${id} exited ${c}`));
+    },
+  }),
 };
 
 const site = path.join(root, '_site');
-execFileSync(process.execPath, [path.join(root, 'scripts/build-site.mjs'), site], { stdio: 'inherit', env: { ...process.env, API_URL: base } });
+execFileSync(process.execPath, [path.join(root, 'scripts/build-site.mjs'), site], { stdio: 'inherit', env: { ...process.env, API_URL: base, GALLERY_DIR: path.join(repoDir, 'gallery') } });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, base);
   if (fake && url.pathname === '/__fake-openrouter/chat/completions') return fakeModel(req, res);
-  if (/^\/(api|app|internal|admin)(\/|$)/.test(url.pathname)) {
+  if (/^\/(api|app|admin)(\/|$)/.test(url.pathname)) {
     const body = ['GET', 'HEAD'].includes(req.method) ? undefined : await new Promise((ok) => { const c = []; req.on('data', (d) => c.push(d)); req.on('end', () => ok(Buffer.concat(c))); });
     const r = await worker.fetch(new Request(url, { method: req.method, headers: req.headers, body }), env);
     res.writeHead(r.status, Object.fromEntries(r.headers));

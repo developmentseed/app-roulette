@@ -57,25 +57,29 @@ stronger and more visible. See §6.
                          │ photo → find 4 ArUco marks → straighten + crop the frame, on the phone
                          │ POST the cropped PNG + optional @handle
                          ▼
-               API: Cloudflare Worker + one R2 bucket (api/)     verifies token, one shot per sheet
+               API: Cloudflare Worker, no storage (api/)         verifies token, one shot per sheet
+                         │ commits gallery/<ID>/drawing.png + state.json {queued} to main (GitHub API)
                          │ workflow_dispatch build-app.yml {id}
                          ▼
-               GitHub Actions runner (scripts/runner.mjs), one run per sheet
+               GitHub Actions, job 1 "build" (read-only token, scripts/runner.mjs)
                          │ harness/agent.mjs: AGENT.md + drawing → model on OpenRouter (config.json)
                          │ tools: write/read/edit index.html, finish. Nothing is executed.
                          │ stamp badge + CSP → check.mjs (headless rule check + phone screenshot)
-                         ▼ PUT index.html, phone.png, check.json, transcript.json → API
- phone polls the API ─► sees its app at <api>/app/<code> (CSP sandbox, opaque origin, no network)
-
- build-app's second job (repo write token, never touches model output in a browser): commits
- gallery/<ID>/ to main, then starts pages.yml. The gallery is the repo.
+                         ▼
+               job 2 "publish" (repo write token, never opens model output)
+                         │ commits index.html, phone.png, check.json, transcript.json,
+                         │ state.json {done|failed} to gallery/<ID>/, then starts pages.yml
+                         ▼
+ phone polls the API (which reads state.json from the repo) ─► sees its app at <api>/app/<code>
+ (CSP sandbox, opaque origin, no network). A minute later it's in the Pages gallery too.
 ```
 
 | part | where it runs | why |
 |---|---|---|
 | participant page, gallery | GitHub Pages, deployed by `pages.yml` | static, free, open source from day one |
 | crop | the participant's phone (js-aruco2, `web/s/crop.js`) | only the drawing leaves the phone; no Python/OpenCV server |
-| API + storage | Cloudflare Worker + R2 (`api/`) | Pages can't take uploads or keep secrets; free tier is plenty |
+| API | Cloudflare Worker, free plan (`api/`) | Pages can't take uploads or keep the GitHub token; no card needed |
+| storage | the repo itself, `gallery/<ID>/` | everything is public anyway; the gallery, the archive and the data for the summary session are one folder |
 | builds | GitHub Actions, `build-app.yml` | ephemeral VM per build, free logs, built-in queue, no server to babysit |
 | model | OpenRouter, set in `config.json` | one key, any model; switch with one line |
 
@@ -96,18 +100,20 @@ secret in a password manager: lose it and every printed sheet stops working.
 checkbox on the upload page says so. The QR token still matters: it stops people who weren't at
 the booth from adding apps, and gives each sheet exactly one shot.
 
-**Where the data lives.** During a build: the Worker's R2 bucket (the drawing as uploaded, the
-status the phone polls, the app the phone shows). After a build: the repo, `gallery/<ID>/`, which
-is the permanent record and what the gallery and the summary session work from. R2 can be emptied
-after the conference.
+**Where the data lives: only in the repo.** The Worker has no storage. On upload it commits the
+drawing and a `state.json` (`queued`, handle, time) to `gallery/<ID>/`; the build commits the rest
+and sets `done` or `failed`. The phone's status page and `<api>/app/<code>` read those files back
+through the GitHub API, with ETag caching (unchanged files answer 304, which doesn't count against
+GitHub's 5,000 requests/hour). Cost of this: ~2 commits per sheet (~800 for the event), and the
+status says "queued" until the build is committed (no live "building" step).
 
 **Safety.** Generated apps never run on a real origin. From the API they are served with
 `Content-Security-Policy: sandbox allow-scripts; default-src 'none'; …`. On Pages
 (`developmentseed.github.io` is shared with other projects) they are embedded via `srcdoc` in a
 sandboxed iframe, and the stamped `<meta>` CSP blocks all network. Volunteers have
 `<api>/admin?key=…` (list, hide, retry). Since apps go live without review, a volunteer keeps an
-eye on the gallery during the event; taking one down means hiding it in the API and deleting its
-`gallery/<ID>/` folder in a commit.
+eye on the gallery during the event. "Hide" commits `hidden: true` to the sheet's `state.json`:
+gone from the gallery after the next deploy, still in the repo (delete the folder for that).
 
 **Wrong or unreadable photo?** The page refuses photos without at least 3 corner marks and asks
 for a retake before anything is uploaded. Failed builds can be resubmitted from the same link, or
@@ -162,7 +168,8 @@ OPENROUTER_API_KEY=… node harness/agent.mjs /tmp/try            # model from c
 node harness/agent.mjs /tmp/try --model <openrouter-model-id>     # try another model
 ```
 
-Automated: `npm test` (tokens, API with an in-memory R2, harness against a stub model, badge) and
+Automated: `npm test` (tokens, API with a folder standing in for the repo, the GitHub storage
+against a mock GitHub API, harness against a stub model, badge) and
 `npm run e2e` (Chromium as an iPhone: QR link → photo → crop on the phone → upload → build with a
 stub model → app). Both run in `ci.yml`.
 
