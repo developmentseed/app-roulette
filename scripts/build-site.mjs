@@ -14,6 +14,7 @@ import { wrapApp, esc } from './lib/wrap.mjs';
 import { stamp, readProvenance } from './stamp.mjs';
 import { provenance, testRoundProvenance, summaryLine, sha256 } from './lib/provenance.mjs';
 import { addPngMetadata } from './lib/png-meta.mjs';
+import { detailPage } from './lib/detail-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || path.join(root, '_site'));
@@ -75,7 +76,9 @@ function collect(src, kind) {
     if (pf?.files) for (const [f, v] of Object.entries(pf.files)) registry[v.sha256] = { file: f, id: d, title: pf.name || null, aiGenerated: v.aiGenerated, made: summaryLine(pf), date: pf.build?.date || null, repoPath: `gallery/${d}/${f}` };
     const title = state.title || titleOf(html) || d;
     const handle = state.handle || check.handle || null;
-    fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title, credit: handle || '', prov }));
+    // index.html: the drawing, screenshot and build metadata; play.html: the app itself
+    fs.writeFileSync(path.join(dst, 'play.html'), wrapApp(html, { title, back: './', backLabel: '← about this app', credit: handle || '', prov }));
+    fs.writeFileSync(path.join(dst, 'index.html'), detailPage({ title, handle, id: kind === 'event' ? d : check.idFound, prov, pass: check.pass ?? state.pass, pic, fullSheet: pic === 'sheet.png', repoPath: kind === 'event' ? `gallery/${d}` : null }));
     return [{ key, made: summaryLine(prov), built: state.built || '', id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
   });
 }
@@ -98,6 +101,7 @@ const card = (i) => `
   <h3>${esc(i.title)}</h3>
   <p class="meta">${i.id ? `<span class="id">${esc(i.id)}</span> ` : ''}drawn by ${who(i)}</p>
   <p class="meta ai"><b>AI-generated</b> · ${esc(i.made)}</p>
+  <div class="acts"><a class="cb play" href="apps/${i.key}/play.html">▶ Play</a><a class="cb" href="apps/${i.key}/">Drawing &amp; details</a></div>
 </article>`;
 const logo = '<svg viewBox="0 0 128 80" aria-hidden="true"><path fill-rule="evenodd" d="M88 16L72 32V8L64 0L56 8V32L40 16H0V64H40L56 48V80H72V48L88 64H128V16H88ZM16 56H8V24H16V56ZM32 56H24V24H32V56ZM104 56H96V24H104V56ZM120 56H112V24H120V56Z" fill="#1A5BDB"/></svg>';
 const steered = tests.filter((i) => !i.nominal), nominal = tests.filter((i) => i.nominal);
@@ -105,7 +109,7 @@ const repoUrl = `https://github.com/${config.repo}`;
 
 const eventSection = event.length
   ? `<h2>Lisbon '27 <span class="tag">${event.length} drawings</span></h2>
-<p>Every app below was built in one shot from one drawing and the same <a href="AGENT.md">AGENT.md</a>, newest first. Click a card to play.</p>
+<p>Every app below was built in one shot from one drawing and the same <a href="AGENT.md">AGENT.md</a>, newest first. Hit Play to try an app, or open a card for the drawing and how it was built.</p>
 <div class="grid">${event.map(card).join('')}</div>`
   : `<section class="soon"><h2>No apps yet</h2>
 <p>The first ones land here during SatSummit Lisbon '27, the moment the agent finishes them. Each drawing, app and agent transcript also goes into <a href="${repoUrl}/tree/main/gallery">the open repo</a>.</p></section>`;
@@ -133,6 +137,8 @@ figure{margin:0}figure img{width:100%;display:block;border:1px solid #0002;aspec
 figcaption{font:800 13px Cond,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
 .arrow{font:800 30px Cond,sans-serif;color:var(--orange)}
 .meta{font-size:14px;margin:0}.meta.ai{font-size:12.5px;opacity:.8;margin-top:2px}
+.acts{display:flex;gap:8px;margin-top:10px}.cb{background:transparent;font:800 15px Cond,sans-serif;text-transform:uppercase;letter-spacing:.4px;text-decoration:none;color:var(--ink);border:2px solid var(--ink);padding:3px 12px}
+.cb.play{background:var(--orange);border-color:var(--orange);color:#fff}.cb:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .soon{background:var(--yellow);padding:6px 22px 14px;margin-top:30px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:20px}
 .how div{border-top:5px solid var(--orange);padding-top:6px}.how b{font:800 22px Cond,sans-serif;text-transform:uppercase;display:block}
