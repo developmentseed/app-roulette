@@ -1,7 +1,16 @@
 {
   "id": "SAT-0002",
-  "state": "queued",
+  "state": "done",
   "handle": "@faustoperez",
   "submitted": "2026-12-11T10:53:10.727Z",
-  "attempts": 1
+  "attempts": 1,
+  "error": null,
+  "built": "2026-12-11T10:58:04.280Z",
+  "title": "S·ALLE — clean space rubbish",
+  "model": "qwen/qwen4-max",
+  "harness": "app-roulette/harness@1",
+  "pass": true,
+  "seconds": 239,
+  "cost": 0.08018,
+  "runUrl": "https://github.com/developmentseed/app-roulette/actions/runs/48767915561"
 }

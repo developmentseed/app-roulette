@@ -1,0 +1,38 @@
+{
+  "model": "qwen/qwen4-max",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T10:53:50.332Z",
+  "turns": 2,
+  "usage": {
+    "prompt_tokens": 14468,
+    "completion_tokens": 13932,
+    "cost": 0.0801762
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 25678
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "args_chars": 841
+        }
+      ]
+    }
+  ],
+  "result": "Built \"S·ALLE\" — a one-minute, red-pen-on-paper arcade game matching the drawing: a scribbly astronaut (\"YOU — move to anywhere on the screen\") follows your finger/mouse across a hand-drawn orbit, catching falling SCREW and METAL junk on a tether, then diving into the wavy ATMOSPHERE above EARTH where the rubbish burns in flames for points (multi-catch combos score n²×10). Working satellites with solar panels and dome bodies drift across and must be dodged — 3 bonks ends the mission, scattering your cargo. Everything is drawn on canvas with jittery \"boiling\" sketch lines, handwritten labels, a scribbled-out title, sketch-box HUD (score, 60s timer, hearts), WebAudio bleeps with a mute toggle, and title/end cards with playful quips. Fully offline, touch + mouse, portrait-friendly, bottom-right corner left free.",
+  "is_error": false,
+  "served_model": "qwen/qwen4-max",
+  "seconds": 239,
+  "built": true
+}

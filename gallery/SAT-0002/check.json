@@ -1,0 +1,24 @@
+{
+  "run": "SAT-0002",
+  "exists": true,
+  "bytes": 25359,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0002",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@faustoperez",
+  "title": "S·ALLE — clean space rubbish",
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.0801762,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built \"S·ALLE\" — a one-minute, red-pen-on-paper arcade game matching the drawing: a scribbly astronaut (\"YOU — move to anywhere on the screen\") follows your finger/mouse across a hand-drawn orbit, catching falling SCREW and METAL junk on a tether, then diving into the wavy ATMOSPHERE above EARTH where the rubbish burns in flames for points (multi-catch combos score n²×10). Working satellites with solar panels and dome bodies drift across and must be dodged — 3 bonks ends the mission, scattering your cargo. Everything is drawn on canvas with jittery \"boiling\" sketch lines, handwritten labels, a"
+  },
+  "seconds": 239,
+  "pass": true
+}
