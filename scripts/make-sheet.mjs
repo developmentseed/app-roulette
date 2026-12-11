@@ -52,24 +52,21 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{width:210mm;height:297mm;background:${scan ? '#cfccc6' : '#fff'}}
 .page{width:210mm;height:297mm;padding:9mm 10mm 8mm;background:${scan ? C.paper : '#fff'};color:${C.ink};display:flex;flex-direction:column;gap:3.5mm;font-family:Barlow;position:relative;
   ${scan ? 'transform:rotate(-0.7deg) scale(.985);box-shadow:0 1mm 4mm #0003;' : ''}}
-/* invitation at the top of the sheet: same words as the landing page (scripts/build-site.mjs) */
-.invite{background:${C.yellow};padding:2mm 3mm;font-size:8.2pt;line-height:1.35;display:grid;grid-template-columns:1fr 1fr;gap:4mm}
-.invite p:first-child{font-weight:600}
 header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4mm;border-bottom:.5mm solid ${C.ink};padding-bottom:3mm}
 .brand{display:flex;align-items:center;gap:2mm;font-family:Cond;font-weight:800;font-size:10pt;letter-spacing:.3pt;text-transform:uppercase}
 .brand svg{width:9mm}
 h1{font-family:Cond;font-weight:800;font-size:40pt;line-height:.86;text-transform:uppercase;letter-spacing:-.3pt;margin-top:1.5mm}
-.labels{display:flex;gap:2mm;align-items:center;margin-top:1.8mm}
-.lis{background:${C.orange};color:${C.ink};font-family:Cond;font-weight:800;font-size:13pt;padding:0 2mm;text-transform:uppercase;line-height:1.25}
-.sub{font-size:9pt;line-height:1.3;max-width:100mm}
+/* invitation below the title: same words as the landing page (scripts/build-site.mjs) */
+.invite{margin-top:2mm;font-size:8.4pt;line-height:1.33;max-width:148mm}
+.invite p+p{margin-top:1mm}
+.invite p:first-child{font-weight:600}
 .bubble{position:relative;background:${C.ink};color:#fff;font-family:Cond;font-weight:800;text-transform:uppercase;font-size:9pt;line-height:1.1;padding:1.6mm 2.6mm;margin-bottom:4mm;text-align:left}
 .bubble:after{content:"";position:absolute;right:3mm;bottom:-2.6mm;border-width:2.7mm 2.7mm 0 0;border-style:solid;border-color:${C.ink} transparent transparent transparent}
 .top{display:grid;grid-template-columns:1fr 38mm;gap:4mm}
-.agent{border:.35mm solid ${C.ink};padding:2.8mm 3mm 2.4mm;position:relative;background:${C.paper2}}
+.agent{border:.35mm solid ${C.ink};padding:2.8mm 3mm 2.4mm;position:relative;background:${C.paper2};margin-top:6.5mm}
 .agent pre{font-family:Mono;font-size:6.1pt;line-height:1.32;white-space:pre-wrap;column-count:2;column-gap:5mm}
 .agent pre b{font-weight:600}
 .agent pre i{font-style:normal;color:${C.blue}}
-.lock{position:absolute;top:-2.6mm;right:3mm;background:${C.ink};color:#fff;font-family:Cond;font-weight:800;font-size:7.5pt;padding:.2mm 2mm;letter-spacing:.4pt;text-transform:uppercase}
 .side{display:flex;flex-direction:column;justify-content:space-between;font-size:7pt;line-height:1.35}
 .qr{width:38mm;height:38mm}
 .qr svg{width:100%;height:100%}
@@ -77,9 +74,9 @@ h1{font-family:Cond;font-weight:800;font-size:40pt;line-height:.86;text-transfor
 .frame{flex:1;border:.6mm solid ${C.ink};position:relative;background:#fff;margin:7.5mm 8mm 6.5mm}
 .mk{position:absolute;width:8mm;height:8mm}
 .mk0{left:-9.5mm;top:-9.5mm}.mk1{right:-9.5mm;top:-9.5mm}.mk2{right:-9.5mm;bottom:-9.5mm}.mk3{left:-9.5mm;bottom:-9.5mm}
-.frame .tag{position:absolute;top:-7mm;left:1mm;display:flex;align-items:center;gap:2mm}
-.frame .tag b{background:${C.orange};font-family:Cond;font-weight:800;font-size:12pt;padding:0 2mm;line-height:1.3;text-transform:uppercase}
-.frame .tag span{background:${scan ? C.paper : '#fff'};padding:0 1.5mm;font-size:8pt;font-weight:600}
+.tag{position:absolute;top:-7mm;left:1mm;display:flex;align-items:center;gap:2mm}
+.tag b{background:${C.orange};font-family:Cond;font-weight:800;font-size:12pt;padding:0 2mm;line-height:1.3;text-transform:uppercase}
+.tag span{background:${scan ? C.paper : '#fff'};padding:0 1.5mm;font-size:8pt;font-weight:600}
 .frame .hint{position:absolute;bottom:-5.6mm;left:1mm;right:1mm;font-size:7pt;color:${C.ink};display:flex;justify-content:space-between}
 #draw{position:absolute;inset:0;width:100%;height:100%}
 footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;font-size:7pt;line-height:1.35;border-top:.5mm solid ${C.ink};padding-top:2mm}
@@ -87,17 +84,16 @@ footer b{font-family:Cond;font-weight:800;font-size:9pt;text-transform:uppercase
 .sig{border-bottom:.3mm dashed ${C.ink};height:7mm;margin:.5mm 0 1mm;font-family:Cond;font-weight:800;font-size:12pt;display:flex;align-items:flex-end;gap:.5mm}
 .hand{font-family:Hand;font-weight:700;font-size:17pt;color:${C.blue};line-height:1;transform:rotate(-2deg)}
 </style></head><body><div class="page">
-<div class="invite"><p>We invite you to play app-roulette! Draw an app and see how a robot converts it into a working prototype. We would like to spark your imagination.</p><p>Once submitted, we would like you to think about how this human-machine interaction felt like. How much personality is still left after the AI interpreted your drawing? Compare your app with others, in what regard are all the apps the same, and where were they not?</p></div>
 <header>
   <div>
     <div class="brand">${LOGO}<span>This is SatSummit</span></div>
     <h1>App Roulette</h1>
-    <div class="labels"><span class="lis">Lisbon '27</span><span class="sub">Fixed prompt. AI drifts to the average. Your drawing steers it.</span></div>
+    <div class="invite"><p>We invite you to play app-roulette! Draw an app and see how a robot converts it into a working prototype. We would like to spark your imagination.</p><p>Once submitted, we would like you to think about how this human-machine interaction felt like. How much personality is still left after the AI interpreted your drawing? Compare your app with others, in what regard are all the apps the same, and where were they not?</p></div>
   </div>
   <div class="bubble">March<br>16 &amp; 17, 2027</div>
 </header>
 <div class="top">
-  <div class="agent"><span class="lock">AGENT.md · read-only</span><pre>${agentHtml}</pre></div>
+  <div class="agent"><div class="tag"><b>AGENT.md</b><span>The same for everyone. Read-only.</span></div><pre>${agentHtml}</pre></div>
   <div class="side">
     <div class="qr">${qr}</div>
     <div class="sid">${id}</div>

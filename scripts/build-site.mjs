@@ -119,24 +119,22 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <meta name="description" content="Same prompt. Same agent. The only thing that changes is a drawing. A Development Seed booth activity at SatSummit Lisbon '27.">
 <link rel="stylesheet" href="style.css">
 <style>
-/* invitation: same words as the top of the printed sheet (scripts/make-sheet.mjs) */
-.invite{background:var(--yellow);padding:18px 22px;margin:22px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 28px;font-size:18px}
-.invite p{margin:0}.invite p:first-child{font-weight:600}
+/* invitation below the title: same words as on the printed sheet (scripts/make-sheet.mjs) */
+.invite{max-width:62ch;font-size:20px}
+.invite p{margin:0 0 10px}.invite p:first-child{font-weight:600}
 header{padding:36px 0 24px;border-bottom:3px solid var(--ink)}
 nav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}nav a{color:var(--ink);font:800 15px Cond,sans-serif;text-transform:uppercase;text-decoration:none}
 .top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.lede{font-size:20px;margin:0}
 h2{font-size:34px;margin:40px 0 4px}h2+p{margin:0 0 20px;max-width:62ch}
 .tag{background:var(--ink);color:#fff;font:800 14px Cond,sans-serif;text-transform:uppercase;padding:2px 8px;vertical-align:middle;margin-left:8px;letter-spacing:.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
 article{background:#fff;border:2px solid var(--ink);padding:14px;transition:transform .15s}
 article:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--yellow)}
-/* drawing frame is 172.9 x 122.1 mm (sheet/geometry.json); the phone shot is cropped to 3:4.
-   1.89fr : 1fr makes both pictures the same height. */
-.pair{display:grid;grid-template-columns:1.89fr auto 1fr;align-items:center;gap:8px;color:inherit;text-decoration:none}
+/* drawing frame is 172.9 x 123.6 mm (sheet/geometry.json); the phone shot is cropped to 3:4.
+   1.87fr : 1fr makes both pictures the same height. */
+.pair{display:grid;grid-template-columns:1.87fr auto 1fr;align-items:center;gap:8px;color:inherit;text-decoration:none}
 figure{margin:0}figure img{width:100%;display:block;border:1px solid #0002;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#fff}
-.sheet img{aspect-ratio:172.9/122.1;object-fit:cover}.sheet.full img{object-position:center 74%}
+.sheet img{aspect-ratio:172.9/123.6;object-fit:cover}.sheet.full img{object-position:center 74%}
 figcaption{font:800 13px Cond,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
 .arrow{font:800 30px Cond,sans-serif;color:var(--orange)}
 .meta{font-size:14px;margin:0}.meta.ai{font-size:12.5px;opacity:.8;margin-top:2px}
@@ -151,9 +149,8 @@ footer{padding:40px 0;font-size:14px}
 <header>
   <div class="top"><span class="brand">${logo}<span>This is SatSummit</span></span>
   <nav><a href="AGENT.md">The prompt</a><a href="transparency.html">AI transparency</a><a href="verify.html">Check a file</a><a href="compare.html">Model shoot-out</a><a href="plan.html">Plan</a><a href="${repoUrl}">GitHub</a></nav></div>
-  <div class="invite"><p>We invite you to play app-roulette! Draw an app and see how a robot converts it into a working prototype. We would like to spark your imagination.</p><p>Once submitted, we would like you to think about how this human-machine interaction felt like. How much personality is still left after the AI interpreted your drawing? Compare your app with others, in what regard are all the apps the same, and where were they not?</p></div>
   <h1>App Roulette</h1>
-  <div class="row"><span class="lis">Lisbon '27</span><p class="lede">Same prompt. Same agent. The only thing that changes is a drawing.</p></div>
+  <div class="invite"><p>We invite you to play app-roulette! Draw an app and see how a robot converts it into a working prototype. We would like to spark your imagination.</p><p>Once submitted, we would like you to think about how this human-machine interaction felt like. How much personality is still left after the AI interpreted your drawing? Compare your app with others, in what regard are all the apps the same, and where were they not?</p></div>
   <div class="how">
     <div><b>Draw</b>Grab a sheet at the Development Seed booth. Read the prompt the agent gets. You can't change it. You can only draw the app.</div>
     <div><b>Snap</b>Scan your sheet's QR code and photograph the drawing frame. Keep the paper.</div>
