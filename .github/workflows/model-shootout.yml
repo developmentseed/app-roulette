@@ -35,6 +35,12 @@ jobs:
           COLUMN: ${{ inputs.column }}
           MODEL: ${{ inputs.model }}
         run: '[[ "$COLUMN" =~ ^[a-z0-9-]+$ && "$MODEL" =~ ^[a-zA-Z0-9._/:-]+$ ]] || { echo "bad input"; exit 1; }'
+      - name: Check the model exists on OpenRouter
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          curl -fsS https://openrouter.ai/api/v1/models | jq -e --arg m "$MODEL" 'any(.data[]; .id == $m)' >/dev/null \
+            || { echo "::error::$MODEL is not an OpenRouter model id. Similar ids:"; curl -fsS https://openrouter.ai/api/v1/models | jq -r '.data[].id' | grep -i "$(echo "$MODEL" | cut -d/ -f1)" | head -40; exit 1; }
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

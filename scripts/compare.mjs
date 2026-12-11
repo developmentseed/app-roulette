@@ -8,8 +8,8 @@ import { testRoundProvenance } from './lib/provenance.mjs';
 import { addPngMetadata } from './lib/png-meta.mjs';
 
 const [src = 'tests/models', out = 'gallery'] = process.argv.slice(2);
-// Claude columns: planning test rounds built with Claude Code. Other columns: built with the event
-// harness (harness/agent.mjs, via OpenRouter) by scripts/build-model-column.mjs, the way real sheets are.
+// Every column is built with the event harness (harness/agent.mjs, via OpenRouter) by
+// scripts/build-model-column.mjs, the way real sheets are. The earlier Claude Code round is in tests/models-claude-code/.
 const NAME = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus', qwen: 'Qwen' };
 const models = ['haiku', 'sonnet', 'opus', 'qwen'].filter((m) => fs.existsSync(path.join(src, m)));
 const cases = [...new Set(models.flatMap((m) => fs.readdirSync(path.join(src, m)).filter((d) => fs.statSync(path.join(src, m, d)).isDirectory())))]
@@ -87,7 +87,7 @@ td.draw .t{font:800 20px/1.05 Cond,sans-serif;text-transform:uppercase}
 <nav><a href="index.html">Gallery</a><a class="on" href="compare.html">Model shoot-out</a><a href="transparency.html">AI transparency</a><a href="verify.html">Check a file</a><a href="plan.html">Plan &amp; results</a></nav>
 <main>
 <h1>${models.map((m) => esc(NAME[m] || m)).join(' vs ')}</h1>
-<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. Every app here is AI-generated; nobody edited the code. The agent sees only the inside of the drawing frame. Click any app to play it.${models.includes('qwen') ? ' The Claude columns come from the planning round, built with Claude Code. The Qwen column is built the way event sheets are: the App Roulette harness, the event model (qwen/qwen4-max via OpenRouter), the same drawings.' : ''}</p>
+<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. Every app here is AI-generated; nobody edited the code. The agent sees only the inside of the drawing frame. Click any app to play it. Every column is built the way event sheets are: the App Roulette harness (four tools, no shell, no browser) and the model via OpenRouter. The event itself runs on qwen/qwen4-max.</p>
 <div class="sum">${sum.map((s) => `<div><h3>${esc(NAME[s.m] || s.m)}</h3><div class="big">${s.ok}/${s.n} pass</div><p>${s.sec}s average build · $${s.cost.toFixed(2)} per app</p><p>${s.warn} with layout overflow</p><p class="m">${esc(s.model)}</p></div>`).join('')}</div>
 <div class="scroll"><table>
 <tr><th>Drawing</th>${models.map((m) => `<th>${esc(NAME[m] || m)}</th>`).join('')}</tr>
