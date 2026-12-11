@@ -1,0 +1,26 @@
+{
+  "run": "shootout-nata-ZZN1Go",
+  "exists": true,
+  "bytes": 12352,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "aiMarked": true,
+  "title": "Nata from Space",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.0069493,
+    "models": [
+      "anthropic/claude-haiku-5.5"
+    ],
+    "is_error": false,
+    "result": "Built index.html: \"NATA FROM SPACE\", a one-file canvas game in which you are a satellite scanning a grid map. Ten natas (orange tarts) hide under drifting clouds; tap a visible nata to collect it, tap a cloud to push it away, and tap empty map to zoom in (2.2x) or back out. The sea is hatched blue with a red bridge, as drawn. The HUD shows the nata count with a pie icon, a 45-second timer, and the \"tap to zoom + find natas\" hint. When time runs out (or all ten are found), an overlay reads \"your satellite found N natas = X kcal of science\" (0.2 kcal each) with a \"fly again\" button. Everything i"
+  },
+  "seconds": 57,
+  "pass": true
+}

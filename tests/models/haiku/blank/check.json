@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-sSzEmG",
+  "exists": true,
+  "bytes": 13216,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Orbit Snap",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.0032628,
+    "models": [
+      "anthropic/claude-haiku-5.5"
+    ],
+    "is_error": false,
+    "result": "The drawing.png I was given appears completely blank (plain white), so there was no sketch to copy. I built a playful fallback instead: \"Orbit Snap\", a single-file HTML/canvas game where satellites sweep across a rotating, drawn Earth with cities, and you tap to snap photos when one passes over a city. Each shot adds a photo card and a score, with a 60-second orbit and a restart screen. Everything is inline with no network or stored data, it uses touch and pointer input for phone and laptop, and the bottom-right corner is kept clear for the credit badge. If the intended drawing is different, t"
+  },
+  "seconds": 22,
+  "pass": true
+}

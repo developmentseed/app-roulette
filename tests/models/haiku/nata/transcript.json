@@ -1,0 +1,32 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:39:10.754Z",
+  "turns": 1,
+  "usage": {
+    "prompt_tokens": 3203,
+    "completion_tokens": 13258,
+    "cost": 0.0069493
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 10096
+        },
+        {
+          "name": "finish",
+          "args_chars": 738
+        }
+      ]
+    }
+  ],
+  "result": "Built index.html: \"NATA FROM SPACE\", a one-file canvas game in which you are a satellite scanning a grid map. Ten natas (orange tarts) hide under drifting clouds; tap a visible nata to collect it, tap a cloud to push it away, and tap empty map to zoom in (2.2x) or back out. The sea is hatched blue with a red bridge, as drawn. The HUD shows the nata count with a pie icon, a 45-second timer, and the \"tap to zoom + find natas\" hint. When time runs out (or all ten are found), an overlay reads \"your satellite found N natas = X kcal of science\" (0.2 kcal each) with a \"fly again\" button. Everything is inline with no network use, it works on touch and mouse, and the bottom-right corner is kept clear for the badge.",
+  "is_error": false,
+  "served_model": "anthropic/claude-haiku-5.5",
+  "seconds": 57,
+  "built": true
+}

@@ -1,0 +1,32 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:41:07.442Z",
+  "turns": 1,
+  "usage": {
+    "prompt_tokens": 3203,
+    "completion_tokens": 4042,
+    "cost": 0.0023413
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 8091
+        },
+        {
+          "name": "finish",
+          "args_chars": 389
+        }
+      ]
+    }
+  ],
+  "result": "Built index.html for SATAGOTCHI: a satellite pet orbiting a hatched Earth with battery and happy bars, FEED SUN and WIPE LENS buttons, and a SNAP LISBON! button that opens a pixelated \"your photo\" screen with a river, a random Lisbon fun fact, and an \"again!\" button. The pet drifts and happiness decays if ignored. All inline, no network, bottom-right corner left free.",
+  "is_error": false,
+  "served_model": "anthropic/claude-haiku-5.5",
+  "seconds": 17,
+  "built": true
+}

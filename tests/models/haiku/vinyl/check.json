@@ -1,0 +1,26 @@
+{
+  "run": "shootout-vinyl-epX1Yz",
+  "exists": true,
+  "bytes": 12034,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "The Earth Is a Record",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.0058198,
+    "models": [
+      "anthropic/claude-haiku-5.5"
+    ],
+    "is_error": false,
+    "result": "Built index.html: \"THE EARTH IS A RECORD\" — a vinyl record of concentric orbit grooves around a red EARTH, with blue satellites riding the rings. Spin the record by dragging with your finger (it coasts back to a slow idle spin). Tap the orange pad to drop/lift the tonearm, drag the needle head to pick a ring; each satellite crossing the needle plays a note (pentatonic, one per orbit), and satellites on the night side (left half) play lower and longer. Inline canvas/CSS/WebAudio only, no network, no storage, and the bottom-right corner is left clear for the credit badge."
+  },
+  "seconds": 49,
+  "pass": true
+}

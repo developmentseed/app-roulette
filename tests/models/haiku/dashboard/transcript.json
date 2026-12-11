@@ -1,0 +1,32 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:37:46.643Z",
+  "turns": 1,
+  "usage": {
+    "prompt_tokens": 3203,
+    "completion_tokens": 16781,
+    "cost": 0.0087108
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 16083
+        },
+        {
+          "name": "finish",
+          "args_chars": 596
+        }
+      ]
+    }
+  ],
+  "result": "Built index.html: an \"EO Dashboard\" app matching the sketch. Header with title and a playful login button; a left Layers panel with NDVI, Fires, Floods and Land cover checkboxes that re-render a procedurally generated map (no network); a central map you can drag, zoom and tap to pick a spot, with a satellite flying across it and fires you can tap; a green time-series panel that updates for the selected spot; and a bottom search field that teleports the map to any typed place. Layout stacks vertically on phones, and the bottom-right corner is left free for the credit badge.",
+  "is_error": false,
+  "served_model": "anthropic/claude-haiku-5.5",
+  "seconds": 74,
+  "built": true
+}

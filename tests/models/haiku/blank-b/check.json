@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-b-3HTzRA",
+  "exists": true,
+  "bytes": 11519,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Snap Orbit",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.0034303,
+    "models": [
+      "anthropic/claude-haiku-5.5"
+    ],
+    "is_error": false,
+    "result": "I created index.html: \"Snap Orbit\", a one-minute satellite photo game. The drawing.png I was given looks completely blank white to me, so there was no sketch to follow; I built a bold, playful Earth-observation guess instead. A satellite sweeps across a procedurally generated map of land, sea, cities and clouds. Tap the screen (or press Space) to snap the strip underneath: cities give 50 points, farmland 10, clouds and ocean are wasted shots. A 60-second timer ends in a score screen with \"Fly again\". Everything is inline canvas/CSS/JS with no network access, it works with touch and on laptops,"
+  },
+  "seconds": 26,
+  "pass": true
+}

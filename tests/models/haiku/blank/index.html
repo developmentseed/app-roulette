@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-haiku-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Orbit Snap","identifier":"SAT-0105","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0105"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-haiku-5.5","servedModel":"anthropic/claude-haiku-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:36:58.975Z","seconds":22,"turns":1,"promptTokens":3203,"completionTokens":5885,"costUsd":0.00326,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Orbit Snap</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b1020; color: #e8f0ff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-weight: 700; letter-spacing: .04em; }
+  header .score { font-variant-numeric: tabular-nums; color: #ffd45c; }
+  #stage { flex: 1; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14px; opacity: .75; pointer-events: none; padding-right: 60px; }
+  .timer { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 13px; opacity: .7; }
+  #overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(11,16,32,.82); text-align: center; padding: 24px; }
+  #overlay.hidden { display: none; }
+  #overlay h1 { font-size: 34px; }
+  #overlay p { max-width: 320px; line-height: 1.4; opacity: .85; }
+  button { font: inherit; font-weight: 700; font-size: 18px; border: 0; border-radius: 999px; padding: 14px 32px; background: #ffd45c; color: #0b1020; cursor: pointer; }
+  button:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span>🛰️ Orbit Snap</span>
+    <span class="score" id="score">0 pics</span>
+  </header>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div class="timer" id="timer">60s</div>
+    <div class="hint">Tap when a satellite passes over a city to snap a photo of it.</div>
+  </div>
+</div>
+<div id="overlay">
+  <h1>Orbit Snap</h1>
+  <p>Earth turns below. Satellites sweep across. Tap the moment one is right over a city to take a sharp Earth-observation photo.</p>
+  <button id="start">Start orbit</button>
+</div>
+<script>
+(() => {
+  const cvs = document.getElementById('c');
+  const ctx = cvs.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const timerEl = document.getElementById('timer');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('start');
+
+  let W, H, dpr;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cvs.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cvs.width = W * dpr; cvs.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  // Pseudo-random, deterministic-ish map features
+  const cities = [];
+  for (let i = 0; i < 14; i++) cities.push({ a: Math.random() * Math.PI * 2, lat: (Math.random() - .5) * 1.6, r: 2 + Math.random() * 3 });
+  const blobs = [];
+  for (let i = 0; i < 22; i++) blobs.push({ a: Math.random() * Math.PI * 2, lat: (Math.random() - .5) * 2.4, s: .18 + Math.random() * .3 });
+
+  let satellites = [];
+  let photos = [];
+  let flashes = [];
+  let score = 0, timeLeft = 60, running = false, last = 0, spawnT = 0, rot = 0;
+
+  function reset() {
+    satellites = []; photos = []; flashes = [];
+    score = 0; timeLeft = 60; rot = 0; spawnT = 0;
+    scoreEl.textContent = '0 pics';
+  }
+
+  function spawnSat() {
+    const fromLeft = Math.random() < .5;
+    satellites.push({
+      x: fromLeft ? -40 : W + 40,
+      y: H * (0.2 + Math.random() * 0.6),
+      vx: (fromLeft ? 1 : -1) * (80 + Math.random() * 70),
+      tilt: Math.random() * .6 - .3,
+      hue: [50, 190, 320, 140][Math.floor(Math.random() * 4)],
+    });
+  }
+
+  // Earth is a big circle below the stage center
+  function earthGeom() {
+    const R = Math.min(W * 0.9, H * 0.9) * 0.55;
+    return { cx: W / 2, cy: H * 0.95 + R * 0.25, R };
+  }
+
+  function cityPos(c, g) {
+    // project lat/lon-ish on a sphere, rotating
+    const lon = c.a + rot;
+    const x = Math.sin(lon) * Math.cos(c.lat);
+    const z = Math.cos(lon) * Math.cos(c.lat);
+    const y = Math.sin(c.lat);
+    return { x: g.cx + x * g.R * 0.85, y: g.cy - y * g.R * 0.85 - g.R * 0.7, visible: z > -0.1, depth: z };
+  }
+
+  function drawBackground() {
+    const g = ctx.createRadialGradient(W/2, 0, 10, W/2, 0, H);
+    g.addColorStop(0, '#16224a'); g.addColorStop(1, '#070b18');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 97.3) % W, y = (i * 53.7) % (H * .6);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.2 + (i % 5) * .15) + ')';
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+  }
+
+  function drawEarth() {
+    const g = earthGeom();
+    // atmosphere glow
+    const glow = ctx.createRadialGradient(g.cx, g.cy - g.R * 0.7, g.R * .8, g.cx, g.cy - g.R * .7, g.R * 1.2);
+    glow.addColorStop(0, 'rgba(120,200,255,.35)'); glow.addColorStop(1, 'rgba(120,200,255,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(g.cx, g.cy - g.R * .7, g.R * 1.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(g.cx, g.cy - g.R * .7, g.R, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#1d5fa8'; ctx.fillRect(0, 0, W, H);
+    // land blobs (rotate)
+    ctx.fillStyle = '#3f9d54';
+    blobs.forEach(b => {
+      const lon = b.a + rot;
+      const x = Math.sin(lon) * Math.cos(b.lat);
+      const z = Math.cos(lon) * Math.cos(b.lat);
+      if (z < -0.2) return;
+      const px = g.cx + x * g.R * .95;
+      const py = g.cy - g.R * .7 - Math.sin(b.lat) * g.R * .95;
+      ctx.beginPath(); ctx.ellipse(px, py, g.R * b.s * .5 * (0.5 + z * .5), g.R * b.s * .3, lon * .3, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // cities
+    cities.forEach(c => {
+      const p = cityPos(c, g);
+      if (!p.visible) return;
+      ctx.fillStyle = 'rgba(255,230,120,' + (0.4 + p.depth * .5) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, c.r * (0.5 + p.depth * .5), 0, Math.PI * 2); ctx.fill();
+    });
+    return g;
+  }
+
+  function isOverCity(x, y) {
+    const g = earthGeom();
+    for (const c of cities) {
+      const p = cityPos(c, g);
+      if (!p.visible) continue;
+      if (Math.hypot(p.x - x, p.y - y) < 46 * (0.6 + p.depth * .4)) return true;
+    }
+    return false;
+  }
+
+  function drawSat(s) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.tilt);
+    // solar panels
+    ctx.fillStyle = `hsl(${s.hue} 70% 60%)`;
+    ctx.fillRect(-42, -8, 22, 16);
+    ctx.fillRect(20, -8, 22, 16);
+    ctx.strokeStyle = '#cfd8e8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-42, 0); ctx.moveTo(20, 0); ctx.lineTo(42, 0); ctx.stroke();
+    // body
+    ctx.fillStyle = '#eef3ff';
+    ctx.fillRect(-12, -12, 24, 24);
+    ctx.fillStyle = '#ffd45c';
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // camera cone
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath(); ctx.moveTo(s.x - 10, s.y + 12); ctx.lineTo(s.x - 60, s.y + 200); ctx.lineTo(s.x + 60, s.y + 200); ctx.lineTo(s.x + 10, s.y + 12); ctx.fill();
+  }
+
+  function drawPhotos() {
+    photos.forEach(p => {
+      const x = p.x, y = p.y;
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(p.rot);
+      ctx.fillStyle = '#fffdf3';
+      ctx.fillRect(-36, -30, 72, 60);
+      ctx.fillStyle = '#2d7a4a';
+      ctx.fillRect(-30, -24, 60, 40);
+      ctx.fillStyle = '#ffd45c';
+      ctx.beginPath(); ctx.arc(10, -12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#333'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('#' + p.n, 0, 26);
+      ctx.restore();
+    });
+  }
+
+  function drawFlashes() {
+    flashes = flashes.filter(f => f.t > 0);
+    flashes.forEach(f => {
+      f.t -= 0.03;
+      ctx.strokeStyle = `rgba(255,212,92,${f.t})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(f.x, f.y, (1 - f.t) * 60, 0, Math.PI * 2); ctx.stroke();
+    });
+  }
+
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0);
+    last = ts;
+    if (running) {
+      timeLeft -= dt;
+      rot += dt * 0.12;
+      spawnT -= dt;
+      if (spawnT <= 0) { spawnSat(); spawnT = 1.6 + Math.random() * 1.2; }
+      satellites.forEach(s => s.x += s.vx * dt);
+      satellites = satellites.filter(s => s.x > -80 && s.x < W + 80);
+      if (timeLeft <= 0) { timeLeft = 0; endGame(); }
+      timerEl.textContent = Math.ceil(timeLeft) + 's';
+    }
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+    drawEarth();
+    satellites.forEach(drawSat);
+    drawPhotos();
+    drawFlashes();
+    requestAnimationFrame(frame);
+  }
+
+  function endGame() {
+    running = false;
+    overlay.querySelector('h1').textContent = 'Orbit complete';
+    overlay.querySelector('p').textContent = `You snapped ${score} photo${score === 1 ? '' : 's'} of Earth. Ready for another pass?`;
+    startBtn.textContent = 'Fly again';
+    overlay.classList.remove('hidden');
+  }
+
+  function snap(x, y) {
+    if (!running) return;
+    let hit = null;
+    for (const s of satellites) {
+      // a satellite "snaps" if the tap is near its camera cone
+      if (Math.abs(x - s.x) < 60 && Math.abs(y - s.y) < 40) { hit = s; break; }
+    }
+    flashes.push({ x, y, t: 1 });
+    if (hit) {
+      score++;
+      scoreEl.textContent = score + (score === 1 ? ' pic' : ' pics');
+      if (isOverCity(x, y)) {
+        score++;
+        scoreEl.textContent = score + ' pics';
+        photos.push({ x, y: y + 20, rot: (Math.random() - .5) * .4, n: score });
+      } else {
+        photos.push({ x, y: y + 20, rot: (Math.random() - .5) * .4, n: score });
+      }
+      satellites.splice(satellites.indexOf(hit), 1);
+    } else {
+      photos.push({ x, y: y + 20, rot: (Math.random() - .5) * .4, n: 0, blur: true });
+      photos[photos.length - 1].n = '?';
+    }
+    if (photos.length > 12) photos.shift();
+  }
+
+  cvs.addEventListener('pointerdown', e => {
+    const r = cvs.getBoundingClientRect();
+    snap(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  startBtn.addEventListener('click', () => {
+    reset();
+    overlay.classList.add('hidden');
+    overlay.querySelector('h1').textContent = 'Orbit Snap';
+    overlay.querySelector('p').textContent = 'Earth turns below. Satellites sweep across. Tap the moment one is right over a city to take a sharp Earth-observation photo.';
+    running = true;
+    spawnT = 0.5;
+  });
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0105</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-haiku-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 22 s · $0.003<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

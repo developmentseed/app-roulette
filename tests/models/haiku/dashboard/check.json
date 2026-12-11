@@ -1,0 +1,26 @@
+{
+  "run": "shootout-dashboard-kX2XEM",
+  "exists": true,
+  "bytes": 18116,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "EO Dashboard",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.0087108,
+    "models": [
+      "anthropic/claude-haiku-5.5"
+    ],
+    "is_error": false,
+    "result": "Built index.html: an \"EO Dashboard\" app matching the sketch. Header with title and a playful login button; a left Layers panel with NDVI, Fires, Floods and Land cover checkboxes that re-render a procedurally generated map (no network); a central map you can drag, zoom and tap to pick a spot, with a satellite flying across it and fires you can tap; a green time-series panel that updates for the selected spot; and a bottom search field that teleports the map to any typed place. Layout stacks vertically on phones, and the bottom-right corner is left free for the credit badge."
+  },
+  "seconds": 74,
+  "pass": true
+}

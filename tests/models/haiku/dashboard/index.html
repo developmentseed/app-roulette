@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-haiku-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"EO Dashboard","identifier":"SAT-0104","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0104"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-haiku-5.5","servedModel":"anthropic/claude-haiku-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:39:00.194Z","seconds":74,"turns":1,"promptTokens":3203,"completionTokens":16781,"costUsd":0.00871,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>EO Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #fdfdf8;
+    color: #222;
+    font-family: "Comic Sans MS", "Segoe Print", "Bradley Hand", "Chalkboard SE", cursive, sans-serif;
+    display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+  header {
+    height: 58px; margin: 12px 14px 0;
+    border: 3px solid #222; border-radius: 6px 4px 5px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; flex-shrink: 0;
+  }
+  h1 { font-size: 26px; margin: 0; font-style: italic; font-weight: normal; white-space: nowrap; }
+  #login {
+    background: none; border: none; font: inherit; font-size: 18px; color: #222;
+    cursor: pointer; padding: 6px 4px; text-decoration: underline wavy #1d5fd1;
+  }
+  main {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    grid-template-rows: 1fr 230px;
+    gap: 14px; margin: 14px; 
+  }
+  aside {
+    grid-row: 1 / 3; border: 3px solid #222; border-radius: 4px;
+    padding: 14px 16px; overflow: auto;
+  }
+  aside h2 { font-size: 24px; margin: 4px 0 14px; font-weight: normal; font-style: italic; }
+  .layer {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 21px; padding: 10px 0; cursor: pointer; user-select: none;
+  }
+  .layer input {
+    appearance: none; -webkit-appearance: none;
+    width: 26px; height: 26px; border: 3px solid #222; border-radius: 3px;
+    margin: 0; cursor: pointer; display: grid; place-content: center; background: #fff;
+  }
+  .layer input:checked::after {
+    content: ""; width: 12px; height: 12px; background: var(--c, #1d5fd1);
+    border-radius: 50%; display: block;
+  }
+  .layer small { display: block; font-size: 13px; color: #777; margin-top: 2px; }
+  .hint { margin-top: 26px; font-size: 15px; color: #666; line-height: 1.35; }
+
+  .map {
+    position: relative; border: 3px solid #222; border-radius: 4px;
+    overflow: hidden; min-height: 0; background: #bfe3f2; touch-action: none;
+  }
+  .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #wm {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 84px; font-style: italic; font-weight: bold; color: #1d5fd1;
+    pointer-events: none; transition: opacity .6s; text-shadow: 0 0 6px #fff;
+  }
+  #where {
+    position: absolute; left: 12px; top: 10px; background: #fffffff0; border: 2px solid #222;
+    border-radius: 14px; padding: 2px 12px; font-size: 16px; pointer-events: none;
+  }
+  .sat {
+    position: absolute; top: 14%; left: -60px; pointer-events: none;
+    animation: fly 16s linear infinite; z-index: 2;
+  }
+  @keyframes fly { from { left: -60px; } to { left: 105%; } }
+
+  .ts {
+    position: relative; border: 3px solid #222; border-radius: 4px; min-height: 0;
+  }
+  .ts h3 { position: absolute; left: 16px; top: 8px; margin: 0; font-size: 20px; font-weight: normal; }
+  #read { position: absolute; left: 16px; top: 38px; font-size: 15px; color: #1a9a4e; }
+  #ts { position: absolute; left: 12px; right: 12px; top: 64px; bottom: 10px; width: calc(100% - 24px); height: calc(100% - 74px); }
+
+  footer {
+    height: 56px; flex-shrink: 0; display: flex; align-items: center; padding: 0 18px;
+  }
+  #q {
+    width: min(330px, 70%); font: inherit; font-size: 19px; color: #666;
+    background: transparent; border: none; border-bottom: 2px dashed #999; padding: 6px 2px; outline: none;
+  }
+  #q::placeholder { color: #888; }
+  #q:focus { color: #222; border-bottom-color: #1d5fd1; }
+
+  #toast {
+    position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
+    background: #222; color: #fff; padding: 10px 18px; border-radius: 12px;
+    font-size: 17px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9;
+    max-width: 90%; text-align: center;
+  }
+  #toast.on { opacity: 1; }
+
+  @media (max-width: 700px) {
+    body { overflow: auto; height: auto; min-height: 100%; }
+    main {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 56vh 210px;
+      margin: 10px;
+    }
+    aside {
+      grid-row: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center;
+      padding: 10px 12px;
+    }
+    aside h2 { width: 100%; margin: 0; font-size: 20px; }
+    .layer { font-size: 18px; padding: 6px 0; }
+    .layer small, .hint { display: none; }
+    h1 { font-size: 21px; }
+    #wm { font-size: 54px; }
+    footer { height: auto; padding: 14px 12px 60px; }
+    #q { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EO Dashboard</h1>
+  <button id="login" type="button">login</button>
+</header>
+
+<main>
+  <aside>
+    <h2>Layers</h2>
+    <label class="layer" style="--c:#1a9a4e"><input type="checkbox" id="l-ndvi" checked> NDVI<small>how green is it?</small></label>
+    <label class="layer" style="--c:#ff5a1f"><input type="checkbox" id="l-fires"> Fires</label>
+    <label class="layer" style="--c:#1d5fd1"><input type="checkbox" id="l-floods"> Floods</label>
+    <label class="layer" style="--c:#8a6a3c"><input type="checkbox" id="l-land"> Land cover</label>
+    <p class="hint">Tap the map to pick a spot. Drag to pan, scroll to zoom. Tap a fire to check it.</p>
+  </aside>
+
+  <section class="map" id="mapbox">
+    <canvas id="map"></canvas>
+    <div id="wm">MAP</div>
+    <div id="where">Lisboa, PT</div>
+    <div class="sat">
+      <svg width="46" height="26" viewBox="0 0 46 26">
+        <rect x="0" y="10" width="14" height="6" fill="#1d5fd1"/>
+        <rect x="32" y="10" width="14" height="6" fill="#1d5fd1"/>
+        <rect x="16" y="8" width="14" height="10" fill="#222"/>
+        <circle cx="23" cy="13" r="2" fill="#fff"/>
+        <line x1="23" y1="8" x2="23" y2="2" stroke="#222" stroke-width="2"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="ts">
+    <h3>time series</h3>
+    <div id="read"></div>
+    <canvas id="ts"></canvas>
+  </section>
+</main>
+
+<footer>
+  <input id="q" type="text" placeholder="search location..." autocomplete="off">
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const mapEl = $('map'), mc = mapEl.getContext('2d');
+  const tsEl = $('ts'), tc = tsEl.getContext('2d');
+  let W = 0, H = 0, TW = 0, TH = 0;
+  const STEP = 5;
+  const view = { ox: 0.5, oy: 0.5, s: 110 };
+  let sel = { x: 0.5, y: 0.5 };
+  let fires = [];
+  const L = { ndvi: true, fires: false, floods: false, land: false };
+  let rafId = 0;
+
+  // ---- deterministic noise (world = infinite, no network) ----
+  function hash(x, y) {
+    let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y) {
+    let a = 0.5, f = 1, sum = 0, norm = 0;
+    for (let i = 0; i < 4; i++) {
+      sum += a * vnoise(x * f, y * f);
+      norm += a; a *= 0.5; f *= 2;
+    }
+    return sum / norm;
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const GREENS = ['#8a6a3c', '#a58a4c', '#7fae55', '#3f9a4e', '#1f7a3c'];
+
+  // ---- map ----
+  function drawMap() {
+    mc.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
+    mc.fillStyle = '#bfe3f2';
+    mc.fillRect(0, 0, W, H);
+    for (let py = 0; py < H; py += STEP) {
+      for (let px = 0; px < W; px += STEP) {
+        const wx = (px + STEP / 2 - W / 2) / view.s + view.ox;
+        const wy = (py + STEP / 2 - H / 2) / view.s + view.oy;
+        const n = fbm(wx, wy);
+        let col;
+        if (n < 0.46) {
+          col = n < 0.40 ? '#8fd0ea' : '#a9dcef';
+        } else if (L.land) {
+          col = n < 0.52 ? '#ead9a0' : n < 0.6 ? '#c9c24f' : n < 0.7 ? '#2f7d4a' : '#9ca3a8';
+          if (n >= 0.7 && hash(Math.floor(wx * 20), Math.floor(wy * 20)) > 0.6) col = '#e6eaed';
+        } else if (L.ndvi) {
+          const v = fbm(wx * 2.3 + 9, wy * 2.3 - 4);
+          col = GREENS[Math.floor(clamp((v - 0.25) / 0.5, 0, 0.999) * 5)];
+        } else {
+          col = '#efe9d2';
+        }
+        if (L.floods && n >= 0.46 && n < 0.53 && fbm(wx * 5, wy * 5) > 0.45) col = '#2f7fd1';
+        mc.fillStyle = col;
+        mc.fillRect(px, py, STEP, STEP);
+      }
+    }
+    // fires
+    fires = [];
+    if (L.fires) {
+      const gx0 = Math.floor((view.ox - W / 2 / view.s) * 12) - 1;
+      const gx1 = Math.ceil((view.ox + W / 2 / view.s) * 12) + 1;
+      const gy0 = Math.floor((view.oy - H / 2 / view.s) * 12) - 1;
+      const gy1 = Math.ceil((view.oy + H / 2 / view.s) * 12) + 1;
+      for (let gx = gx0; gx <= gx1; gx++) for (let gy = gy0; gy <= gy1; gy++) {
+        const wx = gx / 12, wy = gy / 12;
+        if (hash(gx, gy) > 0.975 && fbm(wx, wy) >= 0.46) {
+          const sx = (wx - view.ox) * view.s + W / 2, sy = (wy - view.oy) * view.s + H / 2;
+          fires.push({ x: sx, y: sy });
+          mc.fillStyle = 'rgba(255,90,31,0.35)';
+          mc.beginPath(); mc.arc(sx, sy, 11, 0, Math.PI * 2); mc.fill();
+          mc.fillStyle = '#ff5a1f';
+          mc.beginPath(); mc.arc(sx, sy, 5, 0, Math.PI * 2); mc.fill();
+          mc.fillStyle = '#ffd23f';
+          mc.beginPath(); mc.arc(sx, sy, 2, 0, Math.PI * 2); mc.fill();
+        }
+      }
+    }
+    // selection crosshair
+    const cx = (sel.x - view.ox) * view.s + W / 2, cy = (sel.y - view.oy) * view.s + H / 2;
+    mc.strokeStyle = '#222'; mc.lineWidth = 2.5; mc.setLineDash([5, 4]);
+    mc.beginPath(); mc.arc(cx, cy, 15, 0, Math.PI * 2); mc.stroke();
+    mc.setLineDash([]);
+    mc.beginPath(); mc.moveTo(cx - 22, cy); mc.lineTo(cx - 8, cy); mc.moveTo(cx + 8, cy); mc.lineTo(cx + 22, cy);
+    mc.moveTo(cx, cy - 22); mc.lineTo(cx, cy - 8); mc.moveTo(cx, cy + 8); mc.lineTo(cx, cy + 22); mc.stroke();
+    mc.fillStyle = '#1d5fd1'; mc.beginPath(); mc.arc(cx, cy, 3.5, 0, Math.PI * 2); mc.fill();
+  }
+
+  function requestMap() {
+    if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; drawMap(); });
+  }
+
+  // ---- time series ----
+  function series() {
+    const arr = [];
+    for (let k = 0; k < 24; k++) arr.push(fbm(sel.x * 1.7 + k * 0.22, sel.y * 1.7 + k * 0.09));
+    const lo = Math.min(...arr), hi = Math.max(...arr);
+    return arr.map(v => (v - lo) / (hi - lo + 1e-9));
+  }
+  function drawTs() {
+    const dpr = devicePixelRatio || 1;
+    const r = tsEl.getBoundingClientRect();
+    TW = r.width; TH = r.height;
+    tsEl.width = TW * dpr; tsEl.height = TH * dpr;
+    tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tc.clearRect(0, 0, TW, TH);
+    const vals = series();
+    const pad = 10;
+    const pts = vals.map((v, i) => ({
+      x: pad + i * (TW - 2 * pad) / (vals.length - 1),
+      y: TH - pad - 6 - v * (TH - 2 * pad - 12)
+    }));
+    // baseline
+    tc.strokeStyle = '#ccc'; tc.lineWidth = 1; tc.setLineDash([4, 4]);
+    tc.beginPath(); tc.moveTo(0, TH - 6); tc.lineTo(TW, TH - 6); tc.stroke(); tc.setLineDash([]);
+    // fill
+    const g = tc.createLinearGradient(0, 0, 0, TH);
+    g.addColorStop(0, 'rgba(26,154,78,0.22)'); g.addColorStop(1, 'rgba(26,154,78,0)');
+    tc.beginPath(); tc.moveTo(pts[0].x, TH);
+    smooth(pts); tc.lineTo(pts[pts.length - 1].x, TH); tc.closePath();
+    tc.fillStyle = g; tc.fill();
+    // line
+    tc.strokeStyle = '#1a9a4e'; tc.lineWidth = 4; tc.lineCap = 'round'; tc.lineJoin = 'round';
+    tc.beginPath(); tc.moveTo(pts[0].x, pts[0].y); smooth(pts, true); tc.stroke();
+    // month dots
+    tc.fillStyle = '#1a9a4e';
+    tc.beginPath(); tc.arc(pts[pts.length - 1].x, pts[pts.length - 1].y, 5, 0, Math.PI * 2); tc.fill();
+    // readout
+    const last = vals[vals.length - 1];
+    const lat = (38.0 + sel.y * 0.1).toFixed(3), lon = (-9.5 + sel.x * 0.1).toFixed(3);
+    $('read').textContent = `NDVI ${(0.1 + 0.8 * last).toFixed(2)} · ${lat}°N, ${lon}°E · 24 months`;
+  }
+  function smooth(pts, cont) {
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1], p1 = pts[i];
+      const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+      tc.quadraticCurveTo(p0.x, p0.y, mx, my);
+    }
+    const last = pts[pts.length - 1];
+    tc.lineTo(last.x, last.y);
+  }
+
+  // ---- resize ----
+  function resize() {
+    const dpr = devicePixelRatio || 1;
+    const r = mapEl.getBoundingClientRect();
+    W = r.width; H = r.height;
+    mapEl.width = W * dpr; mapEl.height = H * dpr;
+    drawMap();
+    drawTs();
+  }
+  let rsT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 120); });
+
+  // ---- toast ----
+  let toastT = 0;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+
+  // ---- interaction ----
+  let down = null, moved = false;
+  const wm = $('wm');
+  function hideWm() { wm.style.opacity = 0; }
+  mapEl.addEventListener('pointerdown', e => {
+    down = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+    moved = false;
+    mapEl.setPointerCapture(e.pointerId);
+    hideWm();
+  });
+  mapEl.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (moved) {
+      view.ox = down.ox - dx / view.s;
+      view.oy = down.oy - dy / view.s;
+      requestMap();
+    }
+  });
+  mapEl.addEventListener('pointerup', e => {
+    if (down && !moved) {
+      const rect = mapEl.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      const hitFire = fires.find(f => Math.hypot(f.x - px, f.y - py) < 16);
+      sel = { x: (px - W / 2) / view.s + view.ox, y: (py - H / 2) / view.s + view.oy };
+      drawMap();
+      drawTs();
+      if (hitFire) toast('🔥 Thermal anomaly! Satellites spotted a fire here.');
+      else if (L.fires) toast('No fire here. Keep hunting 🛰️');
+    }
+    down = null;
+  });
+  mapEl.addEventListener('wheel', e => {
+    e.preventDefault();
+    view.s = clamp(view.s * (e.deltaY > 0 ? 0.9 : 1.1), 50, 420);
+    hideWm();
+    requestMap();
+  }, { passive: false });
+
+  ['ndvi', 'fires', 'floods', 'land'].forEach(k => {
+    $('l-' + k).addEventListener('change', e => {
+      L[k] = e.target.checked;
+      drawMap();
+      if (k === 'fires') toast(L.fires ? 'Fires on: tap an orange dot' : 'Fires off');
+    });
+  });
+
+  $('login').addEventListener('click', () => toast('No logins needed. We only look down 🛰️'));
+
+  function goTo(text) {
+    let h = 2166136261;
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    sel = { x: ((h % 1000) / 1000) * 6, y: (((h >>> 10) % 1000) / 1000) * 6 };
+    view.ox = sel.x; view.oy = sel.y;
+    $('where').textContent = text;
+    hideWm();
+    drawMap();
+    drawTs();
+  }
+  $('q').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const v = e.target.value.trim();
+      if (v) { goTo(v); toast(`Looking at ${v} from orbit 🌍`); }
+      e.target.blur();
+    }
+  });
+
+  resize();
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0104</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-haiku-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 74 s · $0.009<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>
