@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-b-7UGWFZ",
+  "exists": true,
+  "bytes": 11544,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Blank Page: Cloudy Pass",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.176044,
+    "models": [
+      "anthropic/claude-opus-5.5"
+    ],
+    "is_error": false,
+    "result": "The drawing came through completely blank: plain white, with no words, boxes or arrows. So I made a bold guess and treated the blank page itself as the idea. The app is \"Cloudy Pass\": the white screen is a satellite image of a totally overcast day, and it first says \"…it's blank? Nope. The satellite just got a very cloudy day.\" You rub the page with a finger or mouse to wipe the clouds away and uncover a random island I drew in code, with sea, beaches, fields, forests, mountains and snow. Five hidden things are scattered on it, picked from seven (a smiley crop circle, a lost ship, a lighthouse"
+  },
+  "seconds": 59,
+  "pass": true
+}

@@ -1,0 +1,26 @@
+{
+  "run": "shootout-dashboard-FVEr4e",
+  "exists": true,
+  "bytes": 24539,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "EO Dashboard",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.421036,
+    "models": [
+      "anthropic/claude-opus-5.5"
+    ],
+    "is_error": false,
+    "result": "I built the \"EO Dashboard\" from the drawing as a single `index.html`, keeping its hand-drawn look. I haven't run it in a browser, so it hasn't been tested on a phone or laptop. The layout follows the sketch: a header with \"EO Dashboard\" and \"login\", a Layers sidebar, a big map with a blue \"MAP\" label that fades out, a green time series chart under the map, and a \"search location...\" line at the bottom. The bottom-right corner is left empty for your badge. The page uses wobbly hand-drawn borders and a handwriting-style font. Each layer checkbox does something you can see: - **NDVI** colours the"
+  },
+  "seconds": 158,
+  "pass": true
+}

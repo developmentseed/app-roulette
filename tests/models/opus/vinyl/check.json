@@ -1,0 +1,28 @@
+{
+  "run": "shootout-vinyl-R7P1qc",
+  "exists": true,
+  "bytes": 17180,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [
+    "phone: button: DROPTHE NEEDLE"
+  ],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "THE EARTH IS A RECORD",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.319088,
+    "models": [
+      "anthropic/claude-opus-5.5"
+    ],
+    "is_error": false,
+    "result": "I built \"THE EARTH IS A RECORD\" as one file, index.html, laid out like your drawing. I haven't opened it in a browser or on a phone yet, so it's untested. A red EARTH label sits in the middle of a hand-drawn vinyl record. Blue satellites ride the grooves, and a black tonearm ends in an orange needle head. Tapping the orange \"DROP THE NEEDLE\" text lowers the needle and the record starts turning. Whenever a satellite passes under the needle it plays a note, and a little ♪ floats up. Inner grooves play higher notes. The drawing's last line was cut off at \"night side = slo…\", so I guessed \"slow\". "
+  },
+  "seconds": 121,
+  "pass": true
+}

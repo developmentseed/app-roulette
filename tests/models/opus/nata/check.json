@@ -1,0 +1,26 @@
+{
+  "run": "shootout-nata-a2vwy9",
+  "exists": true,
+  "bytes": 11499,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "aiMarked": true,
+  "title": "NATA FROM SPACE",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.142852,
+    "models": [
+      "anthropic/claude-opus-5.5"
+    ],
+    "is_error": false,
+    "result": "I built \"NATA FROM SPACE\" as a single index.html file. It follows the drawing's layout: the orange title, \"you are a satellite!\", and a wobbly hand-drawn street grid of Lisbon. At the bottom is the hatched blue Tejo river with the red bridge. Grey clouds labelled \"CLOUDS move →\" drift to the right over the map. Ten tiny pastéis de nata are hidden among the rooftops. Your first tap starts the 45-second timer and zooms in on that spot. While zoomed in, tapping a nata collects it with a little \"nata!/yum!\" pop, and tapping empty ground zooms back out. A nata under a cloud can't be collected; you "
+  },
+  "seconds": 58,
+  "pass": true
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-opus-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Blank Page: Cloudy Pass","identifier":"SAT-0105","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0105"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-opus-5.5","servedModel":"anthropic/claude-opus-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:38:31.630Z","seconds":59,"turns":2,"promptTokens":11616,"completionTokens":6479,"costUsd":0.17604,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Blank Page: Cloudy Pass</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Comic Sans MS","Segoe Print","Bradley Hand",cursive,sans-serif;color:#333;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.pill{background:rgba(255,255,255,.85);border:2px solid #333;border-radius:14px;padding:6px 12px;font-size:15px;box-shadow:2px 3px 0 #333}
+#intro{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-2deg);text-align:center;pointer-events:none;z-index:4;transition:opacity .8s;width:90%}
+#intro h1{font-size:clamp(28px,8vw,54px);margin:0 0 8px;font-weight:normal}
+#intro p{font-size:clamp(15px,4vw,20px);margin:4px;color:#666}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) scale(.8);opacity:0;transition:.3s;z-index:6;pointer-events:none;background:#fffbe0;border:2px solid #333;border-radius:12px;padding:8px 14px;box-shadow:2px 3px 0 #333;font-size:16px;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#bar{position:fixed;left:12px;bottom:14px;display:flex;gap:8px;z-index:5}
+button{font:inherit;font-size:15px;background:#fff;border:2px solid #333;border-radius:14px;padding:8px 12px;box-shadow:2px 3px 0 #333;cursor:pointer;color:#333}
+button:active{transform:translate(2px,3px);box-shadow:0 0 0 #333}
+</style></head><body>
+<canvas id="earth"></canvas>
+<canvas id="cloud"></canvas>
+<div id="hud"><div class="pill" id="sat">🛰️ PASS #1</div><div class="pill" id="pct">0% clear · 0/5 found</div></div>
+<div id="intro"><h1>…it's blank?</h1><p>Nope. The satellite just got a very cloudy day.</p><p>☁️ Rub the page to clear the clouds ☁️</p></div>
+<div id="toast"></div>
+<div id="bar"><button id="wind">💨 Wind</button><button id="next">🛰️ Next pass</button></div>
+<script>
+const E=document.getElementById('earth'),C=document.getElementById('cloud');
+const ex=E.getContext('2d'),cx=C.getContext('2d');
+let W,H,dpr,seed=1,pass=1,features=[],found=0,intro=true;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+function makeNoise(){const p=[],r=rng(seed*977);for(let i=0;i<512;i++)p[i]=r();
+ const h=(x,y)=>p[(((x*73856093)^(y*19349663))>>>0)%512];
+ const n=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+ return(x,y)=>{let s=0,a=.5,f=1;for(let i=0;i<5;i++){s+=n(x*f,y*f)*a;a*=.5;f*=2.03}return s/.97}}
+const names=['a smiley crop circle','a lost ship','a tiny lighthouse','a whale','an X marks the spot','a pink flamingo lake','a volcano'];
+function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+ for(const c of[E,C]){c.width=W*dpr;c.height=H*dpr}ex.setTransform(dpr,0,0,dpr,0,0);cx.setTransform(dpr,0,0,dpr,0,0);build()}
+function build(){R=rng(seed);const noise=makeNoise();
+ const s=3,w=Math.ceil(W/s),h=Math.ceil(H/s),img=ex.createImageData(w,h),d=img.data,sc=4/Math.max(w,h)*1.2;
+ const hm=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let e=noise(x*sc+seed*10,y*sc);
+  const dx=x/w-.5,dy=y/h-.5;e=e-.0+.15-(dx*dx+dy*dy)*.6;hm[y*w+x]=e;
+  const m=noise(x*sc*2+50,y*sc*2+50);let c;
+  if(e<.38)c=[20,60+e*120,130+e*120];else if(e<.45)c=[40,140,180];else if(e<.47)c=[230,215,160];
+  else if(e<.6)c=m>.5?[90,150,60]:[150,170,80];else if(e<.7)c=[50,100,45];else if(e<.78)c=[120,105,90];else c=[245,245,250];
+  const sh=(hm[y*w+x]-(x>0?hm[y*w+x-1]:e))*600;const i=(y*w+x)*4;
+  d[i]=c[0]+sh;d[i+1]=c[1]+sh;d[i+2]=c[2]+sh;d[i+3]=255}
+ const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(img,0,0);
+ ex.imageSmoothingEnabled=true;ex.drawImage(o,0,0,W,H);
+ // fields grid
+ ex.globalAlpha=.15;ex.strokeStyle='#fff';
+ for(let i=0;i<40;i++){const x=R()*W,y=R()*H,e=hm[Math.floor(y/s)*w+Math.floor(x/s)];if(e>.47&&e<.6){ex.strokeRect(x,y,10+R()*20,8+R()*16)}}
+ ex.globalAlpha=1;
+ // features
+ features=[];found=0;const pick=[...names].sort(()=>R()-.5).slice(0,5);
+ const land=(x,y)=>hm[Math.floor(y/s)*w+Math.floor(x/s)];
+ for(const n of pick){const water=/ship|whale/.test(n);let x,y,t=0;
+  do{x=30+R()*(W-60);y=80+R()*(H-170);t++}while(t<300&&(water?land(x,y)>.4:(land(x,y)<.48||land(x,y)>.7)));
+  features.push({n,x,y,f:false});drawF(n,x,y)}
+ drawClouds();updHud()}
+function drawF(n,x,y){const c=ex;c.save();c.translate(x,y);c.lineWidth=2;
+ if(n.includes('smiley')){c.strokeStyle='#e8d36a';c.beginPath();c.arc(0,0,16,0,7);c.stroke();c.fillStyle='#e8d36a';c.fillRect(-7,-6,3,4);c.fillRect(4,-6,3,4);c.beginPath();c.arc(0,2,9,.3,2.8);c.stroke()}
+ else if(n.includes('ship')){c.fillStyle='#ddd';c.fillRect(-8,-2,16,5);c.fillStyle='#c33';c.fillRect(-3,-5,6,3);c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(-9,0);c.lineTo(-24,-5);c.moveTo(-9,2);c.lineTo(-24,7);c.stroke()}
+ else if(n.includes('light')){c.fillStyle='#fff';c.fillRect(-3,-10,6,14);c.fillStyle='#d22';c.fillRect(-3,-6,6,3);c.fillStyle='rgba(255,240,120,.6)';c.beginPath();c.moveTo(0,-9);c.lineTo(30,-18);c.lineTo(30,0);c.fill()}
+ else if(n.includes('whale')){c.fillStyle='#345';c.beginPath();c.ellipse(0,0,13,6,0,0,7);c.fill();c.beginPath();c.moveTo(12,0);c.lineTo(19,-5);c.lineTo(19,5);c.fill();c.strokeStyle='#cef';c.beginPath();c.moveTo(-8,-6);c.lineTo(-10,-13);c.moveTo(-8,-6);c.lineTo(-5,-13);c.stroke()}
+ else if(n.startsWith('an X')){c.strokeStyle='#d22';c.lineWidth=4;c.beginPath();c.moveTo(-8,-8);c.lineTo(8,8);c.moveTo(8,-8);c.lineTo(-8,8);c.stroke()}
+ else if(n.includes('flamingo')){c.fillStyle='#f6a';c.beginPath();c.ellipse(0,0,14,9,.4,0,7);c.fill()}
+ else{c.fillStyle='#644';c.beginPath();c.moveTo(-16,8);c.lineTo(-4,-10);c.lineTo(4,-10);c.lineTo(16,8);c.fill();c.fillStyle='#f52';c.beginPath();c.arc(0,-10,5,0,7);c.fill();c.fillStyle='rgba(200,200,200,.6)';c.beginPath();c.arc(6,-20,6,0,7);c.arc(12,-28,8,0,7);c.fill()}
+ c.restore()}
+function drawClouds(){cx.globalCompositeOperation='source-over';cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
+ const r=rng(seed*31);for(let i=0;i<260;i++){const x=r()*W,y=r()*H,rad=20+r()*90;const g=cx.createRadialGradient(x,y,0,x,y,rad);
+  const v=228+r()*20|0;g.addColorStop(0,`rgba(${v},${v},${v+6},.35)`);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(x-rad,y-rad,rad*2,rad*2)}}
+function rub(x,y,rad=38){cx.globalCompositeOperation='destination-out';const g=cx.createRadialGradient(x,y,0,x,y,rad);
+ g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(.6,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rad,0,7);cx.fill();
+ if(intro){intro=false;document.getElementById('intro').style.opacity=0}}
+let last=null,dirty=false;
+C.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];rub(...last);dirty=true});
+addEventListener('pointermove',e=>{if(!last)return;const x=e.clientX,y=e.clientY,d=Math.hypot(x-last[0],y-last[1]),st=Math.max(1,d/10|0);
+ for(let i=1;i<=st;i++)rub(last[0]+(x-last[0])*i/st,last[1]+(y-last[1])*i/st);last=[x,y];dirty=true});
+addEventListener('pointerup',()=>last=null);addEventListener('pointercancel',()=>last=null);
+let pctV=0;
+function check(){if(!dirty)return;dirty=false;const d=cx.getImageData(0,0,C.width,C.height).data,cw=C.width;let t=0,c=0;
+ for(let i=3;i<d.length;i+=4*97){t++;if(d[i]<60)c++}pctV=Math.round(c/t*100);
+ for(const f of features){if(f.f)continue;const i=(Math.floor(f.y*dpr)*cw+Math.floor(f.x*dpr))*4+3;if(d[i]<70){f.f=true;found++;toast('📸 Spotted '+f.n+'!');}}
+ if(found===5&&!done){done=true;setTimeout(()=>toast('🌍 All 5 found! Mission complete — try Next pass'),1600)}updHud()}
+let done=false;
+function updHud(){document.getElementById('pct').textContent=`${pctV}% clear · ${found}/5 found`;document.getElementById('sat').textContent='🛰️ PASS #'+pass}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1500)}
+setInterval(check,300);
+document.getElementById('next').onclick=()=>{seed=Math.random()*1e9|0;pass++;done=false;pctV=0;build();toast('New orbit… still cloudy ☁️')};
+document.getElementById('wind').onclick=()=>{let n=0;const r=rng(Date.now());const iv=setInterval(()=>{for(let i=0;i<6;i++)rub(r()*W,r()*H,30+r()*30);dirty=true;if(++n>12)clearInterval(iv)},50);toast('💨 Whoosh!')};
+addEventListener('resize',()=>{clearTimeout(window.rz);window.rz=setTimeout(resize,200)});
+resize();
+</script><!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0105</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-opus-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 59 s · $0.176<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body></html>

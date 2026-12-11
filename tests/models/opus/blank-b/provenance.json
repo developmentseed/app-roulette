@@ -1,0 +1,51 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Blank Page: Cloudy Pass",
+  "identifier": "SAT-0105",
+  "aiGenerated": true,
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "description": "Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.",
+  "humanInput": {
+    "kind": "hand drawing on paper (photo, cropped)",
+    "author": null,
+    "sheet": "SAT-0105"
+  },
+  "prompt": {
+    "file": "prompt/AGENT.md",
+    "sha256": "bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e",
+    "sameForEveryone": true
+  },
+  "generator": {
+    "harness": "app-roulette/harness@1",
+    "model": "anthropic/claude-opus-5.5",
+    "servedModel": "anthropic/claude-opus-5.5",
+    "modelMaker": "Alibaba Cloud (Qwen)",
+    "apiProvider": "OpenRouter (API gateway, United States)"
+  },
+  "build": {
+    "date": "2026-12-11T15:38:31.630Z",
+    "seconds": 59,
+    "turns": 2,
+    "promptTokens": 11616,
+    "completionTokens": 6479,
+    "costUsd": 0.17604,
+    "humanEdits": "none (a fixed credit badge and security policy are added after generation)"
+  },
+  "publisher": {
+    "name": "Development Seed",
+    "url": "https://github.com/developmentseed/app-roulette"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "transparency": "https://developmentseed.org/app-roulette/transparency.html",
+  "files": {
+    "index.html": {
+      "sha256": "35d75b0c7e983f3aff3a257f5a56e2551e901464925c79ae1b318d5d28cf9e83",
+      "aiGenerated": true
+    },
+    "phone.png": {
+      "sha256": "6bc97025db38508732e1f596a9fc737ec1f7dc61df4b7ebd33d7677fa2cb2d3e",
+      "aiGenerated": true
+    }
+  }
+}

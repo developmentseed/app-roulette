@@ -1,0 +1,32 @@
+{
+  "model": "anthropic/claude-opus-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:36:36.582Z",
+  "turns": 1,
+  "usage": {
+    "prompt_tokens": 3203,
+    "completion_tokens": 4677,
+    "cost": 0.106352
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 7046
+        },
+        {
+          "name": "finish",
+          "args_chars": 921
+        }
+      ]
+    }
+  ],
+  "result": "The drawing came through as a completely blank white page, so I made the white the joke: \"100% Cloud Cover.\" The satellite only saw clouds, and that's the whole screen. I built it as one file, `index.html`, but never ran it, so it's untested on a phone or a laptop. You rub the clouds away with a finger or mouse to uncover a landscape the code draws itself, with sea, beaches, patchwork fields, forests and snowy peaks. A hidden object is somewhere in each scene, like a whale, a tractor, a crop circle or laundry. The clouds slowly creep back while you rub. A sketchy hand-drawn style display at the top shows the tile name, the pass number and a live cloud-cover percentage. Once you get cover under 15%, a \"Clear sky!\" card shows your time and what you found, and \"next pass 🛰️\" loads a new scene. There's no network use and no saved data, and the bottom-right corner is left free for the badge.",
+  "is_error": false,
+  "served_model": "anthropic/claude-opus-5.5",
+  "seconds": 44,
+  "built": true
+}

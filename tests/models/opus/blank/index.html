@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-opus-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"100% Cloud Cover","identifier":"SAT-0105","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0105"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-opus-5.5","servedModel":"anthropic/claude-opus-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:37:20.088Z","seconds":44,"turns":1,"promptTokens":3203,"completionTokens":4677,"costUsd":0.10635,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head--><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>100% Cloud Cover</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Comic Sans MS","Marker Felt","Segoe Print",cursive;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#555}
+#hud .box{background:rgba(255,255,255,.85);border:2px solid #444;border-radius:10px 14px 9px 12px;padding:6px 10px;font-size:15px;box-shadow:2px 3px 0 #444}
+#pct{font-size:24px;font-weight:bold;color:#222}
+#hint{position:fixed;left:0;right:0;top:44%;text-align:center;color:#999;font-size:20px;pointer-events:none;transition:opacity .6s;padding:0 20px}
+#hint b{display:block;font-size:30px;color:#777;margin-bottom:6px}
+#win{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) scale(0);transition:transform .3s cubic-bezier(.5,1.8,.5,1);background:#fff;border:3px solid #222;border-radius:14px 10px 16px 9px;padding:12px 18px;text-align:center;box-shadow:3px 4px 0 #222;max-width:80vw}
+#win.on{transform:translateX(-50%) scale(1)}
+#win button{font:inherit;font-size:18px;margin-top:8px;background:#ffd84a;border:2px solid #222;border-radius:9px;padding:6px 14px;cursor:pointer}
+</style></head><body>
+<canvas id="ground"></canvas><canvas id="cloud"></canvas>
+<div id="hud"><div class="box">🛰️ <span id="tile">TILE ?</span><br><small id="sat">pass 1</small></div><div class="box" style="text-align:right">cloud cover<br><span id="pct">100%</span></div></div>
+<div id="hint"><b>oh no. 100% cloud cover.</b>the satellite only saw white.<br>rub the clouds away with your finger ☁️👆</div>
+<div id="win"><div id="wt" style="font-size:20px">Clear sky!</div><div id="wd" style="font-size:14px;color:#555"></div><button id="next">next pass 🛰️</button></div>
+<script>
+const G=document.getElementById('ground'),C=document.getElementById('cloud'),g=G.getContext('2d'),c=C.getContext('2d');
+let W,H,dpr=Math.min(2,devicePixelRatio||1),pass=1,won=false,touched=false,t0=0;
+const names=['Lisbon Coast','Tagus Delta','Azores Ridge','Sahara Edge','Fjord 7B','Atoll Nobody Named','Mystery Valley','Cow Pasture HQ','Volcano Maybe','Secret Rice Terraces'];
+const finds=['a tiny boat 🚤','a lost tractor 🚜','a whale 🐋','someone\'s laundry 👕','a giant painted smiley 🙂','a herd of sheep 🐑','a ferris wheel 🎡','a crop circle 🛸'];
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function noiseGen(r){const N=64,v=[];for(let i=0;i<N*N;i++)v.push(r());const f=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,a=v[((yi&63)*N)+(xi&63)],b=v[((yi&63)*N)+((xi+1)&63)],c2=v[(((yi+1)&63)*N)+(xi&63)],d=v[(((yi+1)&63)*N)+((xi+1)&63)],u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf);return a+(b-a)*u+(c2-a)*w+(a-b-c2+d)*u*w};return(x,y)=>{let s=0,a=.5,fr=1;for(let o=0;o<5;o++){s+=a*f(x*fr,y*fr);a/=2;fr*=2}return s}}
+function drawGround(){
+  const r=rnd(pass*7919+12345),n=noiseGen(r),n2=noiseGen(r);
+  const s=4,w=Math.ceil(W/s),h=Math.ceil(H/s),img=g.createImageData(w,h),sea=.42+r()*.12,sc=.012+r()*.01;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let e=n(x*sc,y*sc),m=n2(x*sc*2,y*sc*2),col;
+    if(e<sea){const d=(sea-e)*4;col=[30-d*20,110-d*50,170-d*30];if(e>sea-.02)col=[90,180,200]}
+    else if(e<sea+.02)col=[230,215,160];
+    else if(e>.72)col=[245,245,245];
+    else if(e>.64)col=[130,115,100];
+    else{ // fields patchwork
+      const fx=Math.floor((x+m*30)/9),fy=Math.floor((y+m*20)/7),k=((fx*73856093)^(fy*19349663))>>>0;
+      const pal=[[95,140,60],[140,165,70],[185,170,90],[70,115,55],[160,130,80]];col=pal[k%5].slice();
+      if(m>.6){col=[40,90,45]}
+    }
+    const i=(y*w+x)*4;img.data[i]=col[0];img.data[i+1]=col[1];img.data[i+2]=col[2];img.data[i+3]=255}
+  const off=document.createElement('canvas');off.width=w;off.height=h;off.getContext('2d').putImageData(img,0,0);
+  g.imageSmoothingEnabled=true;g.drawImage(off,0,0,W,H);
+  // hidden thing
+  g.font=Math.round(W*.06+10)+'px serif';g.fillText(['🚤','🚜','🐋','👕','🙂','🐑','🎡','🛸'][pass%8],W*(.2+r()*.6),H*(.3+r()*.5));
+}
+function fillClouds(){
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const r=rnd(pass*31+7);for(let i=0;i<60;i++){c.fillStyle=`rgba(${225+r()*20|0},${228+r()*20|0},${235+r()*15|0},.35)`;c.beginPath();c.arc(r()*W,r()*H,20+r()*90,0,7);c.fill()}
+}
+function resize(){W=innerWidth;H=innerHeight;for(const k of[G,C]){k.width=W*dpr;k.height=H*dpr}g.setTransform(dpr,0,0,dpr,0,0);c.setTransform(dpr,0,0,dpr,0,0);drawGround();fillClouds();won=false}
+function newPass(){document.getElementById('tile').textContent='TILE '+(1000+pass*137%9000)+' · '+names[pass%names.length];document.getElementById('sat').textContent='pass '+pass;drawGround();fillClouds();won=false;document.getElementById('win').classList.remove('on');t0=performance.now()}
+let last=null;
+function rub(x,y){
+  const R=Math.max(28,Math.min(W,H)*.075);c.globalCompositeOperation='destination-out';
+  const pts=last?Math.ceil(Math.hypot(x-last[0],y-last[1])/(R/3)):1;
+  for(let i=1;i<=pts;i++){const px=last?last[0]+(x-last[0])*i/pts:x,py=last?last[1]+(y-last[1])*i/pts:y;
+    const gr=c.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(px,py,R,0,7);c.fill()}
+  last=[x,y];
+  if(!touched){touched=true;document.getElementById('hint').style.opacity=0}
+}
+C.addEventListener('pointerdown',e=>{last=null;rub(e.clientX,e.clientY);C.setPointerCapture(e.pointerId)});
+C.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')rub(e.clientX,e.clientY);else last=null});
+C.addEventListener('pointerup',()=>last=null);
+function cover(){const d=c.getImageData(0,0,C.width,C.height).data;let s=0,n=0,step=16*4*dpr|0;for(let i=3;i<d.length;i+=step){s+=d[i];n++}return s/n/255}
+let f=0;
+function loop(){
+  f++;
+  if(!won&&f%8==0){ // clouds creep back
+    c.globalCompositeOperation='source-over';c.fillStyle='rgba(255,255,255,.5)';
+    for(let i=0;i<2;i++){c.beginPath();c.arc(Math.random()*W,Math.random()*H,6+Math.random()*14,0,7);c.fill()}
+  }
+  if(f%15==0){const p=cover();document.getElementById('pct').textContent=Math.round(p*100)+'%';
+    if(!won&&p<.15&&touched){won=true;const s=((performance.now()-t0)/1000).toFixed(1);
+      document.getElementById('wd').innerHTML='Cleared in '+s+'s.<br>You spotted '+finds[pass%8]+'!';document.getElementById('win').classList.add('on')}}
+  requestAnimationFrame(loop)}
+document.getElementById('next').onclick=()=>{pass++;newPass()};
+addEventListener('resize',resize);resize();newPass();loop();
+</script><!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0105</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-opus-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 44 s · $0.106<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body></html>

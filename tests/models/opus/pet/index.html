@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-opus-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SATAGOTCHI","identifier":"SAT-0101","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing by @orbit-ola, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":"@orbit-ola","sheet":"SAT-0101"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-opus-5.5","servedModel":"anthropic/claude-opus-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:44:11.852Z","seconds":86,"turns":2,"promptTokens":13714,"completionTokens":9316,"costUsd":0.24118,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f4f1ea;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue","Segoe Print","Bradley Hand",cursive;color:#1b1b1b;overflow-x:hidden}
+body{background-image:radial-gradient(#0000000d 1px,transparent 1px);background-size:14px 14px}
+.wrap{max-width:420px;margin:0 auto;padding:14px 16px 70px}
+h1{font-size:40px;margin:4px 0 10px;letter-spacing:2px;transform:rotate(-2deg);font-weight:900}
+.screen{border:3px solid #1b1b1b;border-radius:6px 10px 5px 12px/10px 5px 12px 6px;background:#fffdf8;padding:14px;box-shadow:4px 5px 0 #1b1b1b22;position:relative;overflow:hidden}
+.hidden{display:none}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.bars{margin:6px 4px 14px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:19px}
+.bar span{width:72px}
+.track{flex:1;height:24px;border:2.5px solid #1b1b1b;border-radius:3px 6px 4px 5px;background:#fff;overflow:hidden}
+.fill{height:100%;transition:width .3s}
+#bat{background:#1e9048}#hap{background:#e0352b}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font-family:inherit;font-size:22px;background:#fff;border:3px solid;border-radius:4px 8px 3px 7px/7px 3px 8px 4px;padding:12px 6px;cursor:pointer;transform:rotate(-.6deg);transition:transform .1s;touch-action:manipulation;text-transform:none}
+button:active{transform:scale(.95) rotate(1deg)}
+.feed{color:#f08a00;border-color:#f08a00}
+.wipe{color:#1f55cc;border-color:#1f55cc;transform:rotate(.7deg)}
+.snap{grid-column:1/3;color:#d8261e;border-color:#d8261e;font-size:32px;padding:16px;letter-spacing:1px}
+.again{color:#16903f;border-color:#16903f;width:80%;display:block;margin:16px auto 6px;font-size:26px}
+.note{color:#d8261e;text-align:center;font-size:16px;margin:14px 0 0;min-height:22px}
+#msg{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:17px;color:#7a2fd0;pointer-events:none;transition:opacity .4s}
+.title2{font-size:30px;margin:4px 6px 12px;transform:rotate(-1.5deg)}
+canvas{width:100%;aspect-ratio:1;display:block;border:3px solid #1b1b1b;image-rendering:pixelated;image-rendering:crisp-edges;background:#cfe}
+.cap{text-align:center;font-size:18px;margin:12px 0 4px}
+.fact{color:#7a2fd0;font-size:17px;margin:12px 6px;line-height:1.35}
+.stamp{display:flex;justify-content:space-between;font-size:13px;color:#555;margin-top:6px}
+#lost{position:absolute;inset:0;background:#0b1030ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px;font-size:20px}
+#lost button{color:#ffd23a;border-color:#ffd23a;background:transparent;font-size:24px}
+.pop{position:absolute;font-size:28px;pointer-events:none;animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translateY(-60px) scale(1.4);opacity:0}}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SATAGOTCHI</h1>
+
+<!-- SCREEN 1 -->
+<div class="screen" id="home">
+  <div id="msg"></div>
+  <svg id="sky" viewBox="0 0 300 230">
+    <defs>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="7" stroke="#1f55cc" stroke-width="2"/>
+      </pattern>
+      <pattern id="hatchS" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4" stroke="#1f55cc" stroke-width="1.2"/>
+      </pattern>
+    </defs>
+    <g id="stars"></g>
+    <ellipse id="orbit" cx="150" cy="125" rx="135" ry="70" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-dasharray="8 6"/>
+    <g id="earth">
+      <circle cx="150" cy="125" r="68" fill="url(#hatch)" stroke="#1f55cc" stroke-width="4"/>
+      <text x="150" y="132" text-anchor="middle" fill="#16903f" font-size="22" font-family="inherit">earth</text>
+      <circle cx="122" cy="98" r="3.5" fill="#d8261e"/><text x="114" y="92" font-size="9" fill="#d8261e">lisbon</text>
+    </g>
+    <g id="sat" style="cursor:pointer">
+      <text id="itsme" x="0" y="-26" text-anchor="middle" fill="#d8261e" font-size="16" font-family="inherit">its me!!</text>
+      <line x1="-38" y1="0" x2="38" y2="0" stroke="#1b1b1b" stroke-width="3"/>
+      <rect x="-48" y="-9" width="24" height="18" fill="url(#hatchS)" stroke="#1f55cc" stroke-width="2.5"/>
+      <path d="M-48 -9 L-24 9 M-24 -9 L-48 9" stroke="#1f55cc" stroke-width="2"/>
+      <rect x="24" y="-9" width="24" height="18" fill="url(#hatchS)" stroke="#1f55cc" stroke-width="2.5"/>
+      <path d="M24 -9 L48 9 M48 -9 L24 9" stroke="#1f55cc" stroke-width="2"/>
+      <rect x="-17" y="-15" width="34" height="30" rx="3" fill="#f6c628" stroke="#1b1b1b" stroke-width="3"/>
+      <text id="face" x="0" y="6" text-anchor="middle" font-size="15" font-family="inherit" fill="#1b1b1b">^ ^</text>
+      <circle id="lens" cx="0" cy="18" r="4" fill="#9fd" stroke="#1b1b1b" stroke-width="2"/>
+      <g id="dirt"></g>
+    </g>
+  </svg>
+  <div class="bars">
+    <div class="bar"><span>battery</span><div class="track"><div class="fill" id="bat"></div></div></div>
+    <div class="bar"><span>happy</span><div class="track"><div class="fill" id="hap"></div></div></div>
+  </div>
+  <div class="btns">
+    <button class="feed" id="feedBtn">FEED SUN</button>
+    <button class="wipe" id="wipeBtn">WIPE LENS</button>
+    <button class="snap" id="snapBtn">SNAP LISBON!</button>
+  </div>
+  <div id="lost" class="hidden">
+    <div style="font-size:46px">🛰️ · · · ·</div>
+    <div>you ignored it...<br>it drifted off into space :(</div>
+    <button id="callBtn">whistle it back!</button>
+  </div>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen hidden" id="photo">
+  <div class="title2">your photo :)</div>
+  <canvas id="cv" width="240" height="240"></canvas>
+  <div class="stamp"><span id="st1"></span><span id="st2"></span></div>
+  <div class="cap">pixely is ok! its from space</div>
+  <div class="fact" id="fact"></div>
+  <button class="again" id="againBtn">again!</button>
+</div>
+
+<p class="note" id="note">if you ignore it, it drifts off into space :(</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let battery=70, happy=35, dirt=40, drift=0, idle=0, snaps=0, lost=false, t=0, angle=-0.6;
+const facts=[
+"Lisbon is one of the oldest cities in Western Europe — older than Rome!",
+"The 25 de Abril bridge is red like the Golden Gate… and was built by the same company.",
+"Lisbon sits on seven hills. Your satellite sees them as tiny bumps :)",
+"The Tagus estuary is so wide locals call it the 'Mar da Palha' — the Sea of Straw.",
+"Lisbon gets ~2800 hours of sun a year. Great for feeding satellites!",
+"The 1755 earthquake rebuilt downtown Baixa into a neat grid — you can spot it from orbit.",
+"Vasco da Gama bridge is ~12 km long, one of the longest in Europe.",
+"Tram 28 squeaks up hills so steep it could be a launch ramp.",
+"Monsanto park is the big green blob on the west — Lisbon's 'lungs'.",
+"Pastéis de Belém have been baked with a secret recipe since 1837."
+];
+// stars
+(function(){let g=$('stars'),s='';for(let i=0;i<30;i++){s+=`<circle cx="${Math.random()*300}" cy="${Math.random()*230}" r="${Math.random()*1.3+.3}" fill="#1b1b1b" opacity=".35"/>`}g.innerHTML=s})();
+
+function say(txt){const m=$('msg');m.textContent=txt;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1800)}
+function pop(ch,btn){const r=btn.getBoundingClientRect(),h=$('home').getBoundingClientRect();const e=document.createElement('div');e.className='pop';e.textContent=ch;e.style.left=(r.left-h.left+r.width/2-14+Math.random()*30-15)+'px';e.style.top=(r.top-h.top-10)+'px';$('home').appendChild(e);setTimeout(()=>e.remove(),1000)}
+function touch(){idle=0;drift=Math.max(0,drift-0.35)}
+const cl=v=>Math.max(0,Math.min(100,v));
+
+$('feedBtn').onclick=e=>{if(lost)return;touch();battery=cl(battery+22);happy=cl(happy+5);pop('☀️',e.currentTarget);say(battery>=100?'so full of sun!!':'nom nom photons')};
+$('wipeBtn').onclick=e=>{if(lost)return;touch();dirt=Math.max(0,dirt-30);happy=cl(happy+12);pop('🧽',e.currentTarget);say(dirt<5?'squeaky clean lens ✨':'hehe that tickles')};
+$('snapBtn').onclick=e=>{if(lost)return;touch();
+  if(battery<15){$('home').classList.add('shake');setTimeout(()=>$('home').classList.remove('shake'),400);say('too sleepy… feed me sun!');return}
+  battery=cl(battery-15);happy=cl(happy+20);dirt=Math.min(100,dirt+8);snaps++;
+  pop('📸',e.currentTarget);
+  $('sky').style.filter='brightness(3)';setTimeout(()=>{$('sky').style.filter='';showPhoto()},180);
+};
+$('againBtn').onclick=()=>{$('photo').classList.add('hidden');$('home').classList.remove('hidden');touch()};
+$('callBtn').onclick=()=>{lost=false;drift=0;idle=0;happy=40;battery=Math.max(battery,40);$('lost').classList.add('hidden');say('i\'m back!! missed u')};
+$('sat').addEventListener('click',()=>{if(lost)return;touch();happy=cl(happy+4);say(['beep boop!','its me!!','hi from 500 km up','*happy wobble*'][Math.random()*4|0])});
+
+function satPos(){
+  const k=1+drift*2.2, a=angle;
+  return {x:150+Math.cos(a)*135*k+drift*drift*120, y:125+Math.sin(a)*70*k-drift*drift*140};
+}
+function drawDirt(){
+  const n=Math.round(dirt/12);let s='';
+  for(let i=0;i<n;i++){const a=i*2.4,r=(i%3)*1.5;s+=`<circle cx="${Math.cos(a)*r}" cy="${18+Math.sin(a)*r}" r="1.4" fill="#6b4a2b"/>`}
+  $('dirt').innerHTML=s;
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;
+  if(!lost && !$('home').classList.contains('hidden')){
+    battery=cl(battery-dt*1.1);
+    happy=cl(happy-dt*(battery<15?2.6:1.3));
+    dirt=Math.min(100,dirt+dt*1.4);
+    idle+=dt;
+    if(idle>10||happy<=0) drift=Math.min(1,drift+dt*0.09);
+    if(drift>=1){lost=true;$('lost').classList.remove('hidden')}
+  }
+  angle+=dt*(0.25+battery/250);
+  const p=satPos(), wob=Math.sin(t*3)*(happy>50?8:3);
+  $('sat').setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(wob+drift*90).toFixed(1)}) scale(${(1-drift*.5).toFixed(2)})`);
+  $('face').textContent= happy>60?'^ ^': happy>30?'• •': happy>10?'; ;':'x x';
+  $('itsme').textContent= drift>.3?'help!!': battery<15?'zzz…': happy>60?'its me!!':'its me..';
+  $('earth').setAttribute('transform',`rotate(${(t*4)%360} 150 125)`);
+  $('bat').style.width=battery+'%';$('hap').style.width=happy+'%';
+  $('lens').setAttribute('fill',dirt>60?'#8a7a5a':dirt>30?'#bfd9c0':'#9fd');
+  if((t*10|0)%5===0)drawDirt();
+  $('note').textContent= drift>0.05&&!lost ? 'it\'s drifting off!! tap something!' : 'if you ignore it, it drifts off into space :(';
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- photo of Lisbon ----------
+function hash(x,y,s){let h=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return h-Math.floor(h)}
+function noise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function showPhoto(){
+  const cv=$('cv'),c=cv.getContext('2d'),W=240;
+  const sharp=1-dirt/100; const N=Math.round(10+sharp*38); const cs=W/N;
+  const seed=snaps*13.7, ox=(Math.random()-.5)*.08, oy=(Math.random()-.5)*.06;
+  const cloudy=battery<20?0.55:0.25;
+  c.clearRect(0,0,W,W);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const x=(i+.5)/N+ox, y=(j+.5)/N+oy;
+    const river=0.64+0.07*Math.sin(x*5.5+0.8)+0.02*noise(x*8,0,1);
+    const south=0.9+0.04*Math.sin(x*4)+(x<0.35?0.03:0);
+    let col;
+    if(x<0.06+0.03*Math.sin(y*6) && y>0.5) col='#1f55cc';          // atlantic
+    else if(y>river && y<south) col=(noise(x*20,y*20,2)>.7?'#3f72dd':'#2a5fd4'); // tagus
+    else if(y>=south) col=noise(x*9,y*9,3)>.5?'#b8a37a':'#8fae5a'; // almada
+    else{
+      const n=noise(x*7,y*7,4), n2=hash(i,j,seed);
+      if(x<0.28 && y<0.5 && n>.35) col=n2>.5?'#3c8a3a':'#4e9b45';  // monsanto
+      else if(n2>.62) col='#c8502e';            // roofs
+      else if(n2>.4) col='#e7d9bd';
+      else if(n2>.2) col='#d9c39b';
+      else col=n>.6?'#6aa74f':'#b9b2a4';
+    }
+    // bridges
+    const bx=0.32; if(Math.abs(x-bx)<0.6/N+0.004 && y>river-0.02 && y<south+0.01) col='#d8261e';
+    if(Math.abs((y-river)-(x-0.86)*-0.9)<0.012 && x>0.78 && y>river) col='#e8e8e8';
+    // clouds
+    const cn=noise(x*4+seed,y*4,9);
+    if(cn>1-cloudy*0.6) col=cn>1-cloudy*0.4?'#ffffff':'#eef2f6';
+    c.fillStyle=col;c.fillRect(Math.floor(i*cs),Math.floor(j*cs),Math.ceil(cs)+1,Math.ceil(cs)+1);
+  }
+  // sketchy river line like the drawing
+  c.strokeStyle='#1f55cc';c.lineWidth=5;c.lineCap='round';c.beginPath();
+  for(let k=0;k<=60;k++){const x=k/60;const y=0.64+0.07*Math.sin((x+ox)*5.5+0.8)-oy;k?c.lineTo(x*W,y*W):c.moveTo(x*W,y*W)}
+  c.globalAlpha=.55;c.stroke();c.globalAlpha=1;
+  // lens smudges
+  for(let k=0;k<dirt/8;k++){const g=c.createRadialGradient(0,0,0,0,0,20);c.save();c.translate(hash(k,1,seed)*W,hash(k,2,seed)*W);
+    g.addColorStop(0,'rgba(90,60,30,.45)');g.addColorStop(1,'rgba(90,60,30,0)');c.fillStyle=g;c.fillRect(-20,-20,40,40);c.restore()}
+  if(battery<20){c.fillStyle='rgba(0,0,40,.25)';c.fillRect(0,0,W,W)}
+  $('st1').textContent='snap #'+snaps+' · 38.72°N 9.14°W';
+  $('st2').textContent='lens '+Math.round(sharp*100)+'% clean';
+  $('fact').textContent='+ fun fact about lisbon: '+facts[(snaps-1)%facts.length];
+  $('home').classList.add('hidden');$('photo').classList.remove('hidden');
+}
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by @orbit-ola · SAT-0101</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-opus-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 86 s · $0.241<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

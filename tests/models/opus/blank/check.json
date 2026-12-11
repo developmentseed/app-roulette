@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-NnWURB",
+  "exists": true,
+  "bytes": 9502,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "100% Cloud Cover",
+  "labelVisible": true,
+  "agent": {
+    "turns": 1,
+    "cost_usd": 0.106352,
+    "models": [
+      "anthropic/claude-opus-5.5"
+    ],
+    "is_error": false,
+    "result": "The drawing came through as a completely blank white page, so I made the white the joke: \"100% Cloud Cover.\" The satellite only saw clouds, and that's the whole screen. I built it as one file, `index.html`, but never ran it, so it's untested on a phone or a laptop. You rub the clouds away with a finger or mouse to uncover a landscape the code draws itself, with sea, beaches, patchwork fields, forests and snowy peaks. A hidden object is somewhere in each scene, like a whale, a tractor, a crop circle or laundry. The clouds slowly creep back while you rub. A sketchy hand-drawn style display at th"
+  },
+  "seconds": 44,
+  "pass": true
+}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-opus-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"EO Dashboard","identifier":"SAT-0104","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0104"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-opus-5.5","servedModel":"anthropic/claude-opus-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:41:20.868Z","seconds":158,"turns":2,"promptTokens":18854,"completionTokens":17281,"costUsd":0.42104,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#222;--paper:#fdfcf7;--blue:#1f5fd1;--green:#1f9a4a}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
+ font-family:"Segoe Print","Chalkboard SE","Comic Sans MS","Comic Neue",cursive;}
+body{display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr 210px auto;
+ grid-template-areas:"head head" "side map" "side ts" "search .";gap:14px;padding:16px 18px 10px;height:100vh;height:100dvh}
+.sk{border:2.5px solid var(--ink);border-radius:255px 12px 225px 10px/10px 225px 12px 255px;background:#fff;box-shadow:2px 3px 0 rgba(0,0,0,.12)}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:8px 26px}
+header h1{margin:0;font-size:30px;letter-spacing:.5px}
+header h1 small{font-size:13px;color:#777;margin-left:8px}
+#login{background:none;border:none;font:inherit;font-size:17px;cursor:pointer;color:var(--ink);text-decoration:underline wavy #bbb}
+aside{grid-area:side;padding:16px 20px;overflow:auto}
+aside h2{margin:0 0 10px;font-size:24px;font-weight:normal}
+.layer{display:flex;align-items:center;gap:12px;font-size:20px;padding:9px 2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.box{width:26px;height:26px;border:2.5px solid var(--ink);border-radius:3px 6px 2px 5px;position:relative;flex:none;transform:rotate(-2deg)}
+.layer.on .box::after{content:"✓";position:absolute;left:2px;top:-12px;font-size:30px;font-weight:bold;color:var(--c)}
+.layer .hint{display:block;font-size:12px;color:#888}
+#score{margin-top:16px;font-size:14px;color:#555;line-height:1.5}
+#mapWrap{grid-area:map;position:relative;overflow:hidden;min-height:200px;padding:0}
+#map{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:6px;touch-action:none;cursor:crosshair}
+#bigMAP{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;color:var(--blue);font-style:italic;font-weight:bold;pointer-events:none;transition:opacity 1s;text-shadow:0 0 12px #fff}
+#place{position:absolute;top:12px;left:14px;background:#fffd;padding:3px 10px;border-radius:8px;border:2px solid var(--ink);font-size:15px;pointer-events:none}
+#legend{position:absolute;top:12px;right:14px;background:#fffd;padding:4px 8px;border-radius:8px;border:2px solid var(--ink);font-size:12px;pointer-events:none;max-width:45%}
+#legend:empty{display:none}
+#legend i{display:inline-block;width:10px;height:10px;margin:0 4px 0 6px;border:1px solid #333;vertical-align:middle}
+#readout{position:absolute;bottom:12px;left:14px;background:#fffd;padding:3px 10px;border-radius:8px;border:2px solid var(--ink);font-size:14px;pointer-events:none}
+#tsWrap{grid-area:ts;position:relative;padding:0}
+#tsTitle{position:absolute;top:8px;left:58px;font-size:16px;pointer-events:none}
+#ts{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:ew-resize}
+#play{position:absolute;left:10px;top:6px;width:40px;height:34px;font-size:18px;background:#fff;border:2.5px solid var(--ink);border-radius:12px 4px 10px 5px;cursor:pointer;z-index:2}
+#searchRow{grid-area:search;position:relative}
+#search{width:100%;font:inherit;font-size:19px;border:none;border-bottom:2px dashed #999;background:transparent;padding:6px 4px;color:#333;outline:none}
+#search::placeholder{color:#888}
+#sugg{position:absolute;bottom:100%;left:0;right:0;display:none;flex-wrap:wrap;gap:6px;padding:6px 0}
+#searchRow:focus-within #sugg{display:flex}
+#sugg button{font:inherit;font-size:13px;background:#fff;border:2px solid var(--ink);border-radius:10px 4px 9px 5px;padding:2px 8px;cursor:pointer}
+#modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:9}
+#modal .sk{padding:22px 26px;max-width:340px;text-align:center;font-size:17px}
+#modal button{font:inherit;margin-top:12px;padding:4px 16px;background:#fff;border:2.5px solid var(--ink);border-radius:12px 4px 10px 5px;cursor:pointer}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#222;color:#fff;padding:6px 14px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8}
+@media (max-width:760px){
+ body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr 165px auto;grid-template-areas:"head" "side" "map" "ts" "search";gap:9px;padding:10px 10px 8px}
+ header{padding:6px 14px} header h1{font-size:23px} header h1 small{display:none}
+ aside{padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;overflow:visible}
+ aside h2{font-size:18px;margin:0 4px 0 0;width:100%}
+ .layer{font-size:16px;padding:3px 0;gap:7px} .layer .hint{display:none}
+ .box{width:21px;height:21px} .layer.on .box::after{font-size:24px;top:-10px}
+ #score{display:none}
+ #bigMAP{font-size:52px}
+ #searchRow{width:68%}
+ #legend{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="sk"><h1>EO Dashboard <small>🛰️ live-ish from orbit</small></h1><button id="login">login</button></header>
+
+<aside class="sk">
+ <h2>Layers</h2>
+ <div class="layer" data-l="ndvi" style="--c:#1f9a4a"><span class="box"></span><span>NDVI<span class="hint">how green is it?</span></span></div>
+ <div class="layer" data-l="fires" style="--c:#e2421b"><span class="box"></span><span>Fires<span class="hint">tap 🔥 to drop water</span></span></div>
+ <div class="layer" data-l="floods" style="--c:#1f8fd1"><span class="box"></span><span>Floods<span class="hint">watch the slider</span></span></div>
+ <div class="layer" data-l="land" style="--c:#8a4fc4"><span class="box"></span><span>Land cover<span class="hint">what is what</span></span></div>
+ <div id="score"></div>
+</aside>
+
+<div id="mapWrap" class="sk">
+ <canvas id="map"></canvas>
+ <div id="bigMAP">MAP</div>
+ <div id="place"></div>
+ <div id="legend"></div>
+ <div id="readout">tap the map to drop a pin 📍</div>
+</div>
+
+<div id="tsWrap" class="sk">
+ <button id="play" aria-label="play">▶</button>
+ <div id="tsTitle">time series</div>
+ <canvas id="ts"></canvas>
+</div>
+
+<div id="searchRow">
+ <div id="sugg"></div>
+ <input id="search" placeholder="search location..." autocomplete="off" enterkeyhint="search">
+</div>
+
+<div id="modal"><div class="sk" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const mapC=$('#map'),mctx=mapC.getContext('2d');
+const tsC=$('#ts'),tctx=tsC.getContext('2d');
+const MONTHS=36,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthName=t=>MN[t%12]+' '+(2025+Math.floor(t/12));
+const layers={ndvi:true,fires:false,floods:false,land:false};
+let seed=1,W=180,H=110,elev,moist,cls,fires=[],floods=[],drought,place='Lisbon',lat=38.7,lon=-9.1;
+let t=6,pin=null,scan=0,scanStart=0,playing=false,fxs=[],out=0,missed=0;
+const off=document.createElement('canvas'),octx=off.getContext('2d');let img;
+
+function hstr(s){let h=2166136261;for(const c of s.toLowerCase().trim())h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hn(x,y,s){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,982451653);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function noise(x,y,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+ const a=hn(ix,iy,s),b=hn(ix+1,iy,s),c=hn(ix,iy+1,s),d=hn(ix+1,iy+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s){let v=0,a=.5,f=1;for(let o=0;o<5;o++){v+=a*noise(x*f,y*f,s+o*17);a*=.5;f*=2}return v/.97}
+
+const CL=[{n:'Water',c:[40,90,170],nd:-.2,a:0},{n:'Beach',c:[222,204,150],nd:.05,a:.02},{n:'Grassland',c:[150,178,92],nd:.45,a:.25},
+ {n:'Forest',c:[58,104,52],nd:.78,a:.08},{n:'Cropland',c:[190,180,82],nd:.5,a:.38},{n:'Urban',c:[150,148,150],nd:.14,a:.03},
+ {n:'Bare',c:[170,140,104],nd:.12,a:.04},{n:'Snow',c:[244,246,250],nd:-.05,a:.02}];
+const LC=[[30,80,200],[255,230,120],[170,220,90],[20,120,50],[240,170,40],[220,40,60],[160,110,80],[255,255,255]];
+
+function buildScene(name){
+ place=name;seed=hstr(name)||7;const r=rng(seed);
+ const special=name.toLowerCase().trim();
+ const bias=special==='null island'?-.25:special==='atlantis'?-.05:(r()*.16-.08);
+ lat=special==='null island'?0:(r()*140-70);lon=special==='null island'?0:(r()*360-180);
+ if(special==='lisbon'){lat=38.72;lon=-9.14}
+ const rect=mapC.getBoundingClientRect();const asp=Math.max(.4,Math.min(2.2,rect.height/Math.max(1,rect.width)));
+ W=Math.round(rect.width<500?120:180);H=Math.max(40,Math.round(W*asp));
+ off.width=W;off.height=H;img=octx.createImageData(W,H);
+ elev=new Float32Array(W*H);moist=new Float32Array(W*H);cls=new Uint8Array(W*H);
+ const sc=4,cx=.5+(r()-.5)*.2,cy=.5+(r()-.5)*.2;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const nx=x/W,ny=y/W,i=y*W+x;const dx=x/W-cx,dy=(y/H-cy)*H/W*1.0;
+  const d=Math.sqrt(dx*dx*2.2+dy*dy*2.2);
+  let e=fbm(nx*sc,ny*sc,seed)-.45*d-.2+bias;
+  const m=fbm(nx*3+9,ny*3+9,seed+101);elev[i]=e;moist[i]=m;
+  let c;if(e<0)c=0;else if(e<.022)c=1;else if(e>.3)c=7;else if(e>.21)c=6;else{
+   const u=fbm(nx*7,ny*7,seed+303);const cr=noise(nx*22,ny*22,seed+505);
+   if(u>.68&&e<.12)c=5;else if(m>.56)c=3;else if(m<.37)c=6;else if(cr>.55)c=4;else c=2}
+  cls[i]=c}
+ fires=[];let tries=0;
+ while(fires.length<16&&tries<3000){tries++;const x=Math.floor(r()*W),y=Math.floor(r()*H),c=cls[y*W+x];
+  if((c===2||c===3||c===6)&&moist[y*W+x]<.55){fires.push({x,y,s:Math.floor(r()*(MONTHS-2)),d:2+Math.floor(r()*3),rad:3+r()*4,out:false,ph:r()*6})}}
+ floods=[];const nf=special==='atlantis'?5:3;for(let k=0;k<nf;k++)floods.push({m:r()*MONTHS,g:(.02+r()*.06)*(special==='atlantis'?2:1)});
+ drought={m:6+r()*24,g:.12+r()*.15};
+ pin=null;out=0;missed=0;fxs=[];scan=0;scanStart=performance.now();
+ $('#place').textContent='📍 '+name+' · '+fmtLL();
+ $('#readout').textContent='tap the map to drop a pin 📍';
+ resizeCanvases();updScore();
+}
+function fmtLL(la=lat,lo=lon){return Math.abs(la).toFixed(1)+'°'+(la>=0?'N':'S')+' '+Math.abs(lo).toFixed(1)+'°'+(lo>=0?'E':'W')}
+
+function floodLevel(tt){let l=0;for(const f of floods)l+=f.g*Math.exp(-((tt-f.m)**2)/2.5);return l}
+function fireActive(f,tt){return !f.out&&tt>=f.s&&tt<f.s+f.d}
+function scarAt(x,y,tt){let s=0;for(const f of fires){if(tt<f.s)continue;const dd=Math.hypot(x-f.x,y-f.y);if(dd>f.rad)continue;
+ const end=f.out?f.outT:f.s+f.d;const sev=f.out?Math.min(1,(f.outT-f.s+.5)/f.d)*.5:1;
+ const rec=tt<end?Math.min(1,(tt-f.s+1)/f.d):Math.exp(-(tt-end)/9);s=Math.max(s,.55*sev*rec*(1-dd/f.rad*.6))}return s}
+function ndviAt(i,tt,scar=true){const c=cls[i],k=CL[c];let v=k.nd+k.a*Math.sin(2*Math.PI*(tt-3+(c===4?1.5:0))/12)+(moist[i]-.5)*.3;
+ if(c===2||c===4)v-=drought.g*Math.exp(-((tt-drought.m)**2)/6);
+ if(c===0)v=-.2;if(scar&&c!==0){v-=scarAt(i%W,(i/W)|0,tt)}
+ const fl=floodLevel(tt);if(c!==0&&elev[i]<fl)v=-.1;return Math.max(-.2,Math.min(.92,v))}
+function ndviCol(v){const st=[[-.2,[40,60,110]],[0,[140,90,45]],[.2,[232,217,138]],[.5,[150,210,100]],[.9,[15,110,40]]];
+ for(let k=1;k<st.length;k++)if(v<=st[k][0]){const a=st[k-1],b=st[k],f=(v-a[0])/(b[0]-a[0]);return a[1].map((c,j)=>c+(b[1][j]-c)*f)}return st[st.length-1][1]}
+
+function renderOff(){const d=img.data,fl=floodLevel(t),season=Math.sin(2*Math.PI*(t-3)/12);
+ // scar map once per frame
+ const scar=new Float32Array(W*H);for(const f of fires){if(t<f.s)continue;const R=Math.ceil(f.rad);
+  for(let y=Math.max(0,f.y-R);y<=Math.min(H-1,f.y+R);y++)for(let x=Math.max(0,f.x-R);x<=Math.min(W-1,f.x+R);x++){const i=y*W+x;if(cls[i])scar[i]=Math.max(scar[i],0)}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,c=cls[i],e=elev[i];let col;
+  const sh=(x>0&&y>0&&c)?Math.max(.7,Math.min(1.3,1+(e-elev[i-W-1])*14)):1;
+  if(layers.ndvi&&c){col=ndviCol(ndviAt(i,t,true))}
+  else if(layers.land){col=LC[c]}
+  else if(c===0){const dp=Math.min(1,-e*6);col=[60-25*dp,120-40*dp,190-25*dp]}
+  else{col=CL[c].c.slice();if(c===2||c===4){col[0]+=season*-18+ (c===4?20:0)*(-season);col[1]+=season*14}
+   if(c===3)col[1]+=season*8;if(c===4&&((x+y)>>2)%2)col=col.map(v=>v*.88);
+   const s=scarAt(x,y,t);if(s>0){col=col.map((v,j)=>v*(1-s)+[60,45,40][j]*s)}}
+  if(layers.floods&&c&&e<fl){const a=.75;col=col.map((v,j)=>v*(1-a)+[70,180,240][j]*a)}
+  const o=i*4;const m=(layers.land||layers.ndvi&&c)?1:sh;d[o]=col[0]*m;d[o+1]=col[1]*m;d[o+2]=col[2]*m;d[o+3]=255}
+ octx.putImageData(img,0,0)}
+
+let dpr=1,cw=0,ch=0;
+function resizeCanvases(){dpr=Math.min(2,window.devicePixelRatio||1);
+ const r=mapC.getBoundingClientRect();cw=r.width;ch=r.height;mapC.width=cw*dpr;mapC.height=ch*dpr;
+ const q=tsC.getBoundingClientRect();tsC.width=q.width*dpr;tsC.height=q.height*dpr;dirty=true}
+let dirty=true;
+function drawMap(now){
+ if(dirty){renderOff();dirty=false}
+ const ctx=mctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
+ ctx.fillStyle='#f4f1e6';ctx.fillRect(0,0,cw,ch);
+ scan=Math.min(1,(now-scanStart)/1400);const sy=scan*ch;
+ ctx.save();ctx.beginPath();ctx.rect(0,0,cw,sy);ctx.clip();ctx.drawImage(off,0,0,cw,ch);
+ const sx=cw/W,syy=ch/H;
+ if(layers.fires){ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const f of fires){if(!fireActive(f,t))continue;const px=(f.x+.5)*sx,py=(f.y+.5)*syy;
+   const g=ctx.createRadialGradient(px,py,0,px,py,f.rad*sx*1.3);g.addColorStop(0,'rgba(255,120,0,.55)');g.addColorStop(1,'rgba(255,60,0,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,f.rad*sx*1.3,0,7);ctx.fill();
+   const b=1+.12*Math.sin(now/120+f.ph);ctx.font=(22*b)+'px sans-serif';ctx.fillText('🔥',px,py-3)}}
+ if(pin){const px=(pin.x+.5)*sx,py=(pin.y+.5)*syy;ctx.font='26px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('📍',px,py+4)}
+ ctx.restore();
+ // hatch unscanned
+ if(scan<1){ctx.strokeStyle='#ccc';ctx.lineWidth=1;ctx.beginPath();for(let k=-ch;k<cw;k+=14){ctx.moveTo(k,ch);ctx.lineTo(k+ch,0)}ctx.save();ctx.beginPath();ctx.rect(0,sy,cw,ch-sy);ctx.clip();ctx.stroke();ctx.restore();ctx.restore?.();
+  ctx.strokeStyle='rgba(31,95,209,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(cw,sy);ctx.stroke();
+  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🛰️',cw*(.15+.7*scan),sy-20)}
+ // fx
+ fxs=fxs.filter(p=>now-p.t0<900);for(const p of fxs){const k=(now-p.t0)/900;ctx.globalAlpha=1-k;ctx.font=(18+20*k)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillText(p.e,p.x+p.dx*k*40,p.y+p.dy*k*40-10*k);ctx.globalAlpha=1}
+}
+
+function drawTS(){const ctx=tctx;const w=tsC.width/dpr,h=tsC.height/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const L=22,R=w-30,T=46,B=h-24;const X=m=>L+(R-L)*m/(MONTHS-1),Y=v=>B-(B-T)*(v+.2)/1.15;
+ let idx=pin?pin.y*W+pin.x:-1;
+ const series=[];for(let m=0;m<MONTHS;m++){let v;if(idx>=0)v=ndviAt(idx,m);else{let s=0,n=0;for(let i=0;i<W*H;i+=7){if(cls[i]){s+=ndviAt(i,m,false);n++}}v=n?s/n:0}series.push(v)}
+ // year ticks
+ ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.fillStyle='#888';ctx.font='11px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='left';
+ for(let yr=0;yr<3;yr++){const x=X(yr*12);ctx.beginPath();ctx.moveTo(x,T-6);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(2025+yr,x+3,B+15)}
+ if(layers.floods){ctx.fillStyle='rgba(31,143,209,.18)';ctx.beginPath();ctx.moveTo(X(0),B);for(let m=0;m<=MONTHS-1;m+=.25)ctx.lineTo(X(m),B-Math.min(1,floodLevel(m)*7)*(B-T)*.7);ctx.lineTo(X(MONTHS-1),B);ctx.fill()}
+ if(layers.fires){ctx.font='13px sans-serif';ctx.textAlign='center';for(let m=0;m<MONTHS;m++){const n=fires.filter(f=>fireActive(f,m)).length;for(let k=0;k<Math.min(n,3);k++)ctx.fillText('🔥',X(m),B-4-k*12)}}
+ // green line, sketchy double stroke
+ const smooth=(off)=>{ctx.beginPath();for(let m=0;m<MONTHS;m++){const x=X(m),y=Y(series[m])+off*Math.sin(m*1.7);
+  if(m===0)ctx.moveTo(x,y);else{const px=X(m-1),py=Y(series[m-1])+off*Math.sin((m-1)*1.7);ctx.bezierCurveTo((px+x)/2,py,(px+x)/2,y,x,y)}}ctx.stroke()};
+ ctx.strokeStyle='#1f9a4a';ctx.lineCap='round';ctx.lineWidth=4;smooth(0);ctx.lineWidth=1.5;smooth(1.6);
+ // cursor
+ const cx=X(t);ctx.strokeStyle='#222';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,T-8);ctx.lineTo(cx,B);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,Y(series[t]),7,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#222';ctx.font='bold 13px '+getComputedStyle(document.body).fontFamily;ctx.textAlign=cx>w-90?'right':'left';
+ ctx.fillText(monthName(t)+'  NDVI '+series[t].toFixed(2),cx+(cx>w-90?-10:10),T-12+ (cx<190?18:0));
+ $('#tsTitle').textContent='time series — NDVI '+(pin?'@ 📍':'(whole scene)');
+ tsGeom={L,R};
+}
+let tsGeom={L:0,R:1};
+
+function updReadout(){if(!pin)return;const i=pin.y*W+pin.x,c=cls[i];let s=CL[c].n+' · NDVI '+ndviAt(i,t).toFixed(2);
+ if(c&&elev[i]<floodLevel(t))s+=' · 🌊 flooded!';if(scarAt(pin.x,pin.y,t)>.15)s+=' · burn scar';$('#readout').textContent='📍 '+s}
+function updScore(){$('#score').innerHTML='🧯 fires put out: <b>'+out+'</b><br>🔥 fires on the loose: <b>'+fires.filter(f=>fireActive(f,t)).length+'</b><br>🗓️ '+monthName(t)}
+function legend(){let h='';if(layers.ndvi)h+='NDVI <i style="background:#8c5a2b"></i>bare<i style="background:#96d264"></i><i style="background:#0f6e28"></i>lush';
+ else if(layers.land)h+=CL.map((c,k)=>'<i style="background:rgb('+LC[k]+')"></i>'+c.n).join(' ');
+ if(layers.floods)h+=(h?'<br>':'')+'<i style="background:#46b4f0"></i>flood water';
+ if(layers.fires)h+=(h?'<br>':'')+'🔥 active fire (tap!)';$('#legend').innerHTML=h}
+function setT(n){n=Math.max(0,Math.min(MONTHS-1,n));if(n!==t){t=n;dirty=true;updReadout();updScore();
+ if(layers.fires&&fires.some(f=>f.s===t&&!f.out))toast('🔥 new fire spotted!')}}
+
+let toastT;function toast(s){const e=$('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1400)}
+
+document.querySelectorAll('.layer').forEach(el=>{const l=el.dataset.l;el.classList.toggle('on',layers[l]);
+ el.onclick=()=>{layers[l]=!layers[l];if(l==='land'&&layers.land&&layers.ndvi){layers.ndvi=false}if(l==='ndvi'&&layers.ndvi&&layers.land){layers.land=false}
+  document.querySelectorAll('.layer').forEach(e=>e.classList.toggle('on',layers[e.dataset.l]));dirty=true;legend();
+  if(l==='fires'&&layers.fires){const n=fires.filter(f=>fireActive(f,t)).length;toast(n?n+' fires burning — tap them!':'no fires this month, press ▶')}
+  if(l==='floods'&&layers.floods)toast('🌊 press ▶ and watch the water');}});
+
+mapC.addEventListener('pointerdown',e=>{const r=mapC.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;$('#bigMAP').style.opacity=0;
+ const sx=cw/W,sy=ch/H;
+ if(layers.fires){let best=null,bd=28;for(const f of fires){if(!fireActive(f,t))continue;const d=Math.hypot((f.x+.5)*sx-px,(f.y+.5)*sy-py);if(d<bd){bd=d;best=f}}
+  if(best){best.out=true;best.outT=t;out++;dirty=true;const now=performance.now();
+   for(let k=0;k<6;k++){const a=k/6*6.28;fxs.push({x:px,y:py,dx:Math.cos(a),dy:Math.sin(a),e:'💧',t0:now})}fxs.push({x:px,y:py,dx:0,dy:-1,e:'💨',t0:now});
+   const left=fires.filter(f=>fireActive(f,t)).length;toast(left?'💦 splash! '+left+' to go':'🎉 all clear for '+monthName(t));updScore();updReadout();return}}
+ pin={x:Math.max(0,Math.min(W-1,Math.floor(px/sx))),y:Math.max(0,Math.min(H-1,Math.floor(py/sy)))};updReadout();
+ $('#place').textContent='📍 '+place+' · '+fmtLL(lat+(.5-pin.y/H)*2,lon+(pin.x/W-.5)*3)});
+
+let dragging=false;function tsPick(e){const r=tsC.getBoundingClientRect();const x=e.clientX-r.left;setT(Math.round((x-tsGeom.L)/(tsGeom.R-tsGeom.L)*(MONTHS-1)))}
+tsC.addEventListener('pointerdown',e=>{dragging=true;tsC.setPointerCapture(e.pointerId);tsPick(e);stopPlay()});
+tsC.addEventListener('pointermove',e=>{if(dragging)tsPick(e)});tsC.addEventListener('pointerup',()=>dragging=false);
+
+let playT;function stopPlay(){playing=false;clearInterval(playT);$('#play').textContent='▶'}
+$('#play').onclick=()=>{if(playing)return stopPlay();playing=true;$('#play').textContent='⏸';$('#bigMAP').style.opacity=0;
+ if(t>=MONTHS-1)setT(0);playT=setInterval(()=>{if(t>=MONTHS-1)return stopPlay();setT(t+1)},450)};
+
+const presets=['Lisbon','Atlantis','Null Island','Azores','Sahara','Amazon','Reykjavik','My backyard'];
+$('#sugg').innerHTML=presets.map(p=>'<button type="button">'+p+'</button>').join('');
+$('#sugg').addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'){e.preventDefault();go(e.target.textContent)}});
+$('#search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())go(e.target.value.trim())});
+function go(n){$('#search').value='';$('#search').blur();stopPlay();buildScene(n);toast('🛰️ tasking satellite over '+n+'…');$('#bigMAP').style.opacity=0}
+
+const callsigns=['SAT-'+Math.floor(100+Math.random()*900),'Orbit Otter','Pixel Pigeon','Captain Swath'];
+$('#login').onclick=()=>{const cs=callsigns[Math.floor(Math.random()*callsigns.length)];
+ $('#modalBox').innerHTML='<div style="font-size:40px">🛰️</div><b>Login?</b> Up in orbit nobody needs a password.<br><br>You are now cleared as <b>'+cs+'</b>.<br><small style="color:#888">(nothing stored, nothing sent — promise)</small><br><button>Back to the map</button>';
+ $('#modal').style.display='flex';$('#login').textContent='👋 '+cs};
+$('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.tagName==='BUTTON')$('#modal').style.display='none'};
+
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const p=place;const ps=pin;buildScene(p);scan=1;scanStart=-1e9},200)});
+function loop(now){drawMap(now);drawTS();requestAnimationFrame(loop)}
+buildScene('Lisbon');legend();updScore();
+setTimeout(()=>$('#bigMAP').style.opacity=.0,2600);
+requestAnimationFrame(loop);
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0104</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-opus-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 158 s · $0.421<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>
