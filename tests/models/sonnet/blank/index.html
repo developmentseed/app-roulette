@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-sonnet-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Blank Orbit","identifier":"SAT-0105","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0105"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-sonnet-5.5","servedModel":"anthropic/claude-sonnet-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:37:24.466Z","seconds":44,"turns":2,"promptTokens":10990,"completionTokens":6055,"costUsd":0.08253,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head--><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Blank Orbit</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1530;font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#paper{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:12px 16px;pointer-events:none;color:#223;text-align:center}
+#top h1{margin:0;font-size:22px;letter-spacing:1px}
+#top p{margin:2px 0 0;font-size:14px;opacity:.7}
+#bar{position:absolute;left:10px;bottom:10px;width:calc(100% - 100px);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;border:3px solid #223;border-radius:14px;background:#fff;padding:8px 12px;color:#223;box-shadow:3px 3px 0 #223;cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #223}
+button.pen{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px}
+button.pen.on{outline:4px solid #ffcf33}
+#go{background:#ffcf33;font-weight:bold}
+#res{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#0b1530ee;color:#dff;border:3px solid #7ef;border-radius:16px;padding:12px 16px;width:min(92%,380px);display:none;font-size:15px;line-height:1.4;pointer-events:none}
+#res b{color:#ffcf33}
+#res .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}
+</style></head><body>
+<canvas id="paper"></canvas>
+<div id="top"><h1>🛰️ BLANK ORBIT</h1><p id="hint">The page was empty, so draw the Earth yourself. Then let the satellite look.</p></div>
+<div id="res"></div>
+<div id="bar">
+<div class="row" id="pens"></div>
+<div class="row"><button id="go">📡 SCAN!</button><button id="clr">🧽 New paper</button></div>
+</div>
+<script>
+const cv=document.getElementById('paper'),ctx=cv.getContext('2d');
+const ink=document.createElement('canvas'),ic=ink.getContext('2d');
+let W,H,D;
+const PENS=[
+ {n:'Ocean',e:'🌊',c:[30,110,220],s:'#1e6edc',tile:['#1b5fc0','#2272d6','#1a56ae']},
+ {n:'Forest',e:'🌲',c:[40,160,60],s:'#28a03c',tile:['#237a35','#2d9640','#1c6a2c']},
+ {n:'Desert',e:'🏜️',c:[225,170,60],s:'#e1aa3c',tile:['#d9a64a','#e5b865','#c8933a']},
+ {n:'City',e:'🏙️',c:[120,120,130],s:'#787882',tile:['#8a8a96','#6c6c78','#f0b050']}];
+let pen=0,drawing=false,last=null,mode='draw',scanY=0,t0=0,cells=null,stats=null,hasInk=false;
+const CS=14;
+function resize(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ const old=document.createElement('canvas');old.width=ink.width;old.height=ink.height;old.getContext('2d').drawImage(ink,0,0);
+ cv.width=ink.width=W*D;cv.height=ink.height=H*D;
+ ic.drawImage(old,0,0);
+}
+addEventListener('resize',()=>{if(mode==='draw')resize()});
+resize();
+const pe=document.getElementById('pens');
+PENS.forEach((p,i)=>{const b=document.createElement('button');b.className='pen'+(i?'':' on');b.style.background=p.s;b.textContent=p.e;b.title=p.n;
+ b.onclick=()=>{pen=i;[...pe.children].forEach((x,j)=>x.classList.toggle('on',j==i))};pe.appendChild(b)});
+function pos(e){return[e.clientX*D,e.clientY*D]}
+cv.addEventListener('pointerdown',e=>{if(mode!=='draw')return;drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);stroke(last,last)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);stroke(last,p);last=p});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drawing=false));
+function stroke(a,b){hasInk=true;ic.strokeStyle=PENS[pen].s;ic.fillStyle=PENS[pen].s;ic.lineWidth=18*D;ic.lineCap=ic.lineJoin='round';
+ ic.beginPath();ic.moveTo(a[0],a[1]);ic.lineTo(b[0],b[1]);ic.stroke();}
+function hash(x,y){let h=x*374761393+y*668265263;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295}
+document.getElementById('clr').onclick=()=>{mode='draw';ic.clearRect(0,0,ink.width,ink.height);hasInk=false;res.style.display='none';hint.textContent='Fresh blank paper. Suspiciously blank.';cells=null};
+const res=document.getElementById('res'),hint=document.getElementById('hint');
+document.getElementById('go').onclick=()=>{
+ if(mode==='scan')return;
+ if(!hasInk){hint.textContent='Nothing to scan... that is 100% clouds. Draw something!';}
+ const cs=CS*D,cols=Math.ceil(cv.width/cs),rows=Math.ceil(cv.height/cs);
+ const data=ic.getImageData(0,0,ink.width,ink.height).data;
+ cells=[];const cnt=[0,0,0,0,0];
+ for(let r=0;r<rows;r++){cells[r]=[];for(let c=0;c<cols;c++){
+  const votes=[0,0,0,0];let n=0,tot=0;
+  for(let y=r*cs;y<Math.min((r+1)*cs,ink.height);y+=3)for(let x=c*cs;x<Math.min((c+1)*cs,ink.width);x+=3){
+   tot++;const i=(Math.floor(y)*ink.width+Math.floor(x))*4;
+   if(data[i+3]>128){n++;let bi=0,bd=1e9;PENS.forEach((p,k)=>{const d=(p.c[0]-data[i])**2+(p.c[1]-data[i+1])**2+(p.c[2]-data[i+2])**2;if(d<bd){bd=d;bi=k}});votes[bi]++}}
+  if(n/tot>0.15){let k=votes.indexOf(Math.max(...votes));cells[r][c]=k;cnt[k]++}else{cells[r][c]=-1;cnt[4]++}
+ }}
+ stats={cnt,total:cols*rows};
+ mode='scan';t0=performance.now();scanY=0;res.style.display='none';hint.textContent='Satellite overhead... hold still, Earth!';
+};
+function sat(x,y,t){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t/300)*.15);const s=D;
+ ctx.fillStyle='#2a4fd0';ctx.strokeStyle='#fff';ctx.lineWidth=2*s;
+ [-1,1].forEach(d=>{ctx.fillRect(d*(14*s)-(d>0?0:26*s),-8*s,26*s,16*s);ctx.strokeRect(d*(14*s)-(d>0?0:26*s),-8*s,26*s,16*s)});
+ ctx.fillStyle='#ddd';ctx.fillRect(-14*s,-12*s,28*s,24*s);ctx.strokeStyle='#223';ctx.strokeRect(-14*s,-12*s,28*s,24*s);
+ ctx.fillStyle='#ffcf33';ctx.beginPath();ctx.arc(0,0,6*s,0,7);ctx.fill();
+ ctx.fillStyle='#ff4466';ctx.fillRect(-2*s,12*s,4*s,6*s);
+ ctx.restore()}
+function finish(){
+ const{cnt,total}=stats;const pc=cnt.map(v=>Math.round(v/total*100));
+ const names=['Ocean','Forest','Desert','City','Clouds'],cols=['#1e6edc','#28a03c','#e1aa3c','#a0a0b0','#fff'];
+ let top=cnt.indexOf(Math.max(...cnt)),msg=[
+ 'A wet planet. Fish are thrilled.','Lush! Someone is hugging trees.','Very dry. Pack water.','Concrete jungle detected.',
+ hasInk?'Mostly cloudy. Classic Portugal-in-winter... kidding.':'Pure clouds. The satellite saw nothing and respects that.'][top];
+ res.innerHTML='<b>🛰️ SCAN COMPLETE</b><div class="bar">'+cnt.map((v,i)=>'<span style="width:'+v/total*100+'%;background:'+cols[i]+'"></span>').join('')+'</div>'+
+ names.map((n,i)=>n+' <b>'+pc[i]+'%</b>').join(' · ')+'<br>'+msg;
+ res.style.display='block';hint.textContent='Draw more and scan again, or get new paper.';
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ ctx.fillStyle='#fdfcf6';ctx.fillRect(0,0,cv.width,cv.height);
+ // paper grid
+ ctx.strokeStyle='#e6e9f2';ctx.lineWidth=1;ctx.beginPath();
+ for(let x=0;x<cv.width;x+=28*D){ctx.moveTo(x,0);ctx.lineTo(x,cv.height)}
+ for(let y=0;y<cv.height;y+=28*D){ctx.moveTo(0,y);ctx.lineTo(cv.width,y)}
+ ctx.stroke();
+ const cs=CS*D;
+ if(mode==='draw'){ctx.drawImage(ink,0,0);return}
+ if(mode==='scan'){scanY=Math.min(1,(now-t0)/3800)*(cv.height+cs);}
+ const lim=scanY;
+ ctx.save();ctx.beginPath();ctx.rect(0,lim,cv.width,cv.height);ctx.clip();ctx.drawImage(ink,0,0);ctx.restore();
+ for(let r=0;r<cells.length;r++){const y=r*cs;if(y+cs>lim)break;
+  for(let c=0;c<cells[r].length;c++){const k=cells[r][c],h=hash(c,r);
+   if(k<0){const cl=hash(c>>2,r>>2)*.5+h*.5;ctx.fillStyle=cl>.62?'#fff':cl>.35?'#c9dcf5':'#a9c4ea';}
+   else ctx.fillStyle=PENS[k].tile[Math.floor(h*3)];
+   ctx.fillRect(c*cs,y,cs-1,cs-1)}}
+ if(mode==='scan'){
+  const y=lim;ctx.fillStyle='rgba(255,60,90,.9)';ctx.fillRect(0,y,cv.width,3*D);
+  const g=ctx.createLinearGradient(0,y,0,y+80*D);g.addColorStop(0,'rgba(255,60,90,.35)');g.addColorStop(1,'rgba(255,60,90,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,y,cv.width,80*D);
+  const sx=cv.width*(.5+.4*Math.sin(now/500));sat(sx,Math.max(y-30*D,24*D),now);
+  if(now-t0>3800){mode='done';finish()}
+ }
+}
+requestAnimationFrame(frame);
+</script><!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0105</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-sonnet-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 44 s · $0.083<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body></html>

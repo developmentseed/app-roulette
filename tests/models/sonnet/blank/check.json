@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-QEcvxT",
+  "exists": true,
+  "bytes": 10661,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Blank Orbit",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.08252999999999999,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "The drawing was blank, so I made a bold guess: \"Blank Orbit\". The app shows a blank paper canvas where you draw land and sea with four pens: ocean, forest, desert and city. Press SCAN and a satellite sweeps down the page. It turns your doodles into pixelated satellite-style tiles and leaves undrawn areas as clouds. It then shows a percentage breakdown with a joke verdict. The app has a \"New paper\" button, works with touch or mouse, and leaves the bottom-right corner free. I wrote it to index.html but haven't opened it in a browser or tested it."
+  },
+  "seconds": 44,
+  "pass": true
+}

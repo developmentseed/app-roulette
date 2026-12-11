@@ -1,0 +1,51 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "SATAGOTCHI",
+  "identifier": "SAT-0101",
+  "aiGenerated": true,
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "description": "Web app generated in one shot by an AI coding agent from a hand drawing by @orbit-ola, at the SatSummit Lisbon '27 App Roulette booth.",
+  "humanInput": {
+    "kind": "hand drawing on paper (photo, cropped)",
+    "author": "@orbit-ola",
+    "sheet": "SAT-0101"
+  },
+  "prompt": {
+    "file": "prompt/AGENT.md",
+    "sha256": "bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e",
+    "sameForEveryone": true
+  },
+  "generator": {
+    "harness": "app-roulette/harness@1",
+    "model": "anthropic/claude-sonnet-5.5",
+    "servedModel": "anthropic/claude-sonnet-5.5",
+    "modelMaker": "Alibaba Cloud (Qwen)",
+    "apiProvider": "OpenRouter (API gateway, United States)"
+  },
+  "build": {
+    "date": "2026-12-11T15:43:15.688Z",
+    "seconds": 45,
+    "turns": 2,
+    "promptTokens": 11596,
+    "completionTokens": 6443,
+    "costUsd": 0.08762,
+    "humanEdits": "none (a fixed credit badge and security policy are added after generation)"
+  },
+  "publisher": {
+    "name": "Development Seed",
+    "url": "https://github.com/developmentseed/app-roulette"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "transparency": "https://developmentseed.org/app-roulette/transparency.html",
+  "files": {
+    "index.html": {
+      "sha256": "4fa9e6f7ce2d91b954a142a3ef7333fa6240df37e8e3ebbc57ee49f37c4444e5",
+      "aiGenerated": true
+    },
+    "phone.png": {
+      "sha256": "64685bd2799045b3d67e9f633e4d4becb3f275858975cbaab9651c736388375e",
+      "aiGenerated": true
+    }
+  }
+}

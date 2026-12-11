@@ -1,0 +1,52 @@
+{
+  "model": "anthropic/claude-sonnet-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:43:29.178Z",
+  "turns": 3,
+  "usage": {
+    "prompt_tokens": 22730,
+    "completion_tokens": 16918,
+    "cost": 0.21464
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 10381
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "read_file",
+          "args_chars": 22
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 9775
+        },
+        {
+          "name": "finish",
+          "args_chars": 658
+        }
+      ]
+    }
+  ],
+  "result": "Built \"The Earth is a Record\": a single-canvas, sketchy-style app with a red EARTH at the centre of wobbly concentric groove rings, blue satellites orbiting on them, and a black tonearm with an orange head. Drag to spin the record, and tap a groove to add a satellite. Press DROP THE NEEDLE and the needle lowers onto the record. Each satellite that crosses it plays a note, and the ring sets the pitch. The night side (a shaded half that drifts around) slows satellites and plays lower, softer notes. Handwritten-style hints repeat the drawing's text. All audio is WebAudio and nothing loads from the network. I haven't run it in a browser.",
+  "is_error": false,
+  "served_model": "anthropic/claude-sonnet-5.5",
+  "seconds": 106,
+  "built": true
+}

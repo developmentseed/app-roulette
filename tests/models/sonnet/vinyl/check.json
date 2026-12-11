@@ -1,0 +1,26 @@
+{
+  "run": "shootout-vinyl-Aoejnw",
+  "exists": true,
+  "bytes": 12208,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "The Earth is a Record",
+  "labelVisible": true,
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.21464,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "Built \"The Earth is a Record\": a single-canvas, sketchy-style app with a red EARTH at the centre of wobbly concentric groove rings, blue satellites orbiting on them, and a black tonearm with an orange head. Drag to spin the record, and tap a groove to add a satellite. Press DROP THE NEEDLE and the needle lowers onto the record. Each satellite that crosses it plays a note, and the ring sets the pitch. The night side (a shaded half that drifts around) slows satellites and plays lower, softer notes. Handwritten-style hints repeat the drawing's text. All audio is WebAudio and nothing loads from th"
+  },
+  "seconds": 106,
+  "pass": true
+}

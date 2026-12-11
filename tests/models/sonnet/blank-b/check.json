@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-b-Pawpuk",
+  "exists": true,
+  "bytes": 10947,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "What Planet Is This? – Spot from Space",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.075972,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "The drawing was blank, so I made a bold guess and built \"Spot from Space\". A procedurally drawn satellite image of ocean, forest, desert, city, ice or farmland starts pixelated and sharpens over time. You pick the terrain from four options. Earlier guesses score more, there's a streak bonus, and a 45-second timer ends in a rank screen. It's a single index.html with no network use, it's mobile-friendly, and the bottom-right corner is left free."
+  },
+  "seconds": 38,
+  "pass": true
+}

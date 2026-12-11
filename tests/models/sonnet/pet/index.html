@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-sonnet-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SATAGOTCHI","identifier":"SAT-0101","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing by @orbit-ola, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":"@orbit-ola","sheet":"SAT-0101"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-sonnet-5.5","servedModel":"anthropic/claude-sonnet-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:42:17.727Z","seconds":55,"turns":2,"promptTokens":12771,"completionTokens":7881,"costUsd":0.10435,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head--><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fbf8ef;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;color:#222}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:430px;padding:10px 14px 60px;position:relative}
+h1{margin:4px 0 8px;font-size:34px;letter-spacing:1px;font-style:italic;transform:rotate(-2deg);font-family:Impact,"Arial Narrow",sans-serif;font-weight:400}
+.screen{display:none;border:3px solid #222;border-radius:4px 6px 3px 7px;padding:10px;background:#fff;min-height:560px;position:relative}
+.screen.on{display:block}
+canvas{width:100%;display:block}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row label{width:64px;font-size:15px}
+.bar{flex:1;height:22px;border:3px solid #222;border-radius:3px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .3s}
+#bat i{background:#1a9548}#hap i{background:#e03a2c}
+.btns{display:flex;gap:12px;margin-top:14px}
+button{font-family:inherit;font-style:italic;font-weight:bold;background:#fff;border:3px solid;padding:10px 4px;font-size:19px;text-transform:uppercase;cursor:pointer;flex:1;border-radius:3px;transition:transform .08s}
+button:active{transform:scale(.94) rotate(-1deg)}
+#feed{color:#f08c00;border-color:#f08c00}
+#wipe{color:#1c4fd6;border-color:#1c4fd6}
+#snap{color:#e03a2c;border-color:#e03a2c;width:100%;margin-top:12px;font-size:28px;padding:16px;display:block;flex:none}
+#snap:disabled{opacity:.4}
+#again{color:#1a9548;border-color:#1a9548;width:100%;font-size:26px;margin-top:18px;display:block;flex:none}
+h2{font-style:italic;margin:6px 4px 10px;font-size:26px;font-weight:400}
+#photo{border:4px solid #222;image-rendering:pixelated;aspect-ratio:7/10;width:100%}
+.cap{text-align:center;margin:12px 0 6px;font-size:17px}
+.fact{color:#6a2fc7;margin:14px 4px;font-size:17px;line-height:1.35}
+.foot{color:#e03a2c;font-size:15px;margin:14px 4px 0;transform:rotate(-1deg)}
+#msg{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:20px;color:#e03a2c;pointer-events:none;padding:0 20px;text-shadow:0 0 6px #fff,0 0 6px #fff}
+#lost{display:none;position:absolute;inset:0;background:rgba(255,255,255,.88);z-index:5;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px;color:#e03a2c;gap:14px}
+#lost button{flex:none;color:#1a9548;border-color:#1a9548;padding:10px 24px;font-size:22px}
+</style></head><body>
+<div id="app">
+<h1>SATAGOTCHI</h1>
+<div class="screen on" id="s1">
+<canvas id="sc" width="360" height="320"></canvas>
+<div id="msg"></div>
+<div class="row" id="bat"><label>battery</label><div class="bar"><i></i></div></div>
+<div class="row" id="hap"><label>happy</label><div class="bar"><i></i></div></div>
+<div class="btns"><button id="feed">Feed sun</button><button id="wipe">Wipe lens</button></div>
+<button id="snap">Snap Lisbon!</button>
+<div id="lost"><div>Pixely drifted off into space :(<br><small>you ignored it...</small></div><button id="reboot">find a new one</button></div>
+</div>
+<div class="screen" id="s2">
+<h2>your photo :)</h2>
+<canvas id="photo" width="28" height="40"></canvas>
+<div class="cap" id="cap">pixely is ok! its from space</div>
+<div class="fact" id="fact">+ fun fact about lisbon</div>
+<button id="again">again!</button>
+</div>
+<div class="foot">if you ignore it, it drifts off into space :(</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sc=$('sc'),c=sc.getContext('2d');
+let bat=80,hap=60,dirt=0.3,drift=0,t=0,lost=false,sunPulse=0,screen=1,msgT=0,sparks=[];
+const facts=["Lisbon is older than Rome — one of Europe's oldest capitals, around 3,000 years old!","Tram 28 rattles past the same hills satellites see as tiny wrinkles.","The 25 de Abril bridge looks like San Francisco's Golden Gate — same builders!","Lisbon gets about 290 sunny days a year. Perfect for solar panels.","In 1755 a huge earthquake rebuilt the city centre as a neat grid — visible from orbit!","Pastéis de nata were invented by monks in Belém. Tiny, golden, and 100% from Earth.","Lisbon's Vasco da Gama bridge is ~17 km long, one of Europe's longest."];
+function say(s,d=2200){$('msg').textContent=s;msgT=d}
+function hatch(x,y,r){c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();c.strokeStyle='#2a5bd7';c.lineWidth=1.4;for(let i=-r*2;i<r*2;i+=7){c.beginPath();c.moveTo(x+i-r,y+r);c.lineTo(x+i+r,y-r);c.stroke()}c.restore();c.lineWidth=3.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
+function sat(x,y,a){
+ c.save();c.translate(x,y);c.rotate(Math.sin(t*2)*.1+(lost?t*3:0));
+ const mood=hap>55?0:hap>25?1:2;
+ c.strokeStyle='#2a5bd7';c.fillStyle='#d9e4ff';c.lineWidth=3;
+ for(const s of[-1,1]){c.fillRect(s*38-(s<0?24:0)+(s>0?0:0),-8,24,16);c.strokeRect(s*38-(s<0?24:0),-8,24,16);
+  const px=s*38-(s<0?24:0);c.lineWidth=1.5;c.beginPath();c.moveTo(px,-8);c.lineTo(px+24,8);c.moveTo(px+24,-8);c.lineTo(px,8);c.stroke();c.lineWidth=3}
+ c.strokeStyle='#222';c.beginPath();c.moveTo(-16,0);c.lineTo(16,0);c.stroke();
+ c.fillStyle='#fcc92b';c.fillRect(-16,-16,32,32);c.strokeRect(-16,-16,32,32);
+ c.lineWidth=2.5;c.beginPath();
+ if(mood==0){c.moveTo(-10,-2);c.lineTo(-6,-6);c.lineTo(-2,-2);c.moveTo(2,-2);c.lineTo(6,-6);c.lineTo(10,-2)}
+ else if(mood==1){c.moveTo(-10,-4);c.lineTo(-3,-4);c.moveTo(3,-4);c.lineTo(10,-4);c.moveTo(-4,8);c.lineTo(4,8)}
+ else{c.moveTo(-10,-6);c.lineTo(-3,-2);c.moveTo(-10,-2);c.lineTo(-3,-6);c.moveTo(3,-6);c.lineTo(10,-2);c.moveTo(3,-2);c.lineTo(10,-6);c.moveTo(-4,9);c.quadraticCurveTo(0,4,4,9)}
+ c.stroke();
+ if(dirt>.5){c.fillStyle='rgba(120,90,50,.6)';c.beginPath();c.arc(8,8,3,0,7);c.arc(-9,6,2,0,7);c.fill()}
+ c.restore()}
+function draw(){
+ c.clearRect(0,0,360,320);
+ const cx=180,cy=185;
+ // stars
+ c.fillStyle='#ccd';for(let i=0;i<22;i++){const sx=(i*97)%360,sy=(i*61)%320;c.globalAlpha=.4+.4*Math.sin(t*2+i);c.fillRect(sx,sy,2,2)}c.globalAlpha=1;
+ // sun
+ c.save();c.translate(36,40);const sr=16+sunPulse*10;c.strokeStyle='#f08c00';c.fillStyle='#ffd34d';c.lineWidth=3;
+ for(let i=0;i<10;i++){const a=i*.628+t*.5;c.beginPath();c.moveTo(Math.cos(a)*(sr+3),Math.sin(a)*(sr+3));c.lineTo(Math.cos(a)*(sr+10+sunPulse*8),Math.sin(a)*(sr+10+sunPulse*8));c.stroke()}
+ c.beginPath();c.arc(0,0,sr,0,7);c.fill();c.stroke();c.restore();
+ const k=1+drift*1.6, rx=140*k, ry=86*k;
+ if(!lost){c.setLineDash([9,7]);c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.ellipse(cx,cy,140,86,-.08,0,7);c.stroke();c.setLineDash([])}
+ let a=t*0.9, x,y;
+ if(lost){const d=t-lostT;x=lostX+d*d*60+d*40;y=lostY-d*d*50-d*30}
+ else{x=cx+rx*Math.cos(a);y=cy+ry*Math.sin(a)-4*Math.sin(a)*0; y+= -Math.cos(a)*(-.08)*rx*.0}
+ const behind=!lost&&Math.sin(a)<0;
+ c.strokeStyle='#222';
+ if(behind)sat(x,y);
+ c.strokeStyle='#2a5bd7';hatch(cx,cy,62);
+ c.fillStyle='#1a9548';c.font='bold 20px cursive';c.textAlign='center';c.fillText('earth',cx,cy+6);
+ // clouds
+ if(!lost&&!behind)sat(x,y);
+ if(!lost){c.fillStyle='#e03a2c';c.font='italic 17px cursive';c.fillText(drift>.3?'help!!':'its me!!',x+20,y-34)}
+ else lostMaybe(x,y);
+ for(const s of sparks){c.fillStyle='rgba(255,180,0,'+s.l+')';c.fillRect(s.x,s.y,4,4)}
+ if(dirt>.1){c.fillStyle='rgba(110,80,40,'+(dirt*.12)+')';c.fillRect(0,0,360,320)}
+}
+let lostT=0,lostX=0,lostY=0;
+function lostMaybe(x,y){if(t-lostT>3)$('lost').style.display='flex'}
+function ui(){
+ $('bat').querySelector('i').style.width=bat+'%';
+ $('hap').querySelector('i').style.width=hap+'%';
+ $('snap').disabled=bat<20||lost;
+}
+let last=performance.now();
+function loop(n){
+ const dt=Math.min(.1,(n-last)/1000);last=n;t+=dt;
+ if(!lost&&screen==1){
+  bat=Math.max(0,bat-dt*2.2);hap=Math.max(0,hap-dt*(1.6+dirt*2));dirt=Math.min(1,dirt+dt*.03);
+  if(bat<20||hap<20)drift+=dt*(bat<=0||hap<=0?.07:.025);else drift=Math.max(0,drift-dt*.05);
+  if(bat<20&&msgT<=0)say('low battery... feed me sun!',1500);
+  if(drift>=1){lost=true;lostT=t;const a=t*.9;lostX=180+140*(1+1.6)*Math.cos(a)*.5;lostY=185+86*Math.sin(a)*1.2;drift=1}
+ }
+ sunPulse=Math.max(0,sunPulse-dt*1.5);
+ if(msgT>0){msgT-=dt*1000;if(msgT<=0)$('msg').textContent=''}
+ sparks=sparks.filter(s=>(s.l-=dt*1.2)>0);sparks.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt});
+ draw();ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function burst(){const a=t*.9;for(let i=0;i<14;i++)sparks.push({x:36,y:40,vx:(Math.random()-.2)*160+40,vy:(Math.random()-.2)*160+40,l:1})}
+$('feed').onclick=()=>{if(lost)return;bat=Math.min(100,bat+25);hap=Math.min(100,hap+6);sunPulse=1;burst();say('nom nom sunlight!')};
+$('wipe').onclick=()=>{if(lost)return;dirt=0;hap=Math.min(100,hap+14);say(dirt==0?'squeaky clean lens!':'')};
+$('reboot').onclick=()=>{lost=false;drift=0;bat=70;hap=50;dirt=.3;$('lost').style.display='none'};
+function show(n){screen=n;$('s1').classList.toggle('on',n==1);$('s2').classList.toggle('on',n==2)}
+// photo
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function snap(){
+ if(lost||bat<20)return;
+ const wasDirt=dirt;
+ bat-=20;hap=Math.min(100,hap+22);
+ const W=28,H=40,p=$('photo'),g=p.getContext('2d'),R=rnd(Math.floor(Math.random()*1e6)+1);
+ const ph=R()*6;
+ const pal={sea:['#2a5bd7','#3b6fe8','#4c80f0'],land:['#7fb069','#8fc27a','#6da15a','#c8a56a'],city:['#e8d2b0','#d98c6a','#f0e0c8','#c76b4a'],park:['#3f8a4a','#4c9a56']};
+ const pick=a=>a[Math.floor(R()*a.length)];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const river=24+Math.sin(x/W*Math.PI*2+ph)*5+(x/W)*-4+ (x/W)*0;
+  const dy=y-river;
+  const width=3+ (x>W*.5?3:0)+Math.sin(x*.4)*0.8;
+  let col;
+  if(y>river+width+6&&x<W*.3&&y>34){col=pick(pal.park)}
+  else if(Math.abs(dy)<width) col=pick(pal.sea);
+  else if(dy>0){col=R()<.5?pick(pal.city):pick(pal.land)} else {col=R()<.35?pick(pal.city):pick(pal.land)}
+  if(dy<-width&&dy>-5&&R()<.5)col=pick(pal.city);
+  g.fillStyle=col;g.fillRect(x,y,1,1)}
+ // bridge
+ const bx=Math.floor(4+R()*8);
+ g.fillStyle='#e03a2c';for(let x=0;x<W;x++){const river=24+Math.sin(x/W*Math.PI*2+ph)*5-(x/W)*4;if(x>2&&x<W-2&&Math.abs(Math.sin(x*.9))>-1&&false){}}
+ for(let y=0;y<H;y++){const x=bx+Math.round(y*.2);const river=24+Math.sin(x/W*Math.PI*2+ph)*5-(x/W)*4;if(Math.abs(y-river)<7){g.fillStyle='#e03a2c';g.fillRect(x,y,1,1)}}
+ // clouds
+ g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<3;i++){const cx=Math.floor(R()*W),cy=Math.floor(R()*20);g.fillRect(cx,cy,3,1);g.fillRect(cx+1,cy-1,2,1)}
+ // dirt
+ const dn=Math.floor(wasDirt*30);g.fillStyle='rgba(90,60,30,.55)';for(let i=0;i<dn;i++)g.fillRect(Math.floor(R()*W),Math.floor(R()*H),1+Math.floor(R()*2),1);
+ $('cap').textContent=wasDirt>.6?'pixely is ok! its from space (smudgy... wipe me!)':'pixely is ok! its from space';
+ $('fact').textContent='+ '+facts[Math.floor(Math.random()*facts.length)];
+ show(2)}
+$('snap').onclick=snap;
+$('again').onclick=()=>show(1);
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by @orbit-ola · SAT-0101</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-sonnet-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 55 s · $0.104<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body></html>

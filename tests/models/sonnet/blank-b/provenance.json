@@ -1,0 +1,51 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "What Planet Is This? – Spot from Space",
+  "identifier": "SAT-0105",
+  "aiGenerated": true,
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "description": "Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.",
+  "humanInput": {
+    "kind": "hand drawing on paper (photo, cropped)",
+    "author": null,
+    "sheet": "SAT-0105"
+  },
+  "prompt": {
+    "file": "prompt/AGENT.md",
+    "sha256": "bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e",
+    "sameForEveryone": true
+  },
+  "generator": {
+    "harness": "app-roulette/harness@1",
+    "model": "anthropic/claude-sonnet-5.5",
+    "servedModel": "anthropic/claude-sonnet-5.5",
+    "modelMaker": "Alibaba Cloud (Qwen)",
+    "apiProvider": "OpenRouter (API gateway, United States)"
+  },
+  "build": {
+    "date": "2026-12-11T15:38:15.900Z",
+    "seconds": 38,
+    "turns": 2,
+    "promptTokens": 10986,
+    "completionTokens": 5400,
+    "costUsd": 0.07597,
+    "humanEdits": "none (a fixed credit badge and security policy are added after generation)"
+  },
+  "publisher": {
+    "name": "Development Seed",
+    "url": "https://github.com/developmentseed/app-roulette"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "transparency": "https://developmentseed.org/app-roulette/transparency.html",
+  "files": {
+    "index.html": {
+      "sha256": "a3c2ae7892362f2c512de212de01876a5e585bcf12debb7d1050ddee51931378",
+      "aiGenerated": true
+    },
+    "phone.png": {
+      "sha256": "12710eb103aca3996f5d5671cbdef5694624ca7db038056e2cb973ff4f4d25da",
+      "aiGenerated": true
+    }
+  }
+}

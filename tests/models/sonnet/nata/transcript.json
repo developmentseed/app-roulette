@@ -1,0 +1,38 @@
+{
+  "model": "anthropic/claude-sonnet-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:40:12.138Z",
+  "turns": 2,
+  "usage": {
+    "prompt_tokens": 13151,
+    "completion_tokens": 9010,
+    "cost": 0.116402
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 11395
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "args_chars": 437
+        }
+      ]
+    }
+  ],
+  "result": "Built index.html: \"NATA FROM SPACE\" game. It has a hand-drawn street-grid map, a hatched blue Tejo river and a red bridge. Orange natas pulse on the map and drifting grey clouds hide them. Tap once to zoom, then tap a nata to collect it. Tapping a nata under a cloud fails. It has a 3/10 🥧 counter and a 0:45 timer. When time is up it shows \"your satellite found N natas = N×0.2 kcal of science\" with a replay button.",
+  "is_error": false,
+  "served_model": "anthropic/claude-sonnet-5.5",
+  "seconds": 60,
+  "built": true
+}

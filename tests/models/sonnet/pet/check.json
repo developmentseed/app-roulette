@@ -1,0 +1,26 @@
+{
+  "run": "shootout-pet-kiakAn",
+  "exists": true,
+  "bytes": 13594,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "aiMarked": true,
+  "title": "SATAGOTCHI",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.104352,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "Built index.html: SATAGOTCHI, a sketchy-style satellite pet. The main screen shows a hatched blue Earth, a dashed orbit and a smiling yellow satellite with solar panels that changes mood. It has battery and happy bars plus FEED SUN, WIPE LENS and SNAP LISBON! buttons. If you neglect it, it drifts out of orbit and flies off into space, and you can reboot a new one. Snap needs enough battery. It opens a \"your photo :)\" screen with a procedurally generated pixel photo of Lisbon: a river, a bridge, parks and clouds. The photo shows more smudges if the lens is dirty. Below it are the caption \"pixel"
+  },
+  "seconds": 55,
+  "pass": true
+}

@@ -1,0 +1,38 @@
+{
+  "model": "anthropic/claude-sonnet-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:37:38.237Z",
+  "turns": 2,
+  "usage": {
+    "prompt_tokens": 10986,
+    "completion_tokens": 5400,
+    "cost": 0.075972
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 8531
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "args_chars": 464
+        }
+      ]
+    }
+  ],
+  "result": "The drawing was blank, so I made a bold guess and built \"Spot from Space\". A procedurally drawn satellite image of ocean, forest, desert, city, ice or farmland starts pixelated and sharpens over time. You pick the terrain from four options. Earlier guesses score more, there's a streak bonus, and a 45-second timer ends in a rank screen. It's a single index.html with no network use, it's mobile-friendly, and the bottom-right corner is left free.",
+  "is_error": false,
+  "served_model": "anthropic/claude-sonnet-5.5",
+  "seconds": 38,
+  "built": true
+}

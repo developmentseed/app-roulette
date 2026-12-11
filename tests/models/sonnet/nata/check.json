@@ -1,0 +1,26 @@
+{
+  "run": "shootout-nata-hRDS1W",
+  "exists": true,
+  "bytes": 13787,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "aiMarked": true,
+  "title": "Nata from Space",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.116402,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "Built index.html: \"NATA FROM SPACE\" game. It has a hand-drawn street-grid map, a hatched blue Tejo river and a red bridge. Orange natas pulse on the map and drifting grey clouds hide them. Tap once to zoom, then tap a nata to collect it. Tapping a nata under a cloud fails. It has a 3/10 🥧 counter and a 0:45 timer. When time is up it shows \"your satellite found N natas = N×0.2 kcal of science\" with a replay button."
+  },
+  "seconds": 60,
+  "pass": true
+}

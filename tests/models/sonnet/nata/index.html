@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · anthropic/claude-sonnet-5.5 · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Nata from Space","identifier":"SAT-0102","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing by @natafan42, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":"@natafan42","sheet":"SAT-0102"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"anthropic/claude-sonnet-5.5","servedModel":"anthropic/claude-sonnet-5.5","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:41:12.121Z","seconds":60,"turns":2,"promptTokens":13151,"completionTokens":9010,"costUsd":0.1164,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head--><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nata from Space</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fffaf0;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;color:#222;overflow:hidden;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto;padding:8px 12px 46px}
+header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+h1{margin:0;color:#f28a12;font-size:clamp(26px,7vw,52px);font-style:italic;letter-spacing:1px;line-height:1.1;transform:rotate(-1.5deg)}
+.sub{font-size:clamp(14px,3.6vw,20px);font-style:italic;transform:rotate(-2deg)}
+#wrap{position:relative;flex:1;min-height:0;margin:8px 0;border:4px solid #1b1b1b;border-radius:3px;background:#fff;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:zoom-in}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.box{border:3px solid #1b1b1b;padding:4px 12px;font-size:clamp(20px,5.5vw,32px);border-radius:3px;white-space:nowrap;min-width:110px;text-align:center}
+.box:first-child{transform:rotate(-.8deg)}.box:last-child{transform:rotate(.6deg)}
+#hint{font-size:clamp(13px,3.4vw,19px);text-align:center;font-style:italic}
+#ov{position:absolute;inset:0;background:rgba(255,250,240,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
+#ov.hide{display:none}
+#ov h2{margin:0;color:#f28a12;font-size:clamp(28px,8vw,48px);font-style:italic}
+#ov p{margin:0;font-size:clamp(16px,4.5vw,24px);color:#5a2fc2;font-style:italic;max-width:520px}
+button{font:inherit;font-size:clamp(20px,5vw,28px);background:#f28a12;color:#fff;border:3px solid #1b1b1b;border-radius:10px;padding:8px 26px;cursor:pointer;box-shadow:3px 4px 0 #1b1b1b}
+button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #1b1b1b}
+.big{font-size:60px}
+</style></head><body>
+<div id="app">
+<header><h1>NATA FROM SPACE</h1><div class="sub">you are a satellite!</div></header>
+<div id="wrap"><canvas id="c"></canvas>
+<div id="ov"><div class="big">🛰️</div><h2 id="ovt">NATA FROM SPACE</h2><p id="ovp">You are a satellite! Tap the map to zoom in, find 10 pastéis de nata hiding between the streets — clouds move and hide them. 45 seconds!</p><button id="go">START ORBIT</button></div></div>
+<div class="row"><div class="box" id="cnt">0 / 10 🥧</div><div id="hint">tap to zoom + find natas</div><div class="box" id="tm">⏱ 0:45</div></div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=300,H=300,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;}
+addEventListener('resize',resize);
+let seed=7;function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
+// street grid (fractions)
+const vs=[],hs=[];
+for(let i=0;i<9;i++)vs.push({x:0.04+i*0.115,t:(rnd()-.5)*0.04,j:[rnd()*6-3,rnd()*6-3]});
+for(let i=0;i<6;i++)hs.push({y:0.06+i*0.135,t:(rnd()-.5)*0.02,j:[rnd()*6-3,rnd()*6-3]});
+const riverTop=x=>0.87-0.03*Math.sin(x*5+0.5)-0.02*Math.sin(x*11);
+let natas=[],clouds=[],floaters=[],found=0,timeLeft=45,running=false,shake=0,first=true;
+const TOTAL=10,TIME=45,NR=()=>Math.max(13,Math.min(W,H)*0.038);
+function spawn(){
+  for(let k=0;k<50;k++){
+    const x=0.06+rnd()*0.88,y=0.07+rnd()*0.68;
+    if(natas.every(n=>Math.hypot((n.x-x)*W,(n.y-y)*H)>NR()*3.5)){natas.push({x,y,ph:rnd()*6});return}
+  }
+  natas.push({x:0.5,y:0.5,ph:0});
+}
+function reset(){
+  natas=[];seed=Math.floor(Math.random()*1e6)+1;for(let i=0;i<5;i++)spawn();
+  clouds=[{x:0.25,y:0.17,w:0.27,h:0.1,v:0.025},{x:0.62,y:0.42,w:0.24,h:0.13,v:0.035,txt:1},{x:0.9,y:0.66,w:0.2,h:0.08,v:0.02}];
+  found=0;timeLeft=TIME;floaters=[];cam.z=cam.tz=1;cam.cx=cam.tcx=W/2;cam.cy=cam.tcy=H/2;upd();
+}
+const cam={cx:0,cy:0,z:1,tcx:0,tcy:0,tz:1};
+function upd(){
+  document.getElementById('cnt').textContent=found+' / '+TOTAL+' 🥧';
+  const t=Math.max(0,Math.ceil(timeLeft));document.getElementById('tm').textContent='⏱ 0:'+String(t).padStart(2,'0');
+}
+function beep(f,d){try{const a=beep.a||(beep.a=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function covered(wx,wy){return clouds.some(c=>{const rx=c.w*W/2*0.95,ry=c.h*H/2*0.95;return((wx-c.x*W)/rx)**2+((wy-c.y*H)/ry)**2<1})}
+function tap(sx,sy){
+  if(!running)return;
+  const wx=(sx-W/2)/cam.z+cam.cx,wy=(sy-H/2)/cam.z+cam.cy;
+  if(cam.tz===1){
+    cam.tz=2.6;cam.tcx=Math.min(W-W/2/cam.tz,Math.max(W/2/cam.tz,wx));cam.tcy=Math.min(H-H/2/cam.tz,Math.max(H/2/cam.tz,wy));beep(500,.08);return;
+  }
+  let hit=-1;
+  natas.forEach((n,i)=>{if(Math.hypot(n.x*W-wx,n.y*H-wy)<NR()*1.7)hit=i});
+  if(hit>=0){
+    const n=natas[hit];
+    if(covered(n.x*W,n.y*H)){floaters.push({x:n.x*W,y:n.y*H,t:0,s:'☁️ cloudy!'});shake=.3;beep(150,.15);return}
+    natas.splice(hit,1);found++;floaters.push({x:n.x*W,y:n.y*H,t:0,s:'+1 nata!'});beep(800,.1);setTimeout(()=>beep(1100,.12),80);
+    if(found<TOTAL-4+0||natas.length<TOTAL-found){}
+    while(natas.length<Math.min(5,TOTAL-found))spawn();
+    upd();
+    if(found>=TOTAL){end();return}
+  }
+  cam.tz=1;cam.tcx=W/2;cam.tcy=H/2;
+}
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const[x,y]=pt(e);tap(x,y)});
+function end(){
+  running=false;cam.tz=1;cam.tcx=W/2;cam.tcy=H/2;
+  const k=(found*0.2).toFixed(1);
+  document.getElementById('ovt').textContent=found>=TOTAL?'ALL 10 NATAS! 🎉':'TIME IS UP!';
+  document.getElementById('ovp').textContent='your satellite found '+found+' natas = '+k+' kcal of science';
+  document.getElementById('go').textContent='ORBIT AGAIN';
+  document.querySelector('#ov .big').textContent=found>=7?'🏆':'🛰️';
+  document.getElementById('ov').classList.remove('hide');
+}
+document.getElementById('go').onclick=()=>{document.getElementById('ov').classList.add('hide');resize();reset();running=true;first=false};
+function line(x1,y1,x2,y2,j){ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2+j[0],(y1+y2)/2+j[1],x2,y2);ctx.stroke()}
+function drawNata(x,y,r,ph,t){
+  const p=1+0.06*Math.sin(t*3+ph);
+  ctx.save();ctx.translate(x,y);ctx.scale(p,p);
+  ctx.fillStyle='#f6a21a';ctx.strokeStyle='#e8830a';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.arc(0,0,r*.72,0,7);ctx.fill();
+  ctx.fillStyle='#f26a1b';ctx.beginPath();ctx.arc(0,0,r*.42,0,7);ctx.fill();
+  ctx.restore();
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(running){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;upd();end()}else upd()}
+  clouds.forEach(c=>{c.x+=c.v*dt*(running?1:.5);if(c.x-c.w/2>1)c.x=-c.w/2});
+  const k=1-Math.pow(0.0008,dt);cam.z+=(cam.tz-cam.z)*k;cam.cx+=(cam.tcx-cam.cx)*k;cam.cy+=(cam.tcy-cam.cy)*k;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.save();
+  if(shake>0){shake-=dt;ctx.translate(Math.sin(now/20)*3,0)}
+  ctx.translate(W/2,H/2);ctx.scale(cam.z,cam.z);ctx.translate(-cam.cx,-cam.cy);
+  // streets
+  ctx.strokeStyle='#4a4a4a';ctx.lineWidth=1.8;ctx.lineCap='round';
+  hs.forEach(h=>{line(0.01*W,h.y*H,0.99*W,(h.y+h.t)*H,h.j);ctx.globalAlpha=.4;line(0.01*W,h.y*H+2,0.99*W,(h.y+h.t)*H+2,h.j);ctx.globalAlpha=1});
+  vs.forEach(v=>{line(v.x*W,0.02*H,(v.x+v.t)*W,0.9*H,v.j);ctx.globalAlpha=.4;line(v.x*W+2,0.02*H,(v.x+v.t)*W+2,0.9*H,v.j);ctx.globalAlpha=1});
+  // little houses visible when zoomed
+  if(cam.z>1.3){ctx.fillStyle='rgba(120,120,120,.25)';for(let i=0;i<vs.length-1;i++)for(let j=0;j<hs.length-1;j++){const x=(vs[i].x+0.02)*W,y=(hs[j].y+0.02)*H;ctx.fillRect(x,y,W*0.035,H*0.03);ctx.fillRect(x+W*0.045,y+H*0.04,W*0.03,H*0.03)}}
+  // river
+  ctx.save();ctx.beginPath();ctx.moveTo(0,H);
+  for(let i=0;i<=40;i++){const x=i/40;ctx.lineTo(x*W,riverTop(x)*H)}
+  ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle='rgba(40,90,220,.08)';ctx.fill();ctx.clip();
+  ctx.strokeStyle='#2255d8';ctx.lineWidth=1.6;ctx.beginPath();
+  for(let x=-H;x<W+H;x+=9){ctx.moveTo(x+Math.sin(t+x)*1.5,H);ctx.lineTo(x+H*0.2+Math.sin(t+x)*1.5,0.6*H)}
+  ctx.stroke();ctx.restore();
+  ctx.strokeStyle='#2255d8';ctx.lineWidth=3.5;ctx.beginPath();
+  for(let i=0;i<=40;i++){const x=i/40;i?ctx.lineTo(x*W,riverTop(x)*H):ctx.moveTo(0,riverTop(0)*H)}ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='italic bold '+Math.round(H*0.045)+'px "Segoe Print","Comic Sans MS",cursive';ctx.textAlign='center';
+  ctx.strokeStyle='#2255d8';ctx.lineWidth=4;ctx.strokeText('rio Tejo',W*.62,H*.95);ctx.fillText('rio Tejo',W*.62,H*.95);
+  // bridge
+  ctx.strokeStyle='#e0302a';ctx.lineWidth=Math.max(4,W*0.011);
+  const bx=W*0.31;ctx.beginPath();ctx.moveTo(bx,H*0.78);ctx.lineTo(bx+W*0.035,H*0.995);ctx.moveTo(bx+W*0.04,H*0.78);ctx.lineTo(bx+W*0.075,H*0.995);ctx.stroke();
+  ctx.fillStyle='#e0302a';ctx.font='italic '+Math.round(H*0.032)+'px "Segoe Print","Comic Sans MS",cursive';ctx.fillText('bridge',bx-W*0.02,H*0.765);
+  // natas
+  const r=NR();
+  natas.forEach((n,i)=>{drawNata(n.x*W,n.y*H,r,n.ph,t)});
+  if(first&&natas[0]){ctx.fillStyle='#f28a12';ctx.font='italic '+Math.round(H*0.03)+'px "Segoe Print","Comic Sans MS",cursive';ctx.textAlign='left';ctx.fillText('nata!',natas[0].x*W+r*1.1,natas[0].y*H-r*1.1)}
+  // clouds
+  clouds.forEach(c=>{
+    ctx.beginPath();ctx.ellipse(c.x*W,c.y*H,c.w*W/2,c.h*H/2,0,0,7);
+    ctx.fillStyle='rgba(205,213,216,.95)';ctx.fill();ctx.strokeStyle='#8fa3a3';ctx.lineWidth=3;ctx.stroke();
+    if(c.txt){ctx.fillStyle='#445';ctx.textAlign='center';const fs=Math.max(9,Math.min(W*0.035,H*0.04));ctx.font='italic '+Math.round(fs)+'px "Segoe Print","Comic Sans MS",cursive';ctx.fillText('CLOUDS move →',c.x*W,c.y*H+fs*.3)}
+  });
+  // floaters
+  floaters.forEach(f=>{f.t+=dt;ctx.globalAlpha=Math.max(0,1-f.t);ctx.fillStyle='#5a2fc2';ctx.font='bold '+Math.round(18)+'px "Segoe Print","Comic Sans MS",cursive';ctx.textAlign='center';ctx.fillText(f.s,f.x,f.y-r-f.t*40);ctx.globalAlpha=1});
+  floaters=floaters.filter(f=>f.t<1);
+  ctx.restore();
+  // viewfinder
+  if(cam.z>1.2){const a=Math.min(1,(cam.z-1)/1.2);ctx.strokeStyle='rgba(90,47,194,'+a*.6+')';ctx.lineWidth=2;const m=12,l=24;
+    [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,a1,b1])=>{ctx.beginPath();ctx.moveTo(x,y+b1*l);ctx.lineTo(x,y);ctx.lineTo(x+a1*l,y);ctx.stroke()});
+    ctx.fillStyle='rgba(90,47,194,'+a*.8+')';ctx.font='12px monospace';ctx.textAlign='left';ctx.fillText('ZOOM x'+cam.z.toFixed(1)+' · tap a nata',m+4,H-m-30)}
+  requestAnimationFrame(frame);
+}
+resize();reset();requestAnimationFrame(frame);
+</script><!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by @natafan42 · SAT-0102</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>anthropic/claude-sonnet-5.5 by Alibaba Cloud (Qwen) via OpenRouter · 60 s · $0.116<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body></html>

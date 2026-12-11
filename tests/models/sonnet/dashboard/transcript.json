@@ -1,0 +1,38 @@
+{
+  "model": "anthropic/claude-sonnet-5.5",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:38:28.121Z",
+  "turns": 2,
+  "usage": {
+    "prompt_tokens": 16347,
+    "completion_tokens": 13537,
+    "cost": 0.168064
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 17851
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "args_chars": 1322
+        }
+      ]
+    }
+  ],
+  "result": "I built index.html, a playful version of the \"EO Dashboard\" wireframe. I haven't opened it in a browser, so none of it has been run or tested.\n\nIt follows the drawing's layout, with a sketchy hand-drawn box style:\n- **Header:** the \"EO Dashboard\" title and a \"login\" button. The button is a fake login that gives you a random astronaut name.\n- **Layers panel:** hand-drawn checkboxes for NDVI, Fires, Floods and Land cover.\n- **MAP:** a procedurally generated pixelated Earth with a satellite emoji flying across it. You drag to pan and tap to drop a pin. The layers change the map:\n  - NDVI recolours land from brown to green.\n  - Fires adds flickering hotspots.\n  - Floods adds animated blue water along the coasts.\n  - Land cover shows desert, crops, forest, urban areas and snow.\n- **Time series:** a green wavy line that draws itself in. It changes with the pin location and the active layer, and you can scrub it to read monthly values.\n- **\"search location...\" field:** typing a place and pressing Enter flies the map to it. Only a few place names (Lisbon, Paris, London, Sahara, Amazon, Iceland, Sydney) have fixed spots. Any other name jumps to a random but repeatable spot.\n\nOn phones the panels stack vertically, and the bottom-right corner is left free for the credit badge.",
+  "is_error": false,
+  "served_model": "anthropic/claude-sonnet-5.5",
+  "seconds": 93,
+  "built": true
+}

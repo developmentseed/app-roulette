@@ -1,0 +1,26 @@
+{
+  "run": "shootout-dashboard-UtQwQe",
+  "exists": true,
+  "bytes": 19965,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "EO Dashboard",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.168064,
+    "models": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "is_error": false,
+    "result": "I built index.html, a playful version of the \"EO Dashboard\" wireframe. I haven't opened it in a browser, so none of it has been run or tested.\n\nIt follows the drawing's layout, with a sketchy hand-drawn box style:\n- **Header:** the \"EO Dashboard\" title and a \"login\" button. The button is a fake login that gives you a random astronaut name.\n- **Layers panel:** hand-drawn checkboxes for NDVI, Fires, Floods and Land cover.\n- **MAP:** a procedurally generated pixelated Earth with a satellite emoji flying across it. You drag to pan and tap to drop a pin. The layers change the map:\n  - NDVI recolour"
+  },
+  "seconds": 93,
+  "pass": true
+}
