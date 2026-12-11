@@ -1,7 +1,10 @@
+# Tests. Skipped for pushes that only touch gallery/ (every upload and every finished app is one).
 name: ci
 on:
   push:
+    paths-ignore: ['gallery/**']
   pull_request:
+    paths-ignore: ['gallery/**']
 permissions:
   contents: read
 jobs:
