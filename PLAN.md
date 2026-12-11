@@ -138,8 +138,9 @@ or a Claude Code / opencode harness inside the Actions VM.
 
 - Throughput: Actions runs up to 20 builds in parallel on a free plan. A build is runner start-up
   (~30 s) + model time (1–3 min) + check (~20 s). **300+ sheets over two days is comfortable.**
-- Cost per build (OpenRouter, see RESULTS.md for measured numbers): Qwen4 Max ≈ $0.07–0.29,
-  Claude Haiku ≈ $0.03, Sonnet ≈ $0.18, Opus ≈ $0.65. Budget that × sheets × 1.3 (retries).
+- Cost per build through the event harness (OpenRouter, RESULTS.md round 4): Qwen4 Max ≈ $0.08
+  (2–7 min), Claude Haiku 5.5 ≈ $0.005, Sonnet 5.5 ≈ $0.12, Opus 5.5 ≈ $0.23. Budget that ×
+  sheets × 1.3 (retries): about $45 for 400 sheets on Qwen.
   Cloudflare and GitHub cost nothing at this scale.
 - **Pin the model** in `config.json` for the whole event. The badge and `state.json` record the
   model per app. Same prompt and same model for everyone is the point of the experiment.
@@ -159,14 +160,21 @@ spanning the spectrum, plus blank control sheets:
 | `dashboard` | a boring EO dashboard (layers, map, time series) | an *average* drawing: does it stay average? |
 | `blank` ×3 | nothing drawn | **the nominal app**: what the model does with zero human input |
 
-The apps in `tests/runs` and `tests/models` were built with Claude Code during planning
-(rounds 1–3). The event harness is `harness/agent.mjs`; to build a test drawing with it:
+The apps in `tests/runs` and `tests/models-claude-code` were built with Claude Code during
+planning (rounds 1–3). The apps in `tests/models` (the model shoot-out on `compare.html`, round 4)
+were built with the event harness, `harness/agent.mjs`. To build a test drawing with it:
 
 ```bash
 mkdir -p /tmp/try && cp tests/cases/pet/drawing.png /tmp/try/
 OPENROUTER_API_KEY=… node harness/agent.mjs /tmp/try            # model from config.json
 node harness/agent.mjs /tmp/try --model <openrouter-model-id>     # try another model
 ```
+
+To add or rebuild a whole column on `compare.html`, run the `model-shootout` workflow (Actions tab,
+or `gh workflow run model-shootout.yml -f column=<name> -f model=<openrouter-model-id>`). It
+builds every drawing in `tests/models/<name>/` that has no app yet, commits the results and
+redeploys Pages. To rebuild a column, delete its `index.html` files first. A new column also
+needs its name added to `models` in `scripts/compare.mjs`.
 
 Automated: `npm test` (tokens, API with a folder standing in for the repo, the GitHub storage
 against a mock GitHub API, harness against a stub model, badge) and
@@ -204,6 +212,7 @@ Results: see **RESULTS.md**.
 - Domain: the QR codes point at `config.json` → `site`. GitHub Pages under
   `developmentseed.github.io/app-roulette` works; a custom domain (e.g. `roulette.satsummit.io`)
   is nicer to read. **Decide before printing**: the URL is baked into 400 QR codes.
-- Model: Qwen4 Max (config default) vs Claude Haiku/Sonnet via OpenRouter. Run the 7 test cases
-  through each candidate with `harness/agent.mjs` and compare on `compare.html` before choosing.
+- Model: Qwen4 Max (config default) vs Claude Haiku/Sonnet/Opus. All four ran the 7 test cases
+  through `harness/agent.mjs` (RESULTS.md round 4, `compare.html`): all pass, Qwen is the
+  slowest (2–7 min per build) at $0.08. Decide whether that wait is OK at the booth.
 - Accessibility: offer a "describe it to a volunteer who draws" option?
