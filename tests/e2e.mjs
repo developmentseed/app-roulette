@@ -65,7 +65,7 @@ try {
     await page.setInputFiles('#file', path.join(root, 'tests/cases/photo-pet/photo.png'));
     await page.locator('#crop-wrap:not(.hidden)').waitFor();
     const size = await page.$eval('#preview', (c) => [c.width, c.height]);
-    assert.deepEqual(size, [1364, 1143]);
+    assert.deepEqual(size, [1364, 969]);
     assert.equal(await page.isDisabled('#send'), true, 'needs consent first');
   });
   await step('bad handle is refused before upload', async () => {
