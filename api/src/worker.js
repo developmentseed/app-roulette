@@ -110,7 +110,13 @@ async function getState(env, id) {
 const stateFile = (s) => JSON.stringify(s, null, 2) + '\n';
 
 // ---------- helpers ----------
-const cors = (env) => ({ 'Access-Control-Allow-Origin': env.SITE_ORIGIN || '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,X-Handle', 'Access-Control-Max-Age': '86400' });
+// SITE_ORIGIN: one origin or a comma-separated list (GitHub Pages may redirect to a custom domain)
+function allowOrigin(env) {
+  const list = (env.SITE_ORIGIN || '*').split(',').map((s) => s.trim()).filter(Boolean);
+  if (list.includes('*')) return '*';
+  return list.includes(env.REQ_ORIGIN) ? env.REQ_ORIGIN : list[0];
+}
+const cors = (env) => ({ 'Access-Control-Allow-Origin': allowOrigin(env), Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,X-Handle', 'Access-Control-Max-Age': '86400' });
 const json = (env, status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(env) } });
 const isPng = (b) => b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
 async function file(env, id, f, type, extra = {}) {
@@ -121,6 +127,7 @@ async function file(env, id, f, type, extra = {}) {
 
 export default {
   async fetch(req, env) {
+    env = { ...env, REQ_ORIGIN: req.headers.get('Origin') || '' }; // per request, never shared
     const url = new URL(req.url);
     const p = url.pathname.split('/').filter(Boolean);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });

@@ -11,5 +11,5 @@ compatibility_date = "2026-11-01"
 
 [vars]
 GITHUB_REPO = "developmentseed/app-roulette"
-SITE_ORIGIN = "https://developmentseed.github.io"
+SITE_ORIGIN = "https://developmentseed.org,https://developmentseed.github.io"
 SHEETS_ISSUED = "1-400"

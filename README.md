@@ -7,7 +7,7 @@ session we put the drawn apps next to what the agent builds from *blank* sheets:
 
 > Fixed prompt. AI drifts to the average. Your drawing steers it.
 
-**Site:** https://developmentseed.github.io/app-roulette/ (gallery, the prompt, the model shoot-out, the plan)
+**Site:** https://developmentseed.org/app-roulette/ (gallery, the prompt, the model shoot-out, the plan)
 
 | | |
 |---|---|

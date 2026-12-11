@@ -14,7 +14,7 @@ function setup() {
   const dispatched = [];
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ar-api-'));
   const store = fsStore(repo, { dispatch: (id) => dispatched.push(id) });
-  const env = { store, SHEET_SECRET: 'unit-secret', ADMIN_KEY: 'a', SHEETS_ISSUED: '1-400', SITE_ORIGIN: 'https://example.github.io' };
+  const env = { store, SHEET_SECRET: 'unit-secret', ADMIN_KEY: 'a', SHEETS_ISSUED: '1-400', SITE_ORIGIN: 'https://example.github.io, https://example.org' };
   const call = async (method, p, { body, headers = {} } = {}) => {
     const r = await worker.fetch(new Request('https://api.test' + p, { method, body, headers }), env);
     const type = r.headers.get('content-type') || '';
@@ -41,6 +41,10 @@ test('submit: drawing + state in one commit, build dispatched, one shot per shee
   const r = await call('POST', `/api/submit/${code}`, { body: png, headers: { 'Content-Type': 'image/png', 'X-Handle': '@orbit-ola' } });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('access-control-allow-origin'), 'https://example.github.io');
+  const r2 = await call('GET', `/api/sheet/${code}`, { headers: { Origin: 'https://example.org' } });
+  assert.equal(r2.headers.get('access-control-allow-origin'), 'https://example.org', 'second allowed origin is echoed');
+  const r3 = await call('GET', `/api/sheet/${code}`, { headers: { Origin: 'https://evil.test' } });
+  assert.equal(r3.headers.get('access-control-allow-origin'), 'https://example.github.io');
   assert.deepEqual(dispatched, ['SAT-0007']);
   assert.deepEqual(store.commits, [{ message: 'SAT-0007: new drawing by @orbit-ola', files: ['gallery/SAT-0007/drawing.png', 'gallery/SAT-0007/state.json'] }]);
   assert.deepEqual(fs.readFileSync(path.join(repo, 'gallery/SAT-0007/drawing.png')), png);
