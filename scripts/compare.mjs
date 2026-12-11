@@ -8,7 +8,10 @@ import { testRoundProvenance } from './lib/provenance.mjs';
 import { addPngMetadata } from './lib/png-meta.mjs';
 
 const [src = 'tests/models', out = 'gallery'] = process.argv.slice(2);
-const models = ['haiku', 'sonnet', 'opus'].filter((m) => fs.existsSync(path.join(src, m)));
+// Claude columns: planning test rounds built with Claude Code. Other columns: built with the event
+// harness (harness/agent.mjs, via OpenRouter) by scripts/build-model-column.mjs, the way real sheets are.
+const NAME = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus', qwen: 'Qwen' };
+const models = ['haiku', 'sonnet', 'opus', 'qwen'].filter((m) => fs.existsSync(path.join(src, m)));
 const cases = [...new Set(models.flatMap((m) => fs.readdirSync(path.join(src, m)).filter((d) => fs.statSync(path.join(src, m, d)).isDirectory())))]
   .sort((a, b) => (a.startsWith('blank') - b.startsWith('blank')) || a.localeCompare(b));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
@@ -22,11 +25,12 @@ for (const m of models) for (const c of cases) {
   fs.mkdirSync(dst, { recursive: true });
   const title = fs.existsSync(path.join(d, 'index.html')) ? (fs.readFileSync(path.join(d, 'index.html'), 'utf8').match(/<title>([^<]*)<\/title>/i) || [])[1] : null;
   // planning test round, built before the AI-generated marking existed: mark it the same way now
-  const prov = testRoundProvenance({ id: check.idFound, handle: check.handle, title: title?.trim() || c, family: m, seconds: check.seconds, turns: check.agent?.turns, cost: check.agent?.cost_usd });
+  const caseHtml = fs.existsSync(path.join(d, 'index.html')) ? fs.readFileSync(path.join(d, 'index.html'), 'utf8') : '';
+  const prov = readProvenance(caseHtml) || testRoundProvenance({ id: check.idFound, handle: check.handle, title: title?.trim() || c, family: m, seconds: check.seconds, turns: check.agent?.turns, cost: check.agent?.cost_usd });
   if (fs.existsSync(path.join(d, 'drawing.png'))) fs.copyFileSync(path.join(d, 'drawing.png'), path.join(dst, 'drawing.png'));
-  if (fs.existsSync(path.join(d, 'phone.png'))) fs.writeFileSync(path.join(dst, 'phone.png'), addPngMetadata(fs.readFileSync(path.join(d, 'phone.png')), prov));
+  if (fs.existsSync(path.join(d, 'phone.png'))) { const png = fs.readFileSync(path.join(d, 'phone.png')); fs.writeFileSync(path.join(dst, 'phone.png'), png.includes('trainedAlgorithmicMedia') ? png : addPngMetadata(png, prov)); }
   if (fs.existsSync(path.join(d, 'index.html'))) {
-    let html = fs.readFileSync(path.join(d, 'index.html'), 'utf8');
+    let html = caseHtml;
     if (!readProvenance(html)) html = stamp(html, { id: check.idFound, handle: (check.handle || '').replace(/^@/, '') }, prov);
     fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title: title?.trim() || c, back: '../../../compare.html', credit: check.handle || '', prov }));
   }
@@ -53,7 +57,7 @@ const label = { pet: 'SATAGOTCHI', nata: 'Nata from space', vinyl: 'The Earth is
 
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>App Roulette · model shoot-out</title>
-<meta name="claude:search" content="Side-by-side comparison of Claude Haiku, Sonnet and Opus building the same hand-drawn app sketches for the App Roulette booth at SatSummit Lisbon '27. Each row is one drawing, each column one model, with pass rate, build time and cost per model.">
+<meta name="claude:search" content="Side-by-side comparison of Claude Haiku, Sonnet, Opus and Qwen building the same hand-drawn app sketches for the App Roulette booth at SatSummit Lisbon '27. Each row is one drawing, each column one model, with pass rate, build time and cost per model.">
 <style>
 @font-face{font-family:Cond;font-weight:800;src:url(fonts/barlow-condensed-latin-800-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2)}
@@ -71,9 +75,9 @@ h1{font:800 clamp(40px,7vw,80px)/.92 Cond,sans-serif;text-transform:uppercase;ma
 .sum h3{font:800 28px Cond,sans-serif;text-transform:uppercase;margin:0}
 .sum .big{font:800 40px/1 Cond,sans-serif;margin:6px 0}.sum p{margin:2px 0;font-size:14px}
 .scroll{overflow-x:auto}
-table{border-collapse:separate;border-spacing:10px 14px;width:100%;min-width:900px}
+table{border-collapse:separate;border-spacing:10px 14px;width:100%;min-width:${220 * (models.length + 1)}px}
 th{font:800 22px Cond,sans-serif;text-transform:uppercase;text-align:left}
-td{vertical-align:top;background:#fff;border:2px solid var(--ink);padding:8px;width:25%}
+td{vertical-align:top;background:#fff;border:2px solid var(--ink);padding:8px;width:${Math.round(100 / (models.length + 1))}%}
 td img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;object-position:top;border:1px solid #0002}
 td.draw img{aspect-ratio:auto;object-fit:contain;background:#fff}
 td.draw .t{font:800 20px/1.05 Cond,sans-serif;text-transform:uppercase}
@@ -82,11 +86,11 @@ td.draw .t{font:800 20px/1.05 Cond,sans-serif;text-transform:uppercase}
 </style></head><body>
 <nav><a href="index.html">Gallery</a><a class="on" href="compare.html">Model shoot-out</a><a href="transparency.html">AI transparency</a><a href="verify.html">Check a file</a><a href="plan.html">Plan &amp; results</a></nav>
 <main>
-<h1>Haiku vs Sonnet vs Opus</h1>
-<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. Every app here is AI-generated; nobody edited the code. The agent sees only the inside of the drawing frame. Click any app to play it.</p>
-<div class="sum">${sum.map((s) => `<div><h3>${esc(s.m)}</h3><div class="big">${s.ok}/${s.n} pass</div><p>${s.sec}s average build · $${s.cost.toFixed(2)} per app</p><p>${s.warn} with layout overflow</p><p class="m">${esc(s.model)}</p></div>`).join('')}</div>
+<h1>${models.map((m) => esc(NAME[m] || m)).join(' vs ')}</h1>
+<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. Every app here is AI-generated; nobody edited the code. The agent sees only the inside of the drawing frame. Click any app to play it.${models.includes('qwen') ? ' The Claude columns come from the planning round, built with Claude Code. The Qwen column is built the way event sheets are: the App Roulette harness, the event model (qwen/qwen4-max via OpenRouter), the same drawings.' : ''}</p>
+<div class="sum">${sum.map((s) => `<div><h3>${esc(NAME[s.m] || s.m)}</h3><div class="big">${s.ok}/${s.n} pass</div><p>${s.sec}s average build · $${s.cost.toFixed(2)} per app</p><p>${s.warn} with layout overflow</p><p class="m">${esc(s.model)}</p></div>`).join('')}</div>
 <div class="scroll"><table>
-<tr><th>Drawing</th>${models.map((m) => `<th>${esc(m)}</th>`).join('')}</tr>
+<tr><th>Drawing</th>${models.map((m) => `<th>${esc(NAME[m] || m)}</th>`).join('')}</tr>
 ${cases.map((c) => `<tr><td class="draw"><img loading="lazy" src="models/${models[0]}/${c}/drawing.png" alt="drawing ${esc(c)}"><div class="t">${esc(label[c] || c)}</div></td>${models.map((m) => cell(m, c)).join('')}</tr>`).join('\n')}
 </table></div>
 </main></body></html>`;
