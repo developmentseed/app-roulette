@@ -41,6 +41,16 @@ The repo is the only storage. There is no database or bucket.
 The harness gives the model four tools (write/read/edit `index.html`, finish) and never runs code,
 so builds need no sandbox. Apps only ever run in a sandboxed iframe. Details in [PLAN.md](PLAN.md).
 
+## AI transparency (EU AI Act Art. 50)
+
+Every app is marked as AI-generated in several layers: a visible label in the app and on every
+gallery card, `ai-generated` meta tags and a JSON-LD provenance record in the HTML, IPTC
+`trainedAlgorithmicMedia` XMP in the screenshots, and `gallery/<ID>/provenance.json` with the
+model, maker, API provider, build time, tokens, cost and SHA-256 of each file. The site publishes
+`registry.json` (all hashes), `verify.html` (check a file in your browser) and `transparency.html`
+(rendered from [TRANSPARENCY.md](TRANSPARENCY.md)). The upload page explains the AI and the data
+flow before people consent. `check.mjs` fails a build whose label or marking is missing.
+
 ## Try it locally
 
 ```bash

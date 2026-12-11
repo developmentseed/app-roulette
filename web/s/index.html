@@ -29,6 +29,8 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
 .phone{width:100%;aspect-ratio:9/17;border:3px solid var(--ink);background:#fff;display:block}
 .drawing-thumb{width:100%;border:2px solid var(--ink);display:block;background:#fff}
 .hidden{display:none!important}
+.ai-note{font-size:14px;background:#f0efec;padding:10px 12px;margin:12px 0;line-height:1.45}
+.made{font-size:14px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -56,7 +58,8 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
       <label class="field" for="handle">Your GitHub handle (optional)</label>
       <div class="handle"><span>@</span><input id="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" placeholder="octocat"></div>
       <p class="note">It goes on your app's credit badge and we tag you in the open repo. Leave it empty to stay anonymous.</p>
-      <label class="check"><input type="checkbox" id="ok"> <span>I'm fine with my drawing and the app built from it going straight into the public gallery and open repo (CC BY 4.0).</span></label>
+      <div class="ai-note"><b>About the AI.</b> An AI model (<span id="ai-model">see the transparency page</span>) builds your app from this drawing. Your drawing goes to the model through OpenRouter (US), set to hosts that don't keep or train on it. The app is labelled AI-generated. No accounts, cookies or tracking. <a href="../transparency.html">Full AI transparency statement</a>.</div>
+      <label class="check"><input type="checkbox" id="ok"> <span>I'm fine with an AI building an app from my drawing, and with both going straight into the public gallery and open repo (CC BY 4.0). I can ask for removal later.</span></label>
       <button class="btn pick" id="send" disabled>Send to the agent</button>
       <p class="note">One shot per sheet. Keep the paper, it's yours.</p>
     </div>
@@ -81,6 +84,7 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
       <div class="row">
         <a class="btn" id="open-app" target="_blank" rel="noopener">Open full screen</a>
       </div>
+      <p class="made" id="made"></p>
       <p class="note" id="gallery-line">It's in the <a id="gallery-link" href="../">public gallery</a> now, next to everyone else's (give it a minute to show up), and in <a id="repo-link">the open repo</a>.</p>
       <details><summary>What you drew</summary><img class="drawing-thumb" id="drawing-done" alt="your drawing"></details>
     </div>
@@ -102,6 +106,7 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
   const fail = (t) => { $('msg').textContent = t; $('msg').classList.toggle('hidden', !t); };
 
   addEventListener('hashchange', () => location.reload());
+  if (C.model) $('ai-model').textContent = C.model + (C.modelMaker ? ' by ' + C.modelMaker : '');
   // the QR code points at /s/#SAT-0042-xxxxxxxx (a hash never reaches any server log)
   const code = decodeURIComponent((location.hash || '').slice(1) || new URLSearchParams(location.search).get('c') || '').trim();
   if (!/^SAT-\d{4}-[\w-]{8}$/.test(code)) {
@@ -147,6 +152,8 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
     if (s.state === 'done') {
       $('sheet-sub').textContent = s.handle ? 'drawn by ' + s.handle : 'drawn by you';
       if (s.title) $('app-title').textContent = s.title;
+      $('made').innerHTML = '<b>AI-generated</b> by ' + [s.model, s.modelMaker && 'from ' + s.modelMaker, s.apiProvider && 'via ' + String(s.apiProvider).split(' (')[0]].filter(Boolean).join(' ').replace(/[<>&]/g, '')
+        + (s.seconds != null ? ' · built in ' + s.seconds + ' s' : '') + (s.cost != null ? ' · model cost $' + Number(s.cost).toFixed(3) : '');
       const appUrl = API + '/app/' + encodeURIComponent(code);
       if ($('app').getAttribute('src') !== appUrl) $('app').src = appUrl;
       $('open-app').href = appUrl;

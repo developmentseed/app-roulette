@@ -16,8 +16,10 @@ if (r.exists) {
   const html = fs.readFileSync(file, 'utf8');
   r.bytes = html.length;
   r.creditFound = /id="(ar|rar)-credit"/.test(html);
-  r.handle = (html.match(/id="(?:ar|rar)-credit"[^>]*>drawn by (@[\w-]+)/) || [null, null])[1];
-  r.idFound = (html.match(/id="(?:ar|rar)-credit"[^>]*>[^<]*(SAT-\d{4})/) || [null, null])[1];
+  r.handle = (html.match(/id="(?:ar|rar)-credit"[^>]*>(?:<summary[^>]*>)?[^<]*?drawn by (@[\w-]+)/) || [null, null])[1];
+  r.idFound = (html.match(/id="(?:ar|rar)-credit"[^>]*>(?:<summary[^>]*>)?[^<]*(SAT-\d{4})/) || [null, null])[1];
+  // EU AI Act Art. 50(2): machine-readable marking present (meta + JSON-LD), visible label checked below
+  r.aiMarked = /<meta name="ai-generated" content="true">/.test(html) && /id="ai-provenance"/.test(html);
   r.title = ((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').trim() || null;
   const browser = await chromium.launch();
   // phone screenshot at 2x is plenty for gallery cards; desktop only for the rule checks
@@ -57,6 +59,16 @@ if (r.exists) {
       return wide.slice(0, 3).map((e) => e.tagName.toLowerCase() + ': ' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30));
     });
     if (ov.length) r.overflowX.push(`${name}: ${ov.join(' | ')}`);
+    // the AI-generated label must be on screen and not covered by the app
+    const vis = await page.evaluate(() => {
+      const b = document.getElementById('ar-credit');
+      if (!b) return false;
+      const r = b.getBoundingClientRect();
+      if (!r.width || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return false;
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!top && b.contains(top);
+    });
+    r.labelVisible = (r.labelVisible ?? true) && vis;
     if (name === 'phone') await page.screenshot({ path: path.join(run, 'phone.png') });
     await ctx.close();
   }
@@ -70,6 +82,6 @@ try {
   if (t.seconds != null) r.seconds = t.seconds;
 } catch {}
 try { r.seconds ??= JSON.parse(fs.readFileSync(path.join(run, 'timing.json'), 'utf8')).seconds; } catch {}
-r.pass = r.exists && !r.network.length && !r.consoleErrors.length && !r.extraFiles.length && r.creditFound;
+r.pass = r.exists && !r.network.length && !r.consoleErrors.length && !r.extraFiles.length && r.creditFound && !!r.aiMarked && !!r.labelVisible;
 fs.writeFileSync(path.join(run, 'check.json'), JSON.stringify(r, null, 2));
-console.log(`${r.run}: ${r.pass ? 'PASS' : 'FAIL'}  ${r.bytes}B  net=${r.network.length} err=${r.consoleErrors.length} credit=${r.creditFound} handle=${r.handle} id=${r.idFound} extra=${r.extraFiles.join(',')} ${r.seconds}s${r.overflowX.length ? '  WARN overflow ' + r.overflowX.join(' ; ') : ''}`);
+console.log(`${r.run}: ${r.pass ? 'PASS' : 'FAIL'}  ${r.bytes}B  net=${r.network.length} err=${r.consoleErrors.length} credit=${r.creditFound} ai-marked=${r.aiMarked} label=${r.labelVisible} handle=${r.handle} id=${r.idFound} extra=${r.extraFiles.join(',')} ${r.seconds}s${r.overflowX.length ? '  WARN overflow ' + r.overflowX.join(' ; ') : ''}`);

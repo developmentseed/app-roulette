@@ -5,7 +5,8 @@
 //   OPENROUTER_API_KEY=... node scripts/runner.mjs SAT-0042
 //
 // in:  <GALLERY_DIR>/<ID>/drawing.png + state.json        (GALLERY_DIR defaults to gallery)
-// out: <PUBLISH_DIR>/<ID>/index.html, phone.png, check.json, transcript.json, state.json
+// out: <PUBLISH_DIR>/<ID>/index.html, phone.png, check.json, transcript.json, provenance.json, state.json
+//      (index.html and phone.png carry the AI-generated marking, provenance.json their hashes)
 //      (PUBLISH_DIR defaults to GALLERY_DIR; the workflow uses a separate folder and a second job
 //      commits it, so the job that opens model-written HTML holds no token that can write)
 // state.json ends as "done" or "failed" either way; the exit code is 1 on failure.
@@ -15,6 +16,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runAgent } from '../harness/agent.mjs';
 import { stamp } from './stamp.mjs';
+import { provenance, sha256 } from './lib/provenance.mjs';
+import { addPngMetadata } from './lib/png-meta.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'));
@@ -47,12 +50,23 @@ try {
   keep('transcript.json');
   if (!log.built) throw new Error(log.error || 'no index.html');
 
-  fs.writeFileSync(path.join(run, 'index.html'), stamp(fs.readFileSync(path.join(work, 'index.html'), 'utf8'), meta));
+  const raw = fs.readFileSync(path.join(work, 'index.html'), 'utf8');
+  const title = ((raw.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').trim().slice(0, 80) || null;
+  const prov = provenance(meta, log, { title });
+  fs.writeFileSync(path.join(run, 'index.html'), stamp(raw, meta, prov));
   try { execFileSync(process.execPath, [path.join(root, 'scripts/check.mjs'), run], { stdio: 'inherit' }); } catch (e) { console.warn('check failed to run:', e.message); }
   const check = fs.existsSync(path.join(run, 'check.json')) ? JSON.parse(fs.readFileSync(path.join(run, 'check.json'), 'utf8')) : {};
-  for (const f of ['index.html', 'phone.png', 'check.json']) keep(f);
+  if (fs.existsSync(path.join(run, 'phone.png'))) fs.writeFileSync(path.join(run, 'phone.png'), addPngMetadata(fs.readFileSync(path.join(run, 'phone.png')), prov));
+  // hashes of what we publish: the registry behind verify.html ("did App Roulette make this file?")
+  const files = {};
+  for (const f of ['index.html', 'phone.png']) if (fs.existsSync(path.join(run, f))) files[f] = { sha256: sha256(fs.readFileSync(path.join(run, f))), aiGenerated: true };
+  files['drawing.png'] = { sha256: sha256(fs.readFileSync(path.join(work, 'drawing.png'))), aiGenerated: false, note: 'the human input' };
+  fs.writeFileSync(path.join(run, 'provenance.json'), JSON.stringify({ ...prov, files }, null, 2) + '\n');
+  for (const f of ['index.html', 'phone.png', 'check.json', 'provenance.json']) keep(f);
   // the app ships even if a rule check flags it: the check is for the volunteers and the write-up
-  save({ state: 'done', error: null, built: new Date().toISOString(), title: (check.title || '').slice(0, 80) || null, model: log.served_model || config.model.id, harness: log.harness, pass: !!check.pass, seconds: log.seconds, cost: +log.usage.cost.toFixed(5) });
+  const g = prov.generator, b = prov.build;
+  save({ state: 'done', error: null, built: b.date, title, model: g.servedModel || g.model, modelMaker: g.modelMaker, apiProvider: g.apiProvider, harness: g.harness,
+    pass: !!check.pass, seconds: b.seconds, promptTokens: b.promptTokens, completionTokens: b.completionTokens, cost: b.costUsd });
 } catch (e) {
   console.error(`${id}: build failed: ${e.message}`);
   save({ state: 'failed', error: e.message.slice(0, 300), model: config.model.id });

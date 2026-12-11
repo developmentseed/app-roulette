@@ -109,7 +109,7 @@ footer b{font-family:Cond;font-weight:800;font-size:9pt;text-transform:uppercase
 <footer>
   <div><b>1 · Draw</b><br>Words beat pictures for the agent. Label things. Arrows mean "tap here, go there".</div>
   <div><b>2 · Snap it</b><br>Scan the QR, photograph the frame (the agent only sees what's inside it). Keep the paper: it's yours.</div>
-  <div><b>3 · See it</b><br>Your app goes into the open gallery as soon as it's built. Add your GitHub handle when you upload and we'll tag you in the open-source repo (CC BY).</div>
+  <div><b>3 · See it</b><br>An AI agent builds your app, labelled AI-generated, into the open gallery (CC BY). Add your GitHub handle to be tagged. Details: transparency page.</div>
 </footer>
 </div>
 <script>${roughJs}</script>

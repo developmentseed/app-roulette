@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { wrapApp } from './lib/wrap.mjs';
+import { stamp, readProvenance } from './stamp.mjs';
+import { testRoundProvenance } from './lib/provenance.mjs';
+import { addPngMetadata } from './lib/png-meta.mjs';
 
 const [src = 'tests/models', out = 'gallery'] = process.argv.slice(2);
 const models = ['haiku', 'sonnet', 'opus'].filter((m) => fs.existsSync(path.join(src, m)));
@@ -17,9 +20,16 @@ for (const m of models) for (const c of cases) {
   try { check = JSON.parse(fs.readFileSync(path.join(d, 'check.json'), 'utf8')); } catch {}
   const dst = path.join(out, 'models', m, c);
   fs.mkdirSync(dst, { recursive: true });
-  for (const f of ['drawing.png', 'phone.png']) if (fs.existsSync(path.join(d, f))) fs.copyFileSync(path.join(d, f), path.join(dst, f));
   const title = fs.existsSync(path.join(d, 'index.html')) ? (fs.readFileSync(path.join(d, 'index.html'), 'utf8').match(/<title>([^<]*)<\/title>/i) || [])[1] : null;
-  if (fs.existsSync(path.join(d, 'index.html'))) fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(fs.readFileSync(path.join(d, 'index.html'), 'utf8'), { title: title?.trim() || c, back: '../../../compare.html', credit: m }));
+  // planning test round, built before the AI-generated marking existed: mark it the same way now
+  const prov = testRoundProvenance({ id: check.idFound, handle: check.handle, title: title?.trim() || c, family: m, seconds: check.seconds, turns: check.agent?.turns, cost: check.agent?.cost_usd });
+  if (fs.existsSync(path.join(d, 'drawing.png'))) fs.copyFileSync(path.join(d, 'drawing.png'), path.join(dst, 'drawing.png'));
+  if (fs.existsSync(path.join(d, 'phone.png'))) fs.writeFileSync(path.join(dst, 'phone.png'), addPngMetadata(fs.readFileSync(path.join(d, 'phone.png')), prov));
+  if (fs.existsSync(path.join(d, 'index.html'))) {
+    let html = fs.readFileSync(path.join(d, 'index.html'), 'utf8');
+    if (!readProvenance(html)) html = stamp(html, { id: check.idFound, handle: (check.handle || '').replace(/^@/, '') }, prov);
+    fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title: title?.trim() || c, back: '../../../compare.html', credit: check.handle || '', prov }));
+  }
   data[`${m}/${c}`] = { ...check, title: title?.trim(), built: fs.existsSync(path.join(d, 'index.html')) };
 }
 
@@ -70,10 +80,10 @@ td.draw .t{font:800 20px/1.05 Cond,sans-serif;text-transform:uppercase}
 .t{font-weight:600;margin-top:6px;line-height:1.2}.m{font-size:13px;opacity:.75}
 .bad{color:#c00}.warn{color:var(--orange)}.miss{text-align:center;vertical-align:middle;font-weight:600}
 </style></head><body>
-<nav><a href="index.html">Gallery</a><a class="on" href="compare.html">Model shoot-out</a><a href="plan.html">Plan &amp; results</a></nav>
+<nav><a href="index.html">Gallery</a><a class="on" href="compare.html">Model shoot-out</a><a href="transparency.html">AI transparency</a><a href="verify.html">Check a file</a><a href="plan.html">Plan &amp; results</a></nav>
 <main>
 <h1>Haiku vs Sonnet vs Opus</h1>
-<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. The agent sees only the inside of the drawing frame. Click any app to play it.</p>
+<p class="lede">The same ${cases.length} cropped drawings, the same AGENT.md, one shot each. Every app here is AI-generated; nobody edited the code. The agent sees only the inside of the drawing frame. Click any app to play it.</p>
 <div class="sum">${sum.map((s) => `<div><h3>${esc(s.m)}</h3><div class="big">${s.ok}/${s.n} pass</div><p>${s.sec}s average build · $${s.cost.toFixed(2)} per app</p><p>${s.warn} with layout overflow</p><p class="m">${esc(s.model)}</p></div>`).join('')}</div>
 <div class="scroll"><table>
 <tr><th>Drawing</th>${models.map((m) => `<th>${esc(m)}</th>`).join('')}</tr>

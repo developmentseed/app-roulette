@@ -11,6 +11,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { wrapApp, esc } from './lib/wrap.mjs';
+import { stamp, readProvenance } from './stamp.mjs';
+import { provenance, testRoundProvenance, summaryLine, sha256 } from './lib/provenance.mjs';
+import { addPngMetadata } from './lib/png-meta.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || path.join(root, '_site'));
@@ -20,7 +23,7 @@ const api = process.env.API_URL || config.api;
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'web'), out, { recursive: true });
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-fs.writeFileSync(path.join(out, 'config.js'), `window.APP_ROULETTE = ${JSON.stringify({ name: config.name, site: config.site, api, repo: config.repo })};\n`);
+fs.writeFileSync(path.join(out, 'config.js'), `window.APP_ROULETTE = ${JSON.stringify({ name: config.name, site: config.site, api, repo: config.repo, model: config.model.id, modelMaker: config.model.modelMaker })};\n`);
 fs.copyFileSync(path.join(root, 'sheet/geometry.json'), path.join(out, 'geometry.json'));
 fs.copyFileSync(path.join(root, 'prompt/AGENT.md'), path.join(out, 'AGENT.md'));
 const fontDir = path.join(out, 'fonts');
@@ -43,22 +46,45 @@ function collect(src, kind) {
     const state = readJson(path.join(dir, 'state.json')) || {};
     if (state.hidden) return [];
     const check = readJson(path.join(dir, 'check.json')) || {};
-    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    let prov = readProvenance(html);
+    if (!prov && kind === 'event') {
+      // event apps built before the AI-generated marking existed: mark them from their state.json
+      prov = provenance({ id: d, handle: (state.handle || '').replace(/^@/, '') }, { model: state.model, harness: state.harness, seconds: state.seconds, usage: state.cost != null ? { cost: state.cost } : undefined },
+        { title: state.title, date: state.built });
+      html = stamp(html, { id: d, handle: (state.handle || '').replace(/^@/, '') }, prov);
+    } else if (!prov) {
+      // planning test rounds: built before the AI-generated marking existed, so mark them now
+      prov = testRoundProvenance({ id: check.idFound, handle: check.handle, title: state.title || titleOf(html) || d, family: check.agent?.models?.[0] || (kind === 'test' ? 'opus' : null),
+        seconds: check.seconds, turns: check.agent?.turns, cost: check.agent?.cost_usd, date: fs.statSync(path.join(dir, 'index.html')).mtime.toISOString() });
+      html = stamp(html, { id: check.idFound, handle: (check.handle || '').replace(/^@/, '') }, prov);
+    }
     const key = `${kind}-${d}`.toLowerCase();
     const dst = path.join(out, 'apps', key);
     fs.mkdirSync(dst, { recursive: true });
     const pic = ['drawing.png', 'sheet.png'].find((f) => fs.existsSync(path.join(dir, f)));
     if (pic) fs.copyFileSync(path.join(dir, pic), path.join(dst, 'drawing.png'));
-    if (fs.existsSync(path.join(dir, 'phone.png'))) fs.copyFileSync(path.join(dir, 'phone.png'), path.join(dst, 'phone.png'));
+    if (fs.existsSync(path.join(dir, 'phone.png'))) {
+      const png = fs.readFileSync(path.join(dir, 'phone.png'));
+      // event screenshots are marked by the runner; test-round ones get the same XMP here
+      const marked = png.includes('trainedAlgorithmicMedia') ? png : addPngMetadata(png, prov);
+      fs.writeFileSync(path.join(dst, 'phone.png'), marked);
+      if (marked !== png) registry[sha256(marked)] = { file: 'phone.png', id: d, title: prov.name || null, aiGenerated: true, made: summaryLine(prov), date: prov.build.date, sitePath: `apps/${key}/phone.png` };
+    }
+    const pf = readJson(path.join(dir, 'provenance.json'));
+    if (pf?.files) for (const [f, v] of Object.entries(pf.files)) registry[v.sha256] = { file: f, id: d, title: pf.name || null, aiGenerated: v.aiGenerated, made: summaryLine(pf), date: pf.build?.date || null, repoPath: `gallery/${d}/${f}` };
     const title = state.title || titleOf(html) || d;
     const handle = state.handle || check.handle || null;
-    fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title, credit: handle || '' }));
-    return [{ key, built: state.built || '', id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
+    fs.writeFileSync(path.join(dst, 'index.html'), wrapApp(html, { title, credit: handle || '', prov }));
+    return [{ key, made: summaryLine(prov), built: state.built || '', id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
   });
 }
+const registry = {};
 const event = collect(path.resolve(process.env.GALLERY_DIR || path.join(root, 'gallery')), 'event').sort((a, b) => b.built.localeCompare(a.built));
 const tests = collect(path.join(root, 'tests', 'runs'), 'test');
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ event, tests }, null, 2));
+// SHA-256 of every published AI-generated file -> where it came from (read by verify.html)
+fs.writeFileSync(path.join(out, 'registry.json'), JSON.stringify(registry));
 
 // ---- gallery page ----
 const who = (i) => (i.handle ? `<a href="https://github.com/${esc(i.handle.replace(/^@/, ''))}">${esc(i.handle)}</a>` : 'a human');
@@ -70,7 +96,8 @@ const card = (i) => `
     <figure class="app"><img loading="lazy" src="apps/${i.key}/phone.png" alt="app built from it"><figcaption>Built</figcaption></figure>
   </a>
   <h3>${esc(i.title)}</h3>
-  <p class="meta">${i.id ? `<span class="id">${esc(i.id)}</span> ` : ''}drawn by ${who(i)}${i.seconds ? ` · ${i.seconds}s` : ''}</p>
+  <p class="meta">${i.id ? `<span class="id">${esc(i.id)}</span> ` : ''}drawn by ${who(i)}</p>
+  <p class="meta ai"><b>AI-generated</b> · ${esc(i.made)}</p>
 </article>`;
 const logo = '<svg viewBox="0 0 128 80" aria-hidden="true"><path fill-rule="evenodd" d="M88 16L72 32V8L64 0L56 8V32L40 16H0V64H40L56 48V80H72V48L88 64H128V16H88ZM16 56H8V24H16V56ZM32 56H24V24H32V56ZM104 56H96V24H104V56ZM120 56H112V24H120V56Z" fill="#1A5BDB"/></svg>';
 const steered = tests.filter((i) => !i.nominal), nominal = tests.filter((i) => i.nominal);
@@ -98,12 +125,14 @@ h2{font-size:34px;margin:40px 0 4px}h2+p{margin:0 0 20px;max-width:62ch}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
 article{background:#fff;border:2px solid var(--ink);padding:14px;transition:transform .15s}
 article:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--yellow)}
-.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:inherit;text-decoration:none}
+/* drawing frame is 172.9 x 145.2 mm (sheet/geometry.json); the phone shot is cropped to 3:4.
+   1.59fr : 1fr makes both pictures the same height. */
+.pair{display:grid;grid-template-columns:1.59fr auto 1fr;align-items:center;gap:8px;color:inherit;text-decoration:none}
 figure{margin:0}figure img{width:100%;display:block;border:1px solid #0002;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#fff}
-.sheet img{object-fit:contain}.sheet.full img{object-fit:cover;object-position:center 78%}
+.sheet img{aspect-ratio:172.9/145.2;object-fit:cover}.sheet.full img{object-position:center 74%}
 figcaption{font:800 13px Cond,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
 .arrow{font:800 30px Cond,sans-serif;color:var(--orange)}
-.meta{font-size:14px;margin:0}
+.meta{font-size:14px;margin:0}.meta.ai{font-size:12.5px;opacity:.8;margin-top:2px}
 .soon{background:var(--yellow);padding:6px 22px 14px;margin-top:30px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:20px}
 .how div{border-top:5px solid var(--orange);padding-top:6px}.how b{font:800 22px Cond,sans-serif;text-transform:uppercase;display:block}
@@ -112,7 +141,7 @@ footer{padding:40px 0;font-size:14px}
 </style></head><body><div class="wrap">
 <header>
   <div class="top"><span class="brand">${logo}<span>This is SatSummit</span></span>
-  <nav><a href="AGENT.md">The prompt</a><a href="compare.html">Model shoot-out</a><a href="plan.html">Plan</a><a href="${repoUrl}">GitHub</a></nav></div>
+  <nav><a href="AGENT.md">The prompt</a><a href="transparency.html">AI transparency</a><a href="verify.html">Check a file</a><a href="compare.html">Model shoot-out</a><a href="plan.html">Plan</a><a href="${repoUrl}">GitHub</a></nav></div>
   <h1>App Roulette</h1>
   <div class="row"><span class="lis">Lisbon '27</span><p class="lede">Same prompt. Same agent. The only thing that changes is a drawing.</p></div>
   <div class="how">
@@ -130,7 +159,7 @@ ${eventSection}
 <p>Blank sheets, same prompt. This is where the agent goes on its own: the average.</p>
 <div class="grid">${nominal.map(card).join('')}</div>
 </details>
-<footer>Drawings, apps and agent transcripts are CC BY 4.0, code is MIT: <a href="${repoUrl}">${esc(config.repo)}</a>. A Development Seed booth at SatSummit Lisbon '27.</footer>
+<footer>Every app here is <b>AI-generated</b>: built in one shot by an AI coding agent from a human drawing, unedited. <a href="transparency.html">How, with which model, and what happens to your data</a>.<br>Drawings, apps and agent transcripts are CC BY 4.0, code is MIT: <a href="${repoUrl}">${esc(config.repo)}</a>. A Development Seed booth at SatSummit Lisbon '27.</footer>
 </div></body></html>`;
 fs.writeFileSync(path.join(out, 'index.html'), html);
 

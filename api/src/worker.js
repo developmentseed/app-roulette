@@ -138,7 +138,8 @@ export default {
         if (!id) return json(env, 404, { error: 'unknown sheet' });
         if (p[1] === 'sheet' && req.method === 'GET') {
           const s = await getState(env, id);
-          return json(env, 200, { id, state: s.state, handle: s.handle || null, title: s.title || null, hidden: !!s.hidden, submitted: s.submitted || null });
+          return json(env, 200, { id, state: s.state, handle: s.handle || null, title: s.title || null, hidden: !!s.hidden, submitted: s.submitted || null,
+            model: s.model || null, modelMaker: s.modelMaker || null, apiProvider: s.apiProvider || null, seconds: s.seconds ?? null, cost: s.cost ?? null });
         }
         if (p[1] === 'drawing' && req.method === 'GET') return file(env, id, 'drawing.png', 'image/png');
         if (p[1] === 'submit' && req.method === 'POST') {

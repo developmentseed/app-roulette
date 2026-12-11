@@ -106,7 +106,9 @@ export async function runAgent(workdir, opts = {}) {
   try {
     for (let turn = 1; turn <= m.maxTurns; turn++) {
       log.turns = turn;
-      const res = await chat({ model: m.id, messages, tools: TOOLS, tool_choice: 'auto', temperature: m.temperature, max_tokens: m.maxTokensPerTurn, usage: { include: true } },
+      const res = await chat({ model: m.id, messages, tools: TOOLS, tool_choice: 'auto', temperature: m.temperature, max_tokens: m.maxTokensPerTurn, usage: { include: true },
+        // OpenRouter: only route to providers that don't keep or train on the prompts (the drawings)
+        ...(m.dataCollection ? { provider: { data_collection: m.dataCollection } } : {}) },
         { baseUrl: (opts.baseUrl ?? process.env.OPENROUTER_BASE_URL ?? m.baseUrl).replace(/\/$/, ''), apiKey, timeoutMs: m.requestTimeoutSeconds * 1000 });
       const u = res.usage || {};
       log.usage.prompt_tokens += u.prompt_tokens || 0;
