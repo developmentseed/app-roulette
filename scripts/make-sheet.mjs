@@ -52,6 +52,9 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{width:210mm;height:297mm;background:${scan ? '#cfccc6' : '#fff'}}
 .page{width:210mm;height:297mm;padding:9mm 10mm 8mm;background:${scan ? C.paper : '#fff'};color:${C.ink};display:flex;flex-direction:column;gap:3.5mm;font-family:Barlow;position:relative;
   ${scan ? 'transform:rotate(-0.7deg) scale(.985);box-shadow:0 1mm 4mm #0003;' : ''}}
+/* invitation at the top of the sheet: same words as the landing page (scripts/build-site.mjs) */
+.invite{background:${C.yellow};padding:2mm 3mm;font-size:8.2pt;line-height:1.35;display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.invite p:first-child{font-weight:600}
 header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4mm;border-bottom:.5mm solid ${C.ink};padding-bottom:3mm}
 .brand{display:flex;align-items:center;gap:2mm;font-family:Cond;font-weight:800;font-size:10pt;letter-spacing:.3pt;text-transform:uppercase}
 .brand svg{width:9mm}
@@ -84,6 +87,7 @@ footer b{font-family:Cond;font-weight:800;font-size:9pt;text-transform:uppercase
 .sig{border-bottom:.3mm dashed ${C.ink};height:7mm;margin:.5mm 0 1mm;font-family:Cond;font-weight:800;font-size:12pt;display:flex;align-items:flex-end;gap:.5mm}
 .hand{font-family:Hand;font-weight:700;font-size:17pt;color:${C.blue};line-height:1;transform:rotate(-2deg)}
 </style></head><body><div class="page">
+<div class="invite"><p>We invite you to play app-roulette! Draw an app and see how a robot converts it into a working prototype. We would like to spark your imagination.</p><p>Once submitted, we would like you to think about how this human-machine interaction felt like. How much personality is still left after the AI interpreted your drawing? Compare your app with others, in what regard are all the apps the same, and where were they not?</p></div>
 <header>
   <div>
     <div class="brand">${LOGO}<span>This is SatSummit</span></div>
