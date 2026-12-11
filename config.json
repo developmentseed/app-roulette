@@ -2,7 +2,7 @@
   "name": "App Roulette",
   "event": "SatSummit Lisbon '27",
   "site": "https://developmentseed.github.io/app-roulette",
-  "api": "https://app-roulette-api.developmentseed.workers.dev",
+  "api":"https://app-roulette-api.yellowcap.workers.dev",
   "repo": "developmentseed/app-roulette",
   "sheetsIssued": "1-400",
   "model": {
