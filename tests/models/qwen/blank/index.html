@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · qwen/qwen4-max · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Sat Spotter — the empty sky","identifier":"SAT-0105","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0105"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"qwen/qwen4-max","servedModel":"qwen/qwen4-max","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:00:38.834Z","seconds":143,"turns":2,"promptTokens":13736,"completionTokens":10202,"costUsd":0.06319,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sat Spotter — the empty sky</title>
+<style>
+  :root{
+    --paper:#fdfdf7;
+    --pencil:#3a3a3a;
+    --blue:#2b6cb0;
+    --red:#d9534f;
+    --green:#3a7d44;
+    --faint:#b9b9ae;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0; overflow:hidden;}
+  body{
+    font-family:"Comic Sans MS","Segoe Print","Bradley Hand",Chalkboard,cursive;
+    color:var(--pencil);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 34px, rgba(43,108,176,.05) 34px 35px),
+      radial-gradient(circle at 20% 10%, #ffffff 0%, var(--paper) 60%, #f4f4ea 100%);
+    user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  .sketch{
+    border:2.5px solid var(--pencil);
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    background:#fff;
+    box-shadow:2px 3px 0 rgba(58,58,58,.15);
+  }
+  /* ---------- layout ---------- */
+  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
+  header{
+    padding:10px 14px 6px;
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    z-index:5;
+  }
+  header h1{
+    margin:0; font-size:clamp(20px,5vw,30px); letter-spacing:1px;
+    transform:rotate(-1.2deg);
+  }
+  header h1 .sat-ico{display:inline-block; transform:rotate(12deg);}
+  header small{color:var(--faint); font-size:12px; transform:rotate(-.5deg);}
+  #hud{
+    display:none;
+    margin:0 14px; padding:6px 12px;
+    align-items:center; gap:14px; justify-content:space-between;
+    font-size:16px; z-index:5;
+  }
+  #hud b{font-size:20px;}
+  #timebar{
+    flex:1; height:10px; margin:0 6px;
+    border:2px solid var(--pencil);
+    border-radius:12px 4px 10px 5px/5px 10px 4px 12px;
+    overflow:hidden; background:#fff;
+  }
+  #timefill{height:100%; width:100%; background:repeating-linear-gradient(45deg,var(--blue) 0 6px,#5a94cf 6px 12px); transition:width .3s linear;}
+  #sky{position:relative; flex:1; overflow:hidden; cursor:crosshair;}
+  /* faint doodles on the "empty" paper sky */
+  .bg-doodle{position:absolute; pointer-events:none; opacity:.5;}
+  /* ---------- entities ---------- */
+  .ent{position:absolute; will-change:transform; cursor:pointer; padding:10px; margin:-10px;}
+  .ent svg{display:block; overflow:visible;}
+  .ent .wobble{animation:wig 1.6s ease-in-out infinite;}
+  @keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .pop{
+    position:absolute; pointer-events:none; font-size:15px; font-weight:bold;
+    animation:popUp 1s ease-out forwards; white-space:nowrap; z-index:6;
+    transform:translate(-50%,-50%);
+  }
+  @keyframes popUp{
+    0%{opacity:0; transform:translate(-50%,-30%) scale(.6) rotate(-4deg);}
+    20%{opacity:1; transform:translate(-50%,-60%) scale(1.15) rotate(2deg);}
+    100%{opacity:0; transform:translate(-50%,-160%) scale(1) rotate(-2deg);}
+  }
+  .flash{
+    position:absolute; pointer-events:none; width:70px; height:70px; margin:-35px 0 0 -35px;
+    border:3px solid var(--pencil); border-radius:50% 45% 55% 48%;
+    animation:flashy .45s ease-out forwards; z-index:6;
+  }
+  @keyframes flashy{0%{opacity:.9; transform:scale(.3);}100%{opacity:0; transform:scale(1.4);}}
+  .missx{
+    position:absolute; pointer-events:none; color:var(--faint); font-size:22px;
+    transform:translate(-50%,-50%) rotate(-8deg);
+    animation:fadeX .8s ease-out forwards; z-index:4;
+  }
+  @keyframes fadeX{to{opacity:0; transform:translate(-50%,-80%) rotate(8deg);}}
+  /* ---------- toast fact ---------- */
+  #fact{
+    position:absolute; left:50%; top:12px; transform:translateX(-50%) rotate(-.6deg);
+    max-width:min(92%,460px); padding:8px 14px; font-size:14px; text-align:center;
+    z-index:7; display:none;
+  }
+  #fact b{color:var(--blue);}
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:absolute; inset:0; z-index:10;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(253,253,247,.88); backdrop-filter:blur(1px);
+    padding:18px;
+  }
+  .card{
+    max-width:440px; width:100%; padding:22px 22px 26px; text-align:center;
+    transform:rotate(-.7deg);
+  }
+  .card h2{margin:4px 0 2px; font-size:clamp(24px,6vw,34px); transform:rotate(-1deg);}
+  .card .sub{color:var(--blue); margin:0 0 12px; font-size:15px;}
+  .card p{font-size:14.5px; line-height:1.55; margin:10px 0;}
+  .legend{display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:12px 0 4px; font-size:12.5px;}
+  .legend div{display:flex; flex-direction:column; align-items:center; gap:2px; width:86px;}
+  .btn{
+    display:inline-block; margin-top:14px; padding:12px 34px;
+    font-family:inherit; font-size:20px; font-weight:bold; color:#fff;
+    background:var(--blue); cursor:pointer;
+    border:2.5px solid var(--pencil);
+    border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
+    box-shadow:3px 4px 0 rgba(58,58,58,.25);
+    transform:rotate(1deg);
+    transition:transform .1s;
+  }
+  .btn:active{transform:rotate(1deg) translate(2px,3px); box-shadow:0 0 0;}
+  .stamp{
+    display:inline-block; margin-top:10px; padding:6px 16px; color:var(--red);
+    border:3px double var(--red); border-radius:8px 30px 8px 30px/30px 8px 30px 8px;
+    font-size:20px; font-weight:bold; transform:rotate(-6deg); letter-spacing:1px;
+  }
+  .stats{display:flex; justify-content:center; gap:22px; margin:12px 0 2px; font-size:14px;}
+  .stats b{display:block; font-size:26px; color:var(--blue);}
+  .tiny{font-size:11.5px; color:var(--faint); margin-top:14px;}
+  #endCard{display:none;}
+  .hidden{display:none !important;}
+  /* earth peek strip */
+  #peek{
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%) rotate(.5deg);
+    z-index:7; display:none; padding:6px 10px 2px; text-align:center; font-size:12px;
+  }
+  #peek svg{display:block;}
+  @media (max-height:560px){
+    .card p{font-size:13px; margin:6px 0;}
+    .legend{margin:6px 0 0;}
+    .btn{margin-top:8px; padding:9px 26px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span class="sat-ico">🛰️</span> SAT SPOTTER</h1>
+    <small>the sky looks empty… but it isn't.</small>
+  </header>
+
+  <div id="hud" class="sketch">
+    <span>📸 <b id="score">0</b></span>
+    <div id="timebar"><div id="timefill"></div></div>
+    <span>⏱ <b id="time">60</b>s</span>
+  </div>
+
+  <div id="sky">
+    <!-- faint pencil doodles: the "blank" sky -->
+    <svg class="bg-doodle" style="left:6%; top:12%;" width="90" height="40" viewBox="0 0 90 40">
+      <path d="M10 28 q10 -18 24 -10 q6 -14 22 -8 q16 -4 20 10 q10 2 4 10 q-30 6 -70 -2z" fill="none" stroke="#c9c9be" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-doodle" style="right:8%; top:55%;" width="110" height="46" viewBox="0 0 110 46">
+      <path d="M12 32 q12 -20 28 -12 q8 -16 26 -9 q18 -5 23 11 q12 3 5 12 q-36 7 -82 -2z" fill="none" stroke="#c9c9be" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-doodle" style="left:14%; bottom:10%;" width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r="22" fill="none" stroke="#d8d8cc" stroke-width="2"/>
+      <path d="M20 30 q8 6 14 0 q8 -6 16 2 M24 44 q10 -4 22 2" fill="none" stroke="#d8d8cc" stroke-width="2" stroke-linecap="round"/>
+      <text x="35" y="68" text-anchor="middle" font-size="9" fill="#c9c9be" font-family="inherit">earth?</text>
+    </svg>
+    <svg class="bg-doodle" style="right:16%; top:16%;" width="60" height="30" viewBox="0 0 60 30">
+      <path d="M5 20 q6 -10 12 0 M22 15 q6 -10 12 0 M40 22 q6 -10 12 0" fill="none" stroke="#c9c9be" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+
+    <div id="fact" class="sketch"></div>
+
+    <div id="peek" class="sketch">
+      <svg width="220" height="64" viewBox="0 0 220 64">
+        <rect x="2" y="2" width="216" height="46" fill="#eaf3ff" stroke="#3a3a3a" stroke-width="2" rx="6"/>
+        <path d="M12 30 q14 -16 30 -6 q10 8 24 2 q16 -8 26 4 q12 10 28 2 q14 -8 30 0 q16 8 32 -2 q10 -6 24 2" fill="none" stroke="#3a7d44" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 40 q30 -6 60 0 q40 6 80 -2 q30 -4 50 2" fill="none" stroke="#2b6cb0" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="20" r="4" fill="#d9534f"/><circle cx="150" cy="26" r="4" fill="#d9534f"/>
+        <text x="110" y="61" text-anchor="middle" font-size="10" fill="#3a3a3a">📡 fresh Earth pic from your catch!</text>
+      </svg>
+    </div>
+
+    <!-- START -->
+    <div id="startOverlay" class="overlay">
+      <div class="card sketch">
+        <h2>An empty sky? ✏️</h2>
+        <p class="sub">Someone drew a blank page and called it “the sky”.<br>Rude. There are satellites up there!</p>
+        <svg width="120" height="70" viewBox="0 0 120 70" style="margin:2px auto; display:block;">
+          <g class="wobble" style="transform-origin:60px 35px;">
+            <rect x="48" y="24" width="24" height="20" rx="3" fill="#fff" stroke="#3a3a3a" stroke-width="2.5"/>
+            <rect x="8" y="28" width="32" height="12" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2.5"/>
+            <rect x="80" y="28" width="32" height="12" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2.5"/>
+            <line x1="14" y1="34" x2="38" y2="34" stroke="#2b6cb0" stroke-width="1.5"/>
+            <line x1="86" y1="34" x2="110" y2="34" stroke="#2b6cb0" stroke-width="1.5"/>
+            <line x1="60" y1="24" x2="60" y2="12" stroke="#3a3a3a" stroke-width="2.5"/>
+            <circle cx="60" cy="10" r="3.5" fill="#d9534f" stroke="#3a3a3a" stroke-width="2"/>
+            <path d="M52 44 q8 8 16 0" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+          </g>
+        </svg>
+        <p><b>Tap the satellites</b> to photograph them before they drift away. You get <b>60 seconds</b>. Watch out — clouds and UFOs are <i>not</i> satellites.</p>
+        <div class="legend">
+          <div><span style="font-size:22px">🛰️</span>cubesat<br><b>+10</b></div>
+          <div><span style="font-size:22px">📡</span>big observatory<br><b>+25</b></div>
+          <div><span style="font-size:22px">☁️</span>cloud<br><b style="color:var(--red)">−5</b></div>
+          <div><span style="font-size:22px">🛸</span>ufo?!<br><b style="color:var(--red)">−10</b></div>
+        </div>
+        <button class="btn" id="startBtn">START SPOTTING</button>
+        <p class="tiny">SatSummit Lisbon ’27 · a game drawn on paper</p>
+      </div>
+    </div>
+
+    <!-- END -->
+    <div id="endOverlay" class="overlay hidden">
+      <div class="card sketch" id="endCard">
+        <h2>Roll developed! 📸</h2>
+        <p class="sub" id="endQuip">Not bad for an “empty” sky.</p>
+        <div class="stats">
+          <div><b id="finalScore">0</b>points</div>
+          <div><b id="finalCaught">0</b>satellites</div>
+          <div><b id="finalOops">0</b>oopsies</div>
+        </div>
+        <div class="stamp" id="rank">SKY CADET</div>
+        <p id="endFact" style="font-size:13px;"></p>
+        <button class="btn" id="againBtn">SPOT AGAIN</button>
+        <p class="tiny">no satellites were harmed · they’re fine, they’re in orbit</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var sky = document.getElementById('sky');
+  var hud = document.getElementById('hud');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var timefill = document.getElementById('timefill');
+  var factEl = document.getElementById('fact');
+  var peekEl = document.getElementById('peek');
+  var startOverlay = document.getElementById('startOverlay');
+  var endOverlay = document.getElementById('endOverlay');
+  var endCard = document.getElementById('endCard');
+
+  var GAME_LEN = 60;
+  var running = false, score = 0, caught = 0, oops = 0, timeLeft = GAME_LEN;
+  var ents = [], lastT = 0, spawnTimer = 0, tickTimer = null, factTimer = null, peekTimer = null;
+  var audioCtx = null;
+
+  var FACTS = [
+    "<b>CubeSats</b> are the size of a shoebox and can see whole cities in one gulp.",
+    "<b>Sentinel-2</b> revisits every spot on Earth about every 5 days. Persistent!",
+    "Some satellites fly so low they skim the top of the atmosphere — <b>very low Earth orbit</b>.",
+    "The <b>ISS</b> circles Earth 16 times a day. Sunrise every 90 minutes.",
+    "Satellites can spot <b>crop health</b> from space using infrared — plants glow!",
+    "<b>Landsat</b> has been photographing Earth since 1972. Longest streak ever.",
+    "Radar satellites see <b>through clouds and at night</b>. Clouds hate this trick.",
+    "A satellite can measure sea level to within a few <b>centimetres</b> from 1,300 km up.",
+    "Some satellites track <b>ship lights</b> at night to map fishing fleets.",
+    "Earth-observation satellites help count <b>penguins</b> by their… guano stains. True story.",
+    "<b>GPS satellites</b> carry atomic clocks. Your phone map owes them everything.",
+    "Satellites watch <b>volcanoes</b> bulge millimetre by millimetre before eruptions."
+  ];
+  var END_FACTS = [
+    "Fun fact: right now there are thousands of active satellites up there. The page was never empty.",
+    "Fun fact: the first photo of Earth from space was taken in 1946 — from a rocket, on film!",
+    "Fun fact: satellites dodge space junk with tiny thruster nudges, like parallel parking at 28,000 km/h."
+  ];
+
+  /* ---------- tiny pencil sounds ---------- */
+  function beep(freq, dur, type, vol){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type||'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol||0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur||0.15));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur||0.15));
+    }catch(e){}
+  }
+
+  /* ---------- doodle SVG builders ---------- */
+  function svgWrap(inner, w, h){
+    return '<svg class="wobble" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+inner+'</svg>';
+  }
+  function cubeSatSVG(){
+    return svgWrap(
+      '<rect x="20" y="12" width="16" height="14" rx="2" fill="#fff" stroke="#3a3a3a" stroke-width="2"/>'+
+      '<rect x="2" y="15" width="14" height="8" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>'+
+      '<rect x="40" y="15" width="14" height="8" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>'+
+      '<line x1="28" y1="12" x2="28" y2="5" stroke="#3a3a3a" stroke-width="2"/>'+
+      '<circle cx="28" cy="4" r="2.5" fill="#d9534f" stroke="#3a3a3a" stroke-width="1.5"/>'+
+      '<path d="M23 26 q5 5 10 0" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>', 56, 34);
+  }
+  function bigSatSVG(){
+    return svgWrap(
+      '<rect x="30" y="14" width="24" height="20" rx="3" fill="#fff" stroke="#3a3a3a" stroke-width="2.5"/>'+
+      '<circle cx="42" cy="24" r="6" fill="#eaf3ff" stroke="#2b6cb0" stroke-width="2"/>'+
+      '<circle cx="42" cy="24" r="2" fill="#2b6cb0"/>'+
+      '<rect x="2" y="18" width="22" height="12" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2.5"/>'+
+      '<rect x="60" y="18" width="22" height="12" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2.5"/>'+
+      '<line x1="8" y1="24" x2="20" y2="24" stroke="#2b6cb0" stroke-width="1.5"/>'+
+      '<line x1="66" y1="24" x2="78" y2="24" stroke="#2b6cb0" stroke-width="1.5"/>'+
+      '<line x1="42" y1="14" x2="42" y2="5" stroke="#3a3a3a" stroke-width="2"/>'+
+      '<path d="M36 5 q6 -6 12 0" fill="none" stroke="#d9534f" stroke-width="2"/>', 84, 40);
+  }
+  function cloudSVG(){
+    return svgWrap(
+      '<path d="M10 30 q8 -18 22 -10 q6 -13 20 -7 q15 -4 18 9 q10 2 4 10 q-28 6 -64 -2z" fill="#fff" stroke="#9a9a90" stroke-width="2.5" stroke-linecap="round"/>'+
+      '<circle cx="34" cy="24" r="1.6" fill="#9a9a90"/><circle cx="46" cy="24" r="1.6" fill="#9a9a90"/>'+
+      '<path d="M36 29 q4 3 8 0" fill="none" stroke="#9a9a90" stroke-width="1.5"/>', 84, 40);
+  }
+  function ufoSVG(){
+    return svgWrap(
+      '<ellipse cx="32" cy="24" rx="26" ry="9" fill="#e8f7e8" stroke="#3a7d44" stroke-width="2.5"/>'+
+      '<path d="M18 20 q14 -18 28 0" fill="#fff" stroke="#3a7d44" stroke-width="2.5"/>'+
+      '<circle cx="14" cy="25" r="2" fill="#d9534f"/><circle cx="32" cy="28" r="2" fill="#d9534f"/><circle cx="50" cy="25" r="2" fill="#d9534f"/>'+
+      '<path d="M22 36 l-4 8 M32 37 l0 9 M42 36 l4 8" stroke="#3a7d44" stroke-width="1.5" stroke-dasharray="3 3"/>', 64, 48);
+  }
+
+  var TYPES = [
+    {kind:'cube',  pts:10,  svg:cubeSatSVG, w:56, h:34, speed:[55,95],  weight:5},
+    {kind:'big',   pts:25,  svg:bigSatSVG,  w:84, h:40, speed:[35,60],  weight:2},
+    {kind:'cloud', pts:-5,  svg:cloudSVG,   w:84, h:40, speed:[20,40],  weight:2},
+    {kind:'ufo',   pts:-10, svg:ufoSVG,     w:64, h:48, speed:[90,150], weight:1}
+  ];
+  function pickType(){
+    var total = 0, i;
+    for(i=0;i<TYPES.length;i++) total += TYPES[i].weight;
+    var r = Math.random()*total;
+    for(i=0;i<TYPES.length;i++){ r -= TYPES[i].weight; if(r<=0) return TYPES[i]; }
+    return TYPES[0];
+  }
+
+  /* ---------- entities ---------- */
+  function spawn(){
+    var t = pickType();
+    var el = document.createElement('div');
+    el.className = 'ent';
+    el.innerHTML = t.svg();
+    var W = sky.clientWidth, H = sky.clientHeight;
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    var speed = t.speed[0] + Math.random()*(t.speed[1]-t.speed[0]);
+    // faster as game progresses
+    speed *= 1 + (1 - timeLeft/GAME_LEN)*0.7;
+    var e = {
+      el: el, type: t, dir: dir,
+      x: dir===1 ? -t.w-20 : W+20,
+      y: 20 + Math.random()*Math.max(40, H - t.h - 70),
+      vx: speed*dir,
+      wobA: 6+Math.random()*14, wobF: 1+Math.random()*2, phase: Math.random()*6.28,
+      rot: (Math.random()*16-8), dead:false
+    };
+    el.style.transform = 'translate('+e.x+'px,'+e.y+'px)';
+    el.addEventListener('pointerdown', function(ev){
+      ev.stopPropagation(); ev.preventDefault();
+      if(!running || e.dead) return;
+      hit(e, ev);
+    });
+    sky.appendChild(el);
+    ents.push(e);
+  }
+
+  function hit(e, ev){
+    e.dead = true;
+    var t = e.type;
+    var cx = e.x + t.w/2, cy = e.y + t.h/2;
+    score += t.pts;
+    if(score < 0) score = 0;
+    scoreEl.textContent = score;
+
+    var flash = document.createElement('div');
+    flash.className = 'flash';
+    flash.style.left = cx+'px'; flash.style.top = cy+'px';
+    sky.appendChild(flash);
+    setTimeout(function(){ flash.remove(); }, 500);
+
+    var pop = document.createElement('div');
+    pop.className = 'pop';
+    pop.style.left = cx+'px'; pop.style.top = cy+'px';
+    if(t.pts > 0){
+      caught++;
+      pop.style.color = t.kind==='big' ? 'var(--green)' : 'var(--blue)';
+      pop.textContent = '📸 +'+t.pts+(t.kind==='big'?' nice!':'');
+      beep(t.kind==='big'?880:660, .18, 'triangle', .14);
+      setTimeout(function(){ beep(t.kind==='big'?1320:990,.12,'sine',.1); }, 90);
+      showFact();
+      if(t.kind==='big') showPeek();
+    }else{
+      oops++;
+      pop.style.color = 'var(--red)';
+      pop.textContent = (t.kind==='cloud' ? '☁️ just a cloud! ' : '🛸 NOT a satellite! ') + t.pts;
+      beep(160, .25, 'sawtooth', .1);
+    }
+    sky.appendChild(pop);
+    setTimeout(function(){ pop.remove(); }, 1000);
+
+    // fly-away poof
+    e.el.style.transition = 'opacity .25s, transform .25s';
+    e.el.style.opacity = '0';
+    e.el.style.transform = 'translate('+e.x+'px,'+(e.y-30)+'px) scale(1.4) rotate('+(e.rot+20)+'deg)';
+    setTimeout(function(){ e.el.remove(); }, 260);
+    ents = ents.filter(function(x){ return x !== e; });
+  }
+
+  function showFact(){
+    factEl.innerHTML = FACTS[Math.floor(Math.random()*FACTS.length)];
+    factEl.style.display = 'block';
+    clearTimeout(factTimer);
+    factTimer = setTimeout(function(){ factEl.style.display='none'; }, 2600);
+  }
+  function showPeek(){
+    peekEl.style.display = 'block';
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(function(){ peekEl.style.display='none'; }, 3000);
+  }
+
+  // tapping empty sky: little pencil x
+  sky.addEventListener('pointerdown', function(ev){
+    if(!running) return;
+    var r = sky.getBoundingClientRect();
+    var x = document.createElement('div');
+    x.className = 'missx';
+    x.textContent = '✗';
+    x.style.left = (ev.clientX - r.left)+'px';
+    x.style.top = (ev.clientY - r.top)+'px';
+    sky.appendChild(x);
+    setTimeout(function(){ x.remove(); }, 800);
+  });
+
+  /* ---------- loop ---------- */
+  function loop(t){
+    if(!running) return;
+    var dt = Math.min(0.05, (t - lastT)/1000 || 0.016);
+    lastT = t;
+    spawnTimer -= dt;
+    if(spawnTimer <= 0){
+      spawn();
+      var progress = 1 - timeLeft/GAME_LEN;
+      spawnTimer = 1.15 - progress*0.65 + Math.random()*0.4;
+    }
+    var W = sky.clientWidth;
+    for(var i=ents.length-1; i>=0; i--){
+      var e = ents[i];
+      e.x += e.vx*dt;
+      e.phase += dt*e.wobF;
+      var y = e.y + Math.sin(e.phase)*e.wobA;
+      e.el.style.transform = 'translate('+e.x+'px,'+y+'px) rotate('+e.rot+'deg)';
+      if((e.dir===1 && e.x > W+40) || (e.dir===-1 && e.x < -e.type.w-40)){
+        e.el.remove();
+        ents.splice(i,1);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- game flow ---------- */
+  function startGame(){
+    score = 0; caught = 0; oops = 0; timeLeft = GAME_LEN;
+    scoreEl.textContent = '0'; timeEl.textContent = GAME_LEN;
+    timefill.style.width = '100%';
+    ents.forEach(function(e){ e.el.remove(); });
+    ents = [];
+    factEl.style.display = 'none'; peekEl.style.display = 'none';
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    endCard.style.display = 'none';
+    hud.style.display = 'flex';
+    running = true;
+    spawnTimer = 0.3;
+    lastT = performance.now();
+    requestAnimationFrame(loop);
+    beep(520,.12,'triangle',.12);
+    setTimeout(function(){ beep(780,.15,'triangle',.12); }, 130);
+    clearInterval(tickTimer);
+    tickTimer = setInterval(function(){
+      timeLeft--;
+      timeEl.textContent = Math.max(0,timeLeft);
+      timefill.style.width = (timeLeft/GAME_LEN*100)+'%';
+      if(timeLeft <= 10 && timeLeft > 0) beep(440,.06,'square',.05);
+      if(timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame(){
+    running = false;
+    clearInterval(tickTimer);
+    factEl.style.display = 'none'; peekEl.style.display = 'none';
+    ents.forEach(function(e){ e.el.remove(); });
+    ents = [];
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('finalCaught').textContent = caught;
+    document.getElementById('finalOops').textContent = oops;
+    var rank, quip;
+    if(score >= 400){ rank='ORBITAL LEGEND'; quip='Mission control wants your autograph.'; }
+    else if(score >= 250){ rank='SAT WHISPERER'; quip='The satellites are waving at you now.'; }
+    else if(score >= 120){ rank='SKY SCOUT'; quip='Solid spotting. The sky respects you.'; }
+    else if(score >= 40){ rank='CLOUD SQUINTER'; quip='You photographed… several clouds. Bold.'; }
+    else { rank='SKY CADET'; quip='The sky remains suspiciously “empty”. Try again!'; }
+    document.getElementById('rank').textContent = rank;
+    document.getElementById('endQuip').textContent = quip;
+    document.getElementById('endFact').textContent = END_FACTS[Math.floor(Math.random()*END_FACTS.length)];
+    endOverlay.classList.remove('hidden');
+    endCard.style.display = 'block';
+    beep(660,.15,'triangle',.12);
+    setTimeout(function(){ beep(880,.15,'triangle',.12); },160);
+    setTimeout(function(){ beep(1100,.3,'triangle',.12); },320);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0105</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>qwen/qwen4-max by Alibaba Cloud (Qwen) via OpenRouter · 143 s · $0.063<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-OeDgaD",
+  "exists": true,
+  "bytes": 26635,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Sat Spotter — the empty sky",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.06318735,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "The drawing was a blank white sheet, so I took a bold, playful guess through the satellite lens: \"Sat Spotter — the sky looks empty… but it isn't.\" Built a single-file index.html pencil-on-paper game where hand-drawn SVG satellites (wobbly cubesats +10, big Earth-observation observatories +25) drift across a faintly ruled paper sky with doodled clouds and an \"earth?\" sketch; players tap to photograph them in 60 seconds while avoiding decoy clouds (−5) and UFOs (−10). Catches trigger camera-flash rings, score pops, real Earth-observation fun facts, a doodled \"fresh Earth pic\" strip for big catc"
+  },
+  "seconds": 143,
+  "pass": true
+}

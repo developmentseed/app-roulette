@@ -1,0 +1,38 @@
+{
+  "model": "qwen/qwen4-max",
+  "harness": "app-roulette/harness@1",
+  "started": "2026-12-11T15:06:22.851Z",
+  "turns": 2,
+  "usage": {
+    "prompt_tokens": 15733,
+    "completion_tokens": 13606,
+    "cost": 0.080585175
+  },
+  "events": [
+    {
+      "turn": 1,
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "write_file",
+          "args_chars": 30197
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "text": "The app is built and matches the sketch's layout and mood. Calling it done.",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "args_chars": 1041
+        }
+      ]
+    }
+  ],
+  "result": "Built \"EO Dashboard\" as a single index.html in the hand-drawn style of the sketch: wobbly ink-bordered boxes, handwritten-style fonts, italic \"EO Dashboard\" header with a playful \"login\" (booth-style fake agent badge, no real logins). The Layers panel has sketchy checkboxes for NDVI, Fires, Floods and Land cover that toggle procedurally generated overlays on a fully self-drawn canvas \"paper Earth\" (no tiles/network): green vegetation shading, flickering fire dots, pulsing flood ripples, and a patchwork land-cover quilt. A little drawn satellite orbits the map; tapping anywhere retasks it to fly over and beam-scan that spot, producing fun scan reports and nudging the green double-stroke \"time series\" squiggle below (animated, scrub-able for values). \"search location...\" flies to preset spots (Lisbon, Amazon, Sahara…) or drops unknown queries at deterministic mystery locations. Responsive portrait phone layout, touch drag/pan, toast messages, and the bottom-right corner left free for the credit badge.",
+  "is_error": false,
+  "served_model": "qwen/qwen4-max",
+  "seconds": 431,
+  "built": true
+}

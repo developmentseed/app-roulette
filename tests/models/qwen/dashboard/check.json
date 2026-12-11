@@ -1,0 +1,26 @@
+{
+  "run": "shootout-dashboard-WRACQH",
+  "exists": true,
+  "bytes": 31787,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0104",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "EO Dashboard",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.080585175,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built \"EO Dashboard\" as a single index.html in the hand-drawn style of the sketch: wobbly ink-bordered boxes, handwritten-style fonts, italic \"EO Dashboard\" header with a playful \"login\" (booth-style fake agent badge, no real logins). The Layers panel has sketchy checkboxes for NDVI, Fires, Floods and Land cover that toggle procedurally generated overlays on a fully self-drawn canvas \"paper Earth\" (no tiles/network): green vegetation shading, flickering fire dots, pulsing flood ripples, and a patchwork land-cover quilt. A little drawn satellite orbits the map; tapping anywhere retasks it to fl"
+  },
+  "seconds": 431,
+  "pass": true
+}

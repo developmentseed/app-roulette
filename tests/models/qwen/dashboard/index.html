@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · qwen/qwen4-max · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"EO Dashboard","identifier":"SAT-0104","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0104"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"qwen/qwen4-max","servedModel":"qwen/qwen4-max","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:13:33.590Z","seconds":431,"turns":2,"promptTokens":15733,"completionTokens":13606,"costUsd":0.08059,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EO Dashboard</title>
+<style>
+  :root{
+    --ink:#1c1c1c;
+    --paper:#fdfcf7;
+    --blue:#2f6fe4;
+    --green:#2e9e4f;
+    --orange:#f07f2e;
+    --flood:#3f8fd6;
+    --sketch-r: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    --sketch-r2: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,.025), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(0,0,0,.03), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Segoe Print","Comic Sans MS","Chalkboard SE","Bradley Hand",cursive;
+    min-height:100vh;
+    padding:14px 14px 60px;
+  }
+  .app{
+    max-width:1180px;margin:0 auto;
+    display:grid;gap:14px;
+    grid-template-columns:225px 1fr;
+    grid-template-areas:
+      "header header"
+      "layers map"
+      "layers series"
+      "search search";
+  }
+  .sketchbox{
+    background:#fff;
+    border:3px solid var(--ink);
+    border-radius:var(--sketch-r);
+    box-shadow:2px 3px 0 rgba(28,28,28,.55), 0 0 0 1px rgba(28,28,28,.15);
+    position:relative;
+  }
+  .sketchbox.alt{border-radius:var(--sketch-r2);}
+
+  /* header */
+  header.sketchbox{
+    grid-area:header;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 22px;
+  }
+  header h1{
+    margin:0;font-size:clamp(22px,4.5vw,34px);font-weight:700;
+    font-style:italic;letter-spacing:.5px;transform:rotate(-.6deg);
+  }
+  header h1 .sat{display:inline-block;font-style:normal;animation:bob 3s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+  #loginBtn{
+    font-family:inherit;font-size:18px;font-style:italic;
+    background:none;border:none;color:var(--ink);cursor:pointer;
+    padding:6px 10px;border-bottom:2px dashed transparent;
+  }
+  #loginBtn:hover{border-bottom-color:var(--ink);transform:rotate(-2deg);}
+
+  /* layers */
+  .layers{grid-area:layers;padding:16px 18px;align-self:start;}
+  .layers h2{margin:0 0 12px;font-size:24px;font-style:italic;transform:rotate(-1deg);}
+  .layer{
+    display:flex;align-items:center;gap:12px;
+    font-size:20px;font-style:italic;cursor:pointer;
+    padding:7px 2px;user-select:none;
+  }
+  .layer input{position:absolute;opacity:0;pointer-events:none;}
+  .box{
+    width:26px;height:26px;flex:0 0 26px;
+    border:3px solid var(--ink);
+    border-radius:4px 8px 5px 9px / 8px 4px 9px 5px;
+    transform:rotate(-2deg);
+    display:grid;place-items:center;
+    background:#fff;transition:transform .15s;
+    font-size:22px;line-height:1;
+  }
+  .layer:nth-child(odd) .box{transform:rotate(2deg);}
+  .layer input:checked + .box{transform:rotate(-4deg) scale(1.08);}
+  .box .tick{opacity:0;transform:scale(.3);transition:all .18s;font-style:normal;font-weight:bold;}
+  .layer input:checked + .box .tick{opacity:1;transform:scale(1);}
+  .layer[data-layer="ndvi"] .tick{color:var(--green);}
+  .layer[data-layer="fires"] .tick{color:var(--orange);}
+  .layer[data-layer="floods"] .tick{color:var(--flood);}
+  .layer[data-layer="landcover"] .tick{color:#a06a2c;}
+  .layer:active .box{transform:scale(.9);}
+  .layers .hint{font-size:13px;color:#888;margin-top:14px;font-style:italic;line-height:1.5;}
+
+  /* map */
+  .mapwrap{grid-area:map;padding:6px;min-height:340px;height:clamp(340px,52vh,520px);}
+  #map{width:100%;height:100%;display:block;border-radius:12px;touch-action:none;cursor:grab;}
+  #map.dragging{cursor:grabbing;}
+  .maptag{
+    position:absolute;top:14px;left:20px;pointer-events:none;
+    color:var(--blue);font-size:30px;font-weight:bold;font-style:italic;
+    transform:rotate(-3deg);text-shadow:1px 1px 0 #fff;
+    transition:opacity .8s;
+  }
+  .maptag small{display:block;font-size:12px;font-weight:normal;color:#5a86d8;}
+  .maptag.faded{opacity:.25;}
+  .maphint{
+    position:absolute;bottom:10px;left:16px;pointer-events:none;
+    font-size:12px;color:#777;font-style:italic;background:rgba(255,255,255,.75);
+    padding:2px 8px;border-radius:8px;
+  }
+
+  /* time series */
+  .serieswrap{grid-area:series;padding:10px 14px 8px;height:190px;}
+  .serieswrap h3{margin:0;font-size:18px;font-style:italic;transform:rotate(-.5deg);}
+  .serieswrap h3 span{color:var(--green);}
+  #series{width:100%;height:calc(100% - 26px);display:block;touch-action:none;}
+
+  /* search */
+  .searchrow{grid-area:search;display:flex;align-items:center;gap:10px;padding:2px 6px;}
+  .searchrow .mag{font-size:20px;transform:rotate(-10deg);}
+  #search{
+    flex:1;max-width:460px;
+    font-family:inherit;font-size:18px;font-style:italic;color:#555;
+    background:transparent;border:none;outline:none;
+    border-bottom:2px dashed #aaa;padding:6px 4px;
+  }
+  #search:focus{border-bottom-color:var(--ink);color:var(--ink);}
+  #search::placeholder{color:#999;}
+  #goBtn{
+    font-family:inherit;font-size:16px;font-style:italic;cursor:pointer;
+    background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px 4px 14px 5px / 5px 14px 4px 12px;
+    padding:5px 16px;box-shadow:2px 2px 0 rgba(28,28,28,.5);
+  }
+  #goBtn:active{transform:translate(2px,2px);box-shadow:none;}
+
+  /* toast */
+  #toast{
+    position:fixed;left:14px;bottom:14px;z-index:50;max-width:min(78vw,380px);
+    background:#fff;border:3px solid var(--ink);
+    border-radius:14px 5px 16px 6px / 6px 16px 5px 14px;
+    box-shadow:3px 3px 0 rgba(28,28,28,.5);
+    padding:10px 16px;font-size:15px;font-style:italic;
+    opacity:0;transform:translateY(16px) rotate(-1deg);
+    transition:all .3s;pointer-events:none;
+  }
+  #toast.show{opacity:1;transform:translateY(0) rotate(-1deg);}
+
+  /* login modal */
+  #modal{
+    position:fixed;inset:0;z-index:100;display:none;
+    background:rgba(253,252,247,.8);backdrop-filter:blur(2px);
+    place-items:center;padding:20px;
+  }
+  #modal.open{display:grid;}
+  #modal .card{
+    background:#fff;border:3px solid var(--ink);border-radius:var(--sketch-r);
+    box-shadow:4px 4px 0 rgba(28,28,28,.5);
+    max-width:340px;padding:26px 26px 22px;text-align:center;transform:rotate(-1deg);
+  }
+  #modal .card h2{margin:0 0 8px;font-style:italic;}
+  #modal .card p{font-size:15px;line-height:1.55;margin:8px 0;}
+  #modal .agent{
+    display:inline-block;font-size:20px;font-weight:bold;color:var(--blue);
+    border:3px solid var(--blue);border-radius:10px 4px 12px 5px/5px 12px 4px 10px;
+    padding:4px 14px;transform:rotate(-4deg);margin:8px 0;
+  }
+  #modal button{
+    font-family:inherit;font-size:16px;font-style:italic;cursor:pointer;margin-top:10px;
+    background:#fff;border:2.5px solid var(--ink);padding:6px 20px;
+    border-radius:12px 4px 14px 5px/5px 14px 4px 12px;box-shadow:2px 2px 0 rgba(28,28,28,.5);
+  }
+  #modal button:active{transform:translate(2px,2px);box-shadow:none;}
+
+  /* phone layout */
+  @media (max-width:720px){
+    body{padding:10px 10px 70px;}
+    .app{
+      grid-template-columns:1fr;
+      grid-template-areas:"header" "layers" "map" "series" "search";
+      gap:10px;
+    }
+    .layers{padding:10px 14px;}
+    .layers h2{font-size:19px;margin-bottom:6px;display:inline-block;margin-right:10px;}
+    .layerlist{display:flex;flex-wrap:wrap;gap:2px 16px;}
+    .layer{font-size:17px;padding:4px 0;gap:8px;}
+    .box{width:22px;height:22px;flex-basis:22px;font-size:18px;}
+    .layers .hint{display:none;}
+    .mapwrap{height:46vh;min-height:280px;}
+    .serieswrap{height:150px;}
+    .maptag{font-size:24px;}
+    header.sketchbox{padding:8px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="sketchbox">
+    <h1><span class="sat">🛰️</span> EO Dashboard</h1>
+    <button id="loginBtn">login</button>
+  </header>
+
+  <aside class="layers sketchbox alt">
+    <h2>Layers</h2>
+    <div class="layerlist">
+      <label class="layer" data-layer="ndvi"><input type="checkbox" checked><span class="box"><span class="tick">✓</span></span>NDVI</label>
+      <label class="layer" data-layer="fires"><input type="checkbox"><span class="box"><span class="tick">✓</span></span>Fires</label>
+      <label class="layer" data-layer="floods"><input type="checkbox"><span class="box"><span class="tick">✓</span></span>Floods</label>
+      <label class="layer" data-layer="landcover"><input type="checkbox"><span class="box"><span class="tick">✓</span></span>Land cover</label>
+    </div>
+    <p class="hint">tick a box, the satellite paints it on the map ↓<br><br>tap anywhere on the map to task the satellite for a scan ✏️</p>
+  </aside>
+
+  <div class="mapwrap sketchbox">
+    <canvas id="map"></canvas>
+    <div class="maptag" id="maptag">MAP<small>drag me · tap to scan</small></div>
+    <div class="maphint" id="maphint">🛰️ SAT-BOOTH-27 passing overhead…</div>
+  </div>
+
+  <div class="serieswrap sketchbox alt">
+    <h3>time series <span id="seriesLabel">— NDVI @ Lisbon</span></h3>
+    <canvas id="series"></canvas>
+  </div>
+
+  <div class="searchrow">
+    <span class="mag">🔍</span>
+    <input id="search" list="places" placeholder="search location..." autocomplete="off">
+    <datalist id="places"></datalist>
+    <button id="goBtn">fly!</button>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="card">
+    <h2>login?</h2>
+    <p>No logins at the booth.<br>The satellite already trusts you.</p>
+    <div class="agent" id="agentName">AGENT-000</div>
+    <p style="font-size:13px;color:#888;">clearance level: <b>drawn-on-paper</b> ✔</p>
+    <button id="modalClose">roger that 🛰️</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- tiny utils ---------- */
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function lerp(a,b,t){return a+(b-a)*t;}
+
+/* ---------- procedural paper Earth ---------- */
+const GW=512, GH=256, CELL=4, WW=GW*CELL, WH=GH*CELL;
+const SEED=27.0;
+function vhash(ix,iy,off){const s=Math.sin(ix*127.1+iy*311.7+off*74.7+SEED)*43758.5453;return s-Math.floor(s);}
+function vnoise(x,y,off){
+  const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+  return lerp(lerp(vhash(ix,iy,off),vhash(ix+1,iy,off),sx),
+              lerp(vhash(ix,iy+1,off),vhash(ix+1,iy+1,off),sx),sy);
+}
+function fbm(x,y,off){
+  let v=0,a=.5,f=1;
+  for(let o=0;o<4;o++){v+=a*vnoise(x*f,y*f,off+o*13);a*=.5;f*=2;}
+  return v/0.9375;
+}
+
+const elev=new Float32Array(GW*GH), moist=new Float32Array(GW*GH);
+for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+  const i=y*GW+x;
+  let e=fbm(x*0.018,y*0.018,0);
+  e+=0.08*Math.cos((y/GH-0.5)*Math.PI*2); // fatter continents mid-latitudes
+  elev[i]=e;
+  moist[i]=fbm(x*0.03+40,y*0.03+9,50);
+}
+const isLand=i=>elev[i]>0.52;
+
+function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+
+/* base map */
+const base=makeCanvas(WW,WH);
+{
+  const g=base.getContext('2d');
+  g.fillStyle='#d9e9f6';g.fillRect(0,0,WW,WH);
+  // sketchy water hatching
+  g.strokeStyle='rgba(120,165,210,.35)';g.lineWidth=1.5;
+  for(let y=10;y<WH;y+=26){
+    g.beginPath();
+    for(let x=0;x<=WW;x+=16){g.lineTo(x,y+Math.sin(x*0.05+y)*3);}
+    g.stroke();
+  }
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    if(isLand(i)){
+      const m=moist[i],e=elev[i];
+      let col;
+      if(e>0.68) col='#efe9dc';                       // mountains
+      else if(m<0.38) col='#f3e6c4';                  // dry
+      else col='#e9efd9';                             // plain
+      g.fillStyle=col;
+      g.fillRect(x*CELL,y*CELL,CELL,CELL);
+    }
+  }
+  // ink coastline
+  g.fillStyle='rgba(40,40,40,.65)';
+  for(let y=1;y<GH-1;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x, xl=(x+GW-1)%GW, xr=(x+1)%GW;
+    if(isLand(i)&&(!isLand(y*GW+xl)||!isLand(y*GW+xr)||!isLand(i-GW)||!isLand(i+GW))){
+      g.fillRect(x*CELL,y*CELL,CELL,1.6);
+    }
+  }
+  // graticule
+  g.strokeStyle='rgba(60,60,60,.14)';g.lineWidth=1;g.setLineDash([6,7]);
+  for(let x=0;x<WW;x+=WW/12){g.beginPath();g.moveTo(x,0);g.lineTo(x,WH);g.stroke();}
+  for(let y=WH/6;y<WH;y+=WH/6){g.beginPath();g.moveTo(0,y);g.lineTo(WW,y);g.stroke();}
+  g.setLineDash([]);
+}
+
+/* NDVI overlay */
+const ndviC=makeCanvas(WW,WH);
+{
+  const g=ndviC.getContext('2d');
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    if(isLand(i)){
+      const v=clamp((moist[i]-0.28)*1.9,0,1);
+      g.fillStyle='rgba(46,158,79,'+(v*0.75).toFixed(2)+')';
+      g.fillRect(x*CELL,y*CELL,CELL,CELL);
+    }
+  }
+}
+/* land cover overlay */
+const lcC=makeCanvas(WW,WH);
+{
+  const g=lcC.getContext('2d');
+  const cols=['rgba(34,120,60,.6)','rgba(150,190,70,.6)','rgba(220,180,90,.6)','rgba(160,120,80,.55)','rgba(130,130,140,.55)'];
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    if(!isLand(i))continue;
+    const e=elev[i],m=moist[i];
+    let k = e>0.68?4 : m>0.6?0 : m>0.48?1 : m>0.36?2 : 3;
+    if(vhash(x>>2,y>>2,99)>0.93)k=4; // sprinkle of "urban"
+    g.fillStyle=cols[k];
+    g.fillRect(x*CELL,y*CELL,CELL,CELL);
+  }
+}
+/* flood cells (low land near water) */
+const floodC=makeCanvas(WW,WH);
+const floodCells=[];
+{
+  const g=floodC.getContext('2d');
+  for(let y=1;y<GH-1;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    if(isLand(i)&&elev[i]<0.555){
+      g.fillStyle='#3f8fd6';
+      g.fillRect(x*CELL,y*CELL,CELL,CELL);
+      if(vhash(x,y,7)>0.96)floodCells.push([x*CELL+2,y*CELL+2]);
+    }
+  }
+}
+/* fire hotspots: dry land */
+const fires=[];
+{
+  const rnd=mulberry(1234);
+  let tries=0;
+  while(fires.length<55&&tries<9000){
+    tries++;
+    const x=(rnd()*GW)|0,y=(rnd()*GH)|0,i=y*GW+x;
+    if(isLand(i)&&moist[i]<0.4&&elev[i]<0.66)fires.push({x:x*CELL+2,y:y*CELL+2,p:rnd()*6.28,s:2+rnd()*3});
+  }
+}
+
+/* ---------- locations ---------- */
+const PLACES=[
+  {name:'Lisbon',x:930,y:360,emoji:'🇵🇹'},
+  {name:'Amazon',x:600,y:560,emoji:'🌳'},
+  {name:'Sahara',x:1030,y:430,emoji:'🐪'},
+  {name:'California',x:280,y:340,emoji:'🌉'},
+  {name:'Himalayas',x:1350,y:360,emoji:'🏔️'},
+  {name:'Great Barrier Reef',x:1640,y:620,emoji:'🐠'},
+  {name:'Nile Delta',x:1100,y:400,emoji:'🏺'},
+  {name:'Iceland',x:880,y:200,emoji:'🌋'},
+  {name:'Tokyo',x:1690,y:350,emoji:'🗼'},
+  {name:'Venice',x:1005,y:320,emoji:'🛶'},
+  {name:'Serengeti',x:1120,y:560,emoji:'🦁'},
+  {name:'Antarctica',x:1200,y:940,emoji:'🐧'}
+];
+const dl=document.getElementById('places');
+PLACES.forEach(p=>{const o=document.createElement('option');o.value=p.name;dl.appendChild(o);});
+
+/* ---------- state ---------- */
+const state={
+  layers:{ndvi:true,fires:false,floods:false,landcover:false},
+  off:PLACES[0].x-300,          // world x at left edge of view
+  offTarget:null,
+  place:PLACES[0],
+  marker:{x:PLACES[0].x,y:PLACES[0].y},
+  sat:{x:PLACES[0].x-200,y:200,tx:0,ty:0,mode:'orbit',scanT:0,scanX:0,scanY:0},
+  rings:[],
+  interacted:false
+};
+
+/* ---------- map canvas ---------- */
+const mapEl=document.getElementById('map');
+const mg=mapEl.getContext('2d');
+let mw=0,mh=0,scale=1,dpr=1;
+function sizeMap(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=mapEl.getBoundingClientRect();
+  mw=r.width;mh=r.height;
+  mapEl.width=Math.round(mw*dpr);mapEl.height=Math.round(mh*dpr);
+  scale=mh/WH;
+}
+sizeMap();
+window.addEventListener('resize',()=>{sizeMap();sizeSeries();});
+
+function wrapX(x){return ((x%WW)+WW)%WW;}
+function worldToScreen(wx,wy){
+  let dx=wrapX(wx-state.off);
+  return [dx*scale,wy*scale];
+}
+
+function drawWrapped(img,alpha){
+  mg.globalAlpha=alpha;
+  const o=-wrapX(state.off)*scale, w=WW*scale;
+  mg.drawImage(img,o,0,w,mh);
+  mg.drawImage(img,o+w,0,w,mh);
+  mg.globalAlpha=1;
+}
+
+let t0=performance.now();
+function renderMap(now){
+  const t=(now-t0)/1000;
+  // smooth fly-to
+  if(state.offTarget!==null){
+    let d=state.offTarget-state.off;
+    d=((d+WW*1.5)%WW)-WW/2; // shortest wrap direction
+    if(Math.abs(d)<1){state.off=wrapX(state.offTarget);state.offTarget=null;}
+    else state.off=wrapX(state.off+d*0.08);
+  }
+  mg.setTransform(dpr,0,0,dpr,0,0);
+  mg.clearRect(0,0,mw,mh);
+  drawWrapped(base,1);
+  if(state.layers.landcover)drawWrapped(lcC,0.85);
+  if(state.layers.ndvi)drawWrapped(ndviC,state.layers.landcover?0.5:0.85);
+  if(state.layers.floods)drawWrapped(floodC,0.45+0.25*Math.sin(t*2.2));
+
+  // fires
+  if(state.layers.fires){
+    for(const f of fires){
+      const [sx,sy]=worldToScreen(f.x,f.y);
+      if(sx<-20||sx>mw+20)continue;
+      const fl=0.6+0.4*Math.sin(t*7+f.p);
+      mg.fillStyle='rgba(240,110,30,'+(0.35*fl)+')';
+      mg.beginPath();mg.arc(sx,sy,f.s*2.6*fl,0,7);mg.fill();
+      mg.fillStyle='#e8541e';
+      mg.beginPath();mg.arc(sx,sy,f.s*fl,0,7);mg.fill();
+      mg.fillStyle='#ffd23e';
+      mg.beginPath();mg.arc(sx,sy-f.s*0.3,f.s*0.45*fl,0,7);mg.fill();
+    }
+  }
+
+  // flood ripples
+  if(state.layers.floods){
+    mg.strokeStyle='rgba(63,143,214,.7)';mg.lineWidth=1.5;
+    for(let i=0;i<floodCells.length;i+=3){
+      const [sx,sy]=worldToScreen(floodCells[i][0],floodCells[i][1]);
+      if(sx<-20||sx>mw+20)continue;
+      const r=3+((t*8+i)%10);
+      mg.globalAlpha=1-((t*8+i)%10)/10;
+      mg.beginPath();mg.arc(sx,sy,r,0,7);mg.stroke();
+    }
+    mg.globalAlpha=1;
+  }
+
+  // location marker
+  {
+    const [sx,sy]=worldToScreen(state.marker.x,state.marker.y);
+    const bounce=Math.abs(Math.sin(t*3))*4;
+    mg.font='22px serif';mg.textAlign='center';
+    mg.fillText(state.place.emoji,sx,sy-8-bounce);
+    mg.strokeStyle='#1c1c1c';mg.lineWidth=2;
+    mg.beginPath();mg.moveTo(sx,sy-4-bounce);mg.lineTo(sx,sy+2);mg.stroke();
+    mg.font='italic 13px "Segoe Print","Comic Sans MS",cursive';
+    mg.fillStyle='#1c1c1c';
+    mg.fillText(state.place.name,sx,sy+18);
+  }
+
+  // satellite
+  const sat=state.sat;
+  if(sat.mode==='orbit'){
+    sat.x=wrapX(sat.x+1.4);
+    sat.y=WH*0.3+Math.sin(t*0.5)*WH*0.22;
+  }else if(sat.mode==='fly'){
+    let dx=sat.tx-sat.x;dx=((dx+WW*1.5)%WW)-WW/2;
+    const dy=sat.ty-sat.y, dist=Math.hypot(dx,dy);
+    if(dist<8){sat.mode='scan';sat.scanT=0;sat.scanX=sat.tx;sat.scanY=sat.ty;}
+    else{sat.x=wrapX(sat.x+dx*0.06);sat.y+=dy*0.06;}
+  }else if(sat.mode==='scan'){
+    sat.scanT+=1/60;
+    if(sat.scanT>1.4){sat.mode='orbit';scanReport(sat.scanX,sat.scanY);}
+  }
+  {
+    const [sx,sy]=worldToScreen(sat.x,sat.y);
+    // beam while scanning
+    if(sat.mode==='scan'){
+      const [px,py]=worldToScreen(sat.scanX,sat.scanY);
+      const r=sat.scanT*46;
+      mg.strokeStyle='rgba(47,111,228,.8)';mg.lineWidth=2;mg.setLineDash([5,5]);
+      mg.beginPath();mg.moveTo(sx,sy);mg.lineTo(px,py);mg.stroke();mg.setLineDash([]);
+      mg.strokeStyle='rgba(47,111,228,'+(1-sat.scanT/1.4)+')';
+      mg.beginPath();mg.arc(px,py,r,0,7);mg.stroke();
+      mg.beginPath();mg.arc(px,py,r*0.6,0,7);mg.stroke();
+    }
+    mg.save();
+    mg.translate(sx,sy);
+    mg.rotate(Math.sin(t*1.3)*0.15);
+    mg.fillStyle='#2f6fe4';                       // panels
+    mg.fillRect(-16,-3,10,6);mg.fillRect(6,-3,10,6);
+    mg.strokeStyle='#1c1c1c';mg.lineWidth=1.4;
+    mg.strokeRect(-16,-3,10,6);mg.strokeRect(6,-3,10,6);
+    mg.fillStyle='#f4c542';                       // body
+    mg.fillRect(-5,-5,10,10);mg.strokeRect(-5,-5,10,10);
+    mg.beginPath();mg.moveTo(0,-5);mg.lineTo(0,-10);mg.stroke();
+    mg.beginPath();mg.arc(0,-11,1.8,0,7);mg.fillStyle='#e8541e';mg.fill();
+    mg.restore();
+  }
+
+  // tap rings
+  for(let i=state.rings.length-1;i>=0;i--){
+    const r=state.rings[i];r.t+=1/60;
+    if(r.t>0.8){state.rings.splice(i,1);continue;}
+    const [sx,sy]=worldToScreen(r.x,r.y);
+    mg.strokeStyle='rgba(28,28,28,'+(1-r.t/0.8)+')';mg.lineWidth=2;
+    mg.beginPath();mg.arc(sx,sy,r.t*50,0,7);mg.stroke();
+  }
+
+  requestAnimationFrame(renderMap);
+}
+requestAnimationFrame(renderMap);
+
+/* ---------- map interaction ---------- */
+let drag=null;
+mapEl.addEventListener('pointerdown',e=>{
+  mapEl.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,off:state.off,moved:false};
+  mapEl.classList.add('dragging');
+});
+mapEl.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x;
+  if(Math.abs(dx)>6)drag.moved=true;
+  if(drag.moved){state.offTarget=null;state.off=wrapX(drag.off-dx/scale);fadeTag();}
+});
+mapEl.addEventListener('pointerup',e=>{
+  mapEl.classList.remove('dragging');
+  if(drag&&!drag.moved){
+    const r=mapEl.getBoundingClientRect();
+    const wx=wrapX(state.off+(e.clientX-r.left)/scale);
+    const wy=clamp((e.clientY-r.top)/scale,0,WH);
+    state.rings.push({x:wx,y:wy,t:0});
+    state.sat.tx=wx;state.sat.ty=Math.max(wy-70,30);state.sat.mode='fly';
+    document.getElementById('maphint').textContent='🛰️ retasking satellite…';
+    fadeTag();
+  }
+  drag=null;
+});
+mapEl.addEventListener('pointercancel',()=>{drag=null;mapEl.classList.remove('dragging');});
+
+function fadeTag(){
+  if(!state.interacted){state.interacted=true;document.getElementById('maptag').classList.add('faded');}
+}
+
+function cellAt(wx,wy){
+  const gx=clamp(Math.floor(wrapX(wx)/CELL),0,GW-1),gy=clamp(Math.floor(wy/CELL),0,GH-1);
+  return gy*GW+gx;
+}
+function scanReport(wx,wy){
+  const i=cellAt(wx,wy),land=isLand(i);
+  const ndvi=clamp((moist[i]-0.28)*1.9,0,1);
+  let msg;
+  if(!land){
+    msg='🌊 Scan done: open water. Wave height: hand-drawn. NDVI: nope.';
+  }else if(state.layers.fires&&moist[i]<0.4){
+    msg='🔥 Scan done: thermal anomaly! Someone left the BBQ on. ('+(30+ndvi*10|0)+'°C-ish)';
+  }else if(state.layers.floods&&elev[i]<0.555){
+    msg='💧 Scan done: soggy pixels detected. Flood risk: splashing.';
+  }else if(ndvi>0.6){
+    msg='🌿 Scan done: NDVI '+ndvi.toFixed(2)+' — extremely leafy. The plants say hi.';
+  }else if(ndvi>0.3){
+    msg='🌾 Scan done: NDVI '+ndvi.toFixed(2)+' — modest vegetation, doing its best.';
+  }else{
+    msg='🏜️ Scan done: NDVI '+ndvi.toFixed(2)+' — mostly dust and dreams.';
+  }
+  toast(msg);
+  document.getElementById('maphint').textContent='🛰️ SAT-BOOTH-27 passing overhead…';
+  // nudge the time series with the fresh scan
+  bumpSeries(wx,wy);
+}
+
+/* ---------- layers ---------- */
+document.querySelectorAll('.layer').forEach(l=>{
+  const key=l.dataset.layer,cb=l.querySelector('input');
+  cb.addEventListener('change',()=>{
+    state.layers[key]=cb.checked;
+    fadeTag();
+    const jokes={
+      ndvi:['🌿 NDVI on: chlorophyll vision engaged.','🌿 NDVI off: plants back to invisible.'],
+      fires:['🔥 Fires on: spotting toasty pixels.','🔥 Fires off: everything is fine now.'],
+      floods:['💧 Floods on: splash radar active.','💧 Floods off: towel deployed.'],
+      landcover:['🗺️ Land cover on: patchwork quilt mode.','🗺️ Land cover off: quilt folded away.']
+    };
+    toast(jokes[key][cb.checked?0:1]);
+    rebuildSeries();
+  });
+});
+
+/* ---------- time series ---------- */
+const serEl=document.getElementById('series');
+const sg=serEl.getContext('2d');
+let sw=0,sh=0;
+function sizeSeries(){
+  const r=serEl.getBoundingClientRect();
+  sw=r.width;sh=r.height;
+  serEl.width=Math.round(sw*dpr);serEl.height=Math.round(sh*dpr);
+}
+sizeSeries();
+
+const N=48;
+let cur=new Array(N).fill(0.5),tgt=new Array(N).fill(0.5);
+let hoverIdx=-1;
+
+function activeLayerName(){
+  const on=Object.keys(state.layers).filter(k=>state.layers[k]);
+  const names={ndvi:'NDVI',fires:'Fires',floods:'Floods',landcover:'Land cover'};
+  return on.length?on.map(k=>names[k]).join(' + '):'raw signal';
+}
+function genSeries(seedStr,extraSeed){
+  const rnd=mulberry(hashStr(seedStr)+(extraSeed||0));
+  const p1=rnd()*6.28,p2=rnd()*6.28,f1=1.5+rnd()*1.5,f2=3+rnd()*2;
+  const arr=[];
+  for(let i=0;i<N;i++){
+    const x=i/(N-1);
+    let v=0.45+0.22*Math.sin(x*f1*6.28+p1)+0.12*Math.sin(x*f2*6.28+p2)+(rnd()-0.5)*0.05;
+    if(state.layers.ndvi)v+=0.08*Math.sin(x*6.28+p2);
+    if(state.layers.fires&&rnd()>0.86)v+=0.25;
+    if(state.layers.floods&&rnd()>0.88)v-=0.22;
+    if(state.layers.landcover)v=Math.round(v*6)/6+0.03;
+    arr.push(clamp(v,0.05,0.95));
+  }
+  return arr;
+}
+function rebuildSeries(extraSeed){
+  tgt=genSeries(state.place.name,extraSeed);
+  document.getElementById('seriesLabel').textContent='— '+activeLayerName()+' @ '+state.place.name;
+}
+function bumpSeries(wx,wy){
+  rebuildSeries(cellAt(wx,wy));
+}
+rebuildSeries();
+
+function renderSeries(){
+  sg.setTransform(dpr,0,0,dpr,0,0);
+  sg.clearRect(0,0,sw,sh);
+  const padL=8,padR=14,padT=10,padB=16;
+  const iw=sw-padL-padR,ih=sh-padT-padB;
+  // faint grid
+  sg.strokeStyle='rgba(28,28,28,.08)';sg.lineWidth=1;sg.setLineDash([3,6]);
+  for(let k=1;k<4;k++){const y=padT+ih*k/4;sg.beginPath();sg.moveTo(padL,y);sg.lineTo(sw-padR,y);sg.stroke();}
+  sg.setLineDash([]);
+  // axis scribble
+  sg.strokeStyle='rgba(28,28,28,.4)';sg.lineWidth=1.6;
+  sg.beginPath();sg.moveTo(padL,padT);sg.lineTo(padL,sh-padB);sg.lineTo(sw-padR,sh-padB);sg.stroke();
+  sg.font='italic 10px "Segoe Print","Comic Sans MS",cursive';sg.fillStyle='#999';sg.textAlign='left';
+  sg.fillText('12 months of squiggles →',padL+6,sh-4);
+
+  for(let i=0;i<N;i++)cur[i]=lerp(cur[i],tgt[i],0.07);
+  const px=i=>padL+iw*i/(N-1);
+  const py=v=>padT+ih*(1-v);
+  // hand-drawn double green stroke (like the sketch)
+  sg.lineCap='round';sg.lineJoin='round';
+  sg.strokeStyle='#2e9e4f';sg.lineWidth=4;
+  sg.beginPath();
+  for(let i=0;i<N;i++){const x=px(i),y=py(cur[i]);i?sg.lineTo(x,y):sg.moveTo(x,y);}
+  sg.stroke();
+  sg.strokeStyle='rgba(46,158,79,.55)';sg.lineWidth=1.8;
+  sg.beginPath();
+  for(let i=0;i<N;i++){const x=px(i),y=py(cur[i])+3.5;i?sg.lineTo(x,y):sg.moveTo(x,y);}
+  sg.stroke();
+  // end dot
+  sg.fillStyle='#2e9e4f';
+  sg.beginPath();sg.arc(px(N-1),py(cur[N-1]),4,0,7);sg.fill();
+
+  if(hoverIdx>=0){
+    const x=px(hoverIdx),y=py(cur[hoverIdx]);
+    sg.strokeStyle='rgba(28,28,28,.5)';sg.lineWidth=1.5;sg.setLineDash([4,4]);
+    sg.beginPath();sg.moveTo(x,padT);sg.lineTo(x,sh-padB);sg.stroke();sg.setLineDash([]);
+    sg.fillStyle='#1c1c1c';sg.beginPath();sg.arc(x,y,4.5,0,7);sg.fill();
+    const label=cur[hoverIdx].toFixed(2);
+    sg.font='bold 13px "Segoe Print","Comic Sans MS",cursive';
+    const tw=sg.measureText(label).width+14;
+    let bx=clamp(x-tw/2,padL,sw-padR-tw),by=Math.max(y-30,2);
+    sg.fillStyle='#fff';sg.strokeStyle='#1c1c1c';sg.lineWidth=2;
+    sg.beginPath();
+    if(sg.roundRect)sg.roundRect(bx,by,tw,20,6);else sg.rect(bx,by,tw,20);
+    sg.fill();sg.stroke();
+    sg.fillStyle='#2e9e4f';sg.textAlign='center';
+    sg.fillText(label,bx+tw/2,by+15);
+  }
+  requestAnimationFrame(renderSeries);
+}
+requestAnimationFrame(renderSeries);
+
+function seriesPointer(e){
+  const r=serEl.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  hoverIdx=clamp(Math.round((x-8)/(sw-22)*(N-1)),0,N-1);
+}
+serEl.addEventListener('pointerdown',seriesPointer);
+serEl.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')seriesPointer(e);else if(e.pointerType==='mouse')seriesPointer(e);});
+serEl.addEventListener('pointerleave',()=>hoverIdx=-1);
+serEl.addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(()=>hoverIdx=-1,1500);});
+
+/* ---------- search ---------- */
+const searchEl=document.getElementById('search');
+function flyTo(){
+  const q=searchEl.value.trim();
+  if(!q)return;
+  let p=PLACES.find(p=>p.name.toLowerCase()===q.toLowerCase())
+      ||PLACES.find(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+  if(!p){
+    const h=hashStr(q.toLowerCase());
+    p={name:q.charAt(0).toUpperCase()+q.slice(1),x:h%WW,y:80+(h>>9)%(WH-160),emoji:'📍'};
+    toast('🗺️ "'+p.name+'" isn\'t on our paper Earth… dropping you at a mystery spot!');
+  }else{
+    toast(p.emoji+' Satellite retasked to '+p.name+'!');
+  }
+  state.place=p;
+  state.marker={x:p.x,y:p.y};
+  state.offTarget=wrapX(p.x-mw/scale/2);
+  state.sat.tx=p.x;state.sat.ty=Math.max(p.y-90,30);state.sat.mode='fly';
+  rebuildSeries();
+  fadeTag();
+  searchEl.blur();
+}
+document.getElementById('goBtn').addEventListener('click',flyTo);
+searchEl.addEventListener('keydown',e=>{if(e.key==='Enter')flyTo();});
+searchEl.addEventListener('change',()=>{if(PLACES.some(p=>p.name.toLowerCase()===searchEl.value.trim().toLowerCase()))flyTo();});
+
+/* ---------- toast ---------- */
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
+}
+
+/* ---------- login (booth style) ---------- */
+const modal=document.getElementById('modal');
+document.getElementById('loginBtn').addEventListener('click',()=>{
+  document.getElementById('agentName').textContent='AGENT-'+String(100+Math.floor(Math.random()*900));
+  modal.classList.add('open');
+});
+document.getElementById('modalClose').addEventListener('click',()=>{
+  modal.classList.remove('open');
+  toast('🛰️ Welcome aboard, agent. No passwords were harmed.');
+});
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+
+/* opening nudge */
+setTimeout(()=>toast('✏️ Welcome to the hand-drawn Earth! Tick a layer, tap the map.'),900);
+
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0104</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>qwen/qwen4-max by Alibaba Cloud (Qwen) via OpenRouter · 431 s · $0.081<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

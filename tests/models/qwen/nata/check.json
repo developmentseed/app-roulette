@@ -1,0 +1,26 @@
+{
+  "run": "shootout-nata-uqB5Si",
+  "exists": true,
+  "bytes": 22848,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0102",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@natafan42",
+  "aiMarked": true,
+  "title": "NATA FROM SPACE — you are a satellite!",
+  "labelVisible": true,
+  "agent": {
+    "turns": 3,
+    "cost_usd": 0.075766395,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built \"NATA FROM SPACE\" as a single self-contained index.html: a playful 45-second satellite game where you orbit a hand-drawn Lisboa (wobbly canvas street grid, blue-hatched TEJO river, red two-line bridge) hunting 10 orange pastéis de nata. Tap to zoom 2.6× (with a satellite-view reticle), pan by dragging, and tap natas to beam them up — but drifting grey \"CLOUDS move →\" ellipses hide natas and block collection until they pass. It keeps the drawing's exact layout and words: orange wobbly title, \"you are a satellite!\", sketchy bordered boxes for \"3 / 10 🥧\" and \"⏱ 0:45\", the \"tap to zoom + fi"
+  },
+  "seconds": 170,
+  "pass": true
+}

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · qwen/qwen4-max · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SATAGOTCHI","identifier":"SAT-0101","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing by @orbit-ola, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":"@orbit-ola","sheet":"SAT-0101"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"qwen/qwen4-max","servedModel":"qwen/qwen4-max","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:19:31.680Z","seconds":160,"turns":2,"promptTokens":13006,"completionTokens":10725,"costUsd":0.06369,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SATAGOTCHI</title>
+<style>
+  :root{
+    --ink:#151515;
+    --blue:#2f6fe0;
+    --green:#1d9e46;
+    --red:#e03131;
+    --orange:#f59f00;
+    --purple:#9c36b5;
+    --yellow:#ffd43b;
+    --paper:#fefdf8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,.025), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(0,0,0,.03), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Segoe Print","Comic Sans MS","Chalkboard SE","Marker Felt","Comic Neue",cursive;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    touch-action:manipulation;
+    overflow-x:hidden;
+  }
+  header{
+    width:100%; max-width:460px;
+    padding:14px 18px 0;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(30px,8vw,42px);
+    font-style:italic;
+    font-weight:900;
+    letter-spacing:2px;
+    transform:rotate(-1.5deg);
+    text-shadow:1px 1px 0 rgba(0,0,0,.12);
+  }
+  main{
+    width:100%; max-width:460px;
+    padding:10px 16px 90px; /* bottom-right kept free for credit badge */
+  }
+  .screen{display:none;}
+  .screen.on{display:block; animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.97);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  .sketch{
+    border:3px solid var(--ink);
+    border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+    background:#fff;
+  }
+  .frame{
+    padding:6px;
+    transform:rotate(-.4deg);
+    box-shadow:3px 4px 0 rgba(0,0,0,.08);
+  }
+  canvas#orbit{width:100%; display:block; border-radius:12px; cursor:pointer;}
+
+  #msg{
+    min-height:26px;
+    text-align:center;
+    font-size:15px;
+    font-style:italic;
+    margin:6px 2px 2px;
+    color:#555;
+  }
+  #msg.bad{color:var(--red); font-weight:bold; animation:wiggle .5s ease infinite alternate;}
+  @keyframes wiggle{from{transform:rotate(-1deg);}to{transform:rotate(1deg);}}
+
+  .bars{margin:10px 4px 14px;}
+  .barrow{display:flex; align-items:center; gap:10px; margin:8px 0;}
+  .barrow label{width:82px; font-style:italic; font-size:18px;}
+  .bar{
+    flex:1; height:26px;
+    border:3px solid var(--ink);
+    border-radius:12px 4px 10px 5px / 5px 10px 4px 12px;
+    background:#fff;
+    overflow:hidden;
+    transform:rotate(-.3deg);
+  }
+  .bar .fill{
+    height:100%;
+    transition:width .4s ease, background-color .4s;
+    border-radius:0 6px 8px 0;
+  }
+  #battFill{background:var(--green);}
+  #happyFill{background:var(--red);}
+
+  .btnrow{display:flex; gap:12px; margin:4px 2px 12px;}
+  button{
+    font-family:inherit;
+    font-style:italic;
+    font-weight:bold;
+    background:#fff;
+    cursor:pointer;
+    border-radius:225px 12px 255px 12px / 12px 255px 12px 225px;
+    transition:transform .08s;
+    user-select:none;
+  }
+  button:active{transform:scale(.94) rotate(-1deg);}
+  .half{
+    flex:1;
+    font-size:clamp(16px,4.6vw,21px);
+    padding:12px 4px;
+    letter-spacing:1px;
+  }
+  #feedBtn{border:3px solid var(--orange); color:var(--orange); box-shadow:2px 3px 0 rgba(245,159,0,.25); transform:rotate(-.6deg);}
+  #wipeBtn{border:3px solid var(--blue); color:var(--blue); box-shadow:2px 3px 0 rgba(47,111,224,.25); transform:rotate(.5deg);}
+  #snapBtn{
+    display:block; width:100%;
+    font-size:clamp(22px,6.5vw,30px);
+    padding:14px 6px;
+    border:4px solid var(--red);
+    color:var(--red);
+    letter-spacing:2px;
+    box-shadow:3px 4px 0 rgba(224,49,49,.25);
+    transform:rotate(-.4deg);
+  }
+  #snapBtn:active{transform:scale(.95) rotate(-1.2deg);}
+  .hint{
+    color:var(--red);
+    font-style:italic;
+    text-align:center;
+    font-size:14px;
+    margin:14px 6px 0;
+    transform:rotate(-.8deg);
+  }
+  .shake{animation:shake .4s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0) rotate(-.4deg);}
+    25%{transform:translateX(-6px);}
+    50%{transform:translateX(6px);}
+    75%{transform:translateX(-4px);}
+  }
+
+  /* photo screen */
+  h2{
+    font-style:italic;
+    font-size:clamp(24px,7vw,32px);
+    margin:6px 4px 12px;
+    transform:rotate(-1deg);
+  }
+  .photoframe{
+    padding:8px;
+    transform:rotate(.5deg);
+    box-shadow:4px 5px 0 rgba(0,0,0,.1);
+  }
+  canvas#photo{
+    width:100%; display:block;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    border:2px solid var(--ink);
+    background:#fff;
+  }
+  .caption{
+    text-align:center;
+    font-style:italic;
+    font-size:17px;
+    margin:12px 4px 6px;
+    transform:rotate(-.5deg);
+  }
+  #fact{
+    color:var(--purple);
+    font-style:italic;
+    font-size:16px;
+    text-align:center;
+    margin:10px 8px 18px;
+    min-height:44px;
+  }
+  #againBtn{
+    display:block; width:82%; margin:0 auto;
+    font-size:clamp(20px,6vw,26px);
+    padding:12px 6px;
+    border:4px solid var(--green);
+    color:var(--green);
+    box-shadow:3px 4px 0 rgba(29,158,70,.25);
+    transform:rotate(.4deg);
+  }
+  #flash{
+    position:fixed; inset:0; background:#fff; opacity:0;
+    pointer-events:none; z-index:50;
+  }
+  #flash.go{animation:flash .45s ease;}
+  @keyframes flash{0%{opacity:0;}15%{opacity:1;}100%{opacity:0;}}
+</style>
+</head>
+<body>
+<header><h1>SATAGOTCHI</h1></header>
+<main>
+
+  <!-- ============ SCREEN 1 : your satellite ============ -->
+  <section id="home" class="screen on">
+    <div class="sketch frame">
+      <canvas id="orbit" width="360" height="310" aria-label="your satellite orbiting earth"></canvas>
+    </div>
+    <div id="msg">say hi to your satellite!</div>
+
+    <div class="bars">
+      <div class="barrow"><label>battery</label><div class="bar"><div class="fill" id="battFill"></div></div></div>
+      <div class="barrow"><label>happy</label><div class="bar"><div class="fill" id="happyFill"></div></div></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="half" id="feedBtn">FEED SUN</button>
+      <button class="half" id="wipeBtn">WIPE LENS</button>
+    </div>
+    <button id="snapBtn">SNAP LISBON!</button>
+
+    <p class="hint">if you ignore it, it drifts off into space :(</p>
+  </section>
+
+  <!-- ============ SCREEN 2 : your photo ============ -->
+  <section id="photoScreen" class="screen">
+    <h2>your photo :)</h2>
+    <div class="sketch photoframe">
+      <canvas id="photo" width="32" height="32"></canvas>
+    </div>
+    <p class="caption">pixely is ok! its from space</p>
+    <p id="fact">+ fun fact about lisbon</p>
+    <button id="againBtn">again!</button>
+  </section>
+
+</main>
+<div id="flash"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- state ---------- */
+  var S = {
+    battery: 72,
+    happy: 58,
+    dirt: 10,          // lens smudge 0..100
+    angle: -0.9,       // orbit angle
+    drifting: false,
+    driftDist: 0,
+    driftDir: {x:0,y:0},
+    sunTimer: 0,
+    wipeTimer: 0,
+    petTimer: 0,
+    snaps: 0
+  };
+
+  var home = document.getElementById('home');
+  var photoScreen = document.getElementById('photoScreen');
+  var msg = document.getElementById('msg');
+  var battFill = document.getElementById('battFill');
+  var happyFill = document.getElementById('happyFill');
+
+  /* ---------- tiny sounds ---------- */
+  var AC = null;
+  function beep(freq, dur, type, vol){
+    try{
+      if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+      if(AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type||'square'; o.frequency.value = freq;
+      g.gain.value = vol||0.04;
+      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur||0.12));
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + (dur||0.12));
+    }catch(e){}
+  }
+
+  /* ---------- orbit canvas ---------- */
+  var oc = document.getElementById('orbit');
+  var ctx = oc.getContext('2d');
+  var W = 360, H = 310;
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  oc.width = W*dpr; oc.height = H*dpr;
+  ctx.scale(dpr,dpr);
+
+  var CX = 168, CY = 168, ER = 74;      // earth
+  var ORX = 142, ORY = 64;              // orbit ellipse
+
+  function satPos(){
+    var x = CX + ORX*Math.cos(S.angle);
+    var y = CY + ORY*Math.sin(S.angle);
+    if(S.drifting){
+      x += S.driftDir.x * S.driftDist;
+      y += S.driftDir.y * S.driftDist;
+    }
+    return {x:x, y:y};
+  }
+
+  function drawEarth(){
+    ctx.save();
+    // hatch fill
+    ctx.beginPath(); ctx.arc(CX,CY,ER,0,Math.PI*2); ctx.clip();
+    ctx.strokeStyle = 'rgba(47,111,224,.75)'; ctx.lineWidth = 2;
+    for(var i=-ER*2;i<ER*2;i+=8){
+      ctx.beginPath();
+      ctx.moveTo(CX+i, CY-ER-4);
+      ctx.lineTo(CX+i+ER*2, CY+ER+4);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // outline (double, sketchy)
+    ctx.strokeStyle = '#2f6fe0'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(CX,CY,ER,0,Math.PI*2); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(CX+2,CY-1,ER+2,0.3,Math.PI*1.8); ctx.stroke();
+    // label
+    ctx.fillStyle = '#1d9e46';
+    ctx.font = 'italic bold 20px "Segoe Print","Comic Sans MS",cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('earth', CX, CY+7);
+  }
+
+  function drawOrbit(){
+    ctx.save();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.setLineDash([9,8]);
+    ctx.beginPath();
+    ctx.ellipse(CX,CY,ORX,ORY,-0.06,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSatellite(p){
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    var tilt = S.drifting ? S.driftDist*0.02 : Math.sin(S.angle)*0.15;
+    ctx.rotate(tilt);
+
+    // solar panels (blue with X)
+    function panel(px){
+      ctx.fillStyle = '#dbe7ff';
+      ctx.strokeStyle = '#2f6fe0'; ctx.lineWidth = 2.5;
+      ctx.fillRect(px,-8,22,16); ctx.strokeRect(px,-8,22,16);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px,-8); ctx.lineTo(px+22,8);
+      ctx.moveTo(px+22,-8); ctx.lineTo(px,8);
+      ctx.moveTo(px+11,-8); ctx.lineTo(px+11,8);
+      ctx.stroke();
+    }
+    // arms
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-17,0); ctx.lineTo(-40,0); ctx.moveTo(17,0); ctx.lineTo(40,0); ctx.stroke();
+    panel(-62); panel(40);
+
+    // body
+    ctx.fillStyle = '#ffd43b';
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 3;
+    ctx.fillRect(-17,-13,34,26); ctx.strokeRect(-17,-13,34,26);
+
+    // face — depends on mood
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 2; ctx.lineCap='round';
+    if(S.drifting || S.happy < 18){
+      // sad  > <  eyes + frown
+      ctx.beginPath();
+      ctx.moveTo(-10,-5); ctx.lineTo(-5,-2); ctx.moveTo(-10,1); ctx.lineTo(-5,-2);
+      ctx.moveTo(10,-5); ctx.lineTo(5,-2); ctx.moveTo(10,1); ctx.lineTo(5,-2);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,10,5,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+    } else if(S.happy < 45){
+      // meh  - -
+      ctx.beginPath();
+      ctx.moveTo(-10,-3); ctx.lineTo(-4,-3);
+      ctx.moveTo(4,-3); ctx.lineTo(10,-3);
+      ctx.moveTo(-4,6); ctx.lineTo(4,6);
+      ctx.stroke();
+    } else {
+      // happy  ^ ^
+      ctx.beginPath();
+      ctx.moveTo(-10,0); ctx.lineTo(-7,-5); ctx.lineTo(-4,0);
+      ctx.moveTo(4,0); ctx.lineTo(7,-5); ctx.lineTo(10,0);
+      ctx.stroke();
+      if(S.petTimer>0 || S.happy>75){
+        ctx.beginPath(); ctx.arc(0,4,4,0.15,Math.PI-0.15); ctx.stroke();
+      }
+    }
+
+    // lens smudge indicator
+    if(S.dirt > 40){
+      ctx.fillStyle = 'rgba(120,110,90,'+Math.min(0.55,S.dirt/160)+')';
+      ctx.beginPath(); ctx.arc(10,9,5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+
+    // "its me!!" label
+    if(!S.drifting){
+      ctx.fillStyle = '#e03131';
+      ctx.font = 'italic bold 16px "Segoe Print","Comic Sans MS",cursive';
+      ctx.textAlign = 'center';
+      var lx = Math.max(50, Math.min(W-50, p.x));
+      var ly = Math.max(22, p.y-32);
+      ctx.fillText('its me!!', lx, ly);
+      ctx.strokeStyle = '#e03131'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(lx, ly+4); ctx.lineTo(p.x, p.y-16); ctx.stroke();
+    }
+  }
+
+  function drawSun(){
+    if(S.sunTimer<=0) return;
+    var a = Math.min(1, S.sunTimer);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.translate(42,42);
+    ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0,0,17,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    for(var i=0;i<8;i++){
+      var an = i*Math.PI/4 + performance.now()/900;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(an)*22, Math.sin(an)*22);
+      ctx.lineTo(Math.cos(an)*30, Math.sin(an)*30);
+      ctx.stroke();
+    }
+    // yummy beam to satellite
+    var p = satPos();
+    ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 2; ctx.setLineDash([4,6]);
+    ctx.beginPath(); ctx.moveTo(14,14); ctx.lineTo(p.x-42, p.y-42); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSparkles(){
+    if(S.wipeTimer<=0) return;
+    var p = satPos(), a = Math.min(1,S.wipeTimer);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.strokeStyle = '#2f6fe0'; ctx.lineWidth = 2; ctx.lineCap='round';
+    var t = performance.now()/200;
+    for(var i=0;i<4;i++){
+      var an = t + i*Math.PI/2;
+      var x = p.x + Math.cos(an)*34, y = p.y + Math.sin(an)*26;
+      ctx.beginPath();
+      ctx.moveTo(x-5,y); ctx.lineTo(x+5,y);
+      ctx.moveTo(x,y-5); ctx.lineTo(x,y+5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  var stars = [];
+  for(var i=0;i<26;i++) stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.6+0.6});
+
+  function drawStars(){
+    if(!S.drifting) return;
+    var a = Math.min(0.8, S.driftDist/120);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = '#333';
+    stars.forEach(function(st){
+      ctx.beginPath(); ctx.arc(st.x,st.y,st.r,0,Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle = '#e03131';
+    ctx.font = 'italic bold 15px "Segoe Print","Comic Sans MS",cursive';
+    ctx.textAlign='center';
+    ctx.fillText('tap to call it back!', W/2, H-14);
+    ctx.restore();
+  }
+
+  /* ---------- game loop ---------- */
+  var last = performance.now();
+  function loop(now){
+    var dt = Math.min(0.1,(now-last)/1000); last = now;
+
+    if(!S.drifting){
+      S.angle += dt * (0.35 + S.battery/250);
+      S.battery = Math.max(0, S.battery - dt*1.15);
+      S.happy   = Math.max(0, S.happy   - dt*0.85);
+      S.dirt    = Math.min(100, S.dirt + dt*0.55);
+      if(S.battery <= 0){
+        S.drifting = true;
+        S.driftDist = 0;
+        var p = satPos();
+        var dx = p.x-CX, dy = p.y-CY, m = Math.hypot(dx,dy)||1;
+        S.driftDir = {x:dx/m, y:dy/m};
+        setMsg('oh no… it drifted off into space :(', true);
+        beep(180,0.4,'sawtooth',0.05);
+      }
+    } else {
+      S.driftDist += dt*26;
+      if(S.driftDist > 300){ // wrap around so it stays tappable-ish
+        S.driftDist = 300;
+      }
+    }
+    S.sunTimer  = Math.max(0, S.sunTimer - dt);
+    S.wipeTimer = Math.max(0, S.wipeTimer - dt);
+    S.petTimer  = Math.max(0, S.petTimer - dt);
+
+    // render
+    ctx.clearRect(0,0,W,H);
+    drawStars();
+    drawOrbit();
+    drawEarth();
+    drawSun();
+    var p = satPos();
+    // keep drifting sat on screen (it circles the edge sadly)
+    if(S.drifting){
+      var t = performance.now()/1000;
+      p.x = Math.max(30, Math.min(W-30, p.x + Math.sin(t)*8));
+      p.y = Math.max(26, Math.min(H-40, p.y + Math.cos(t*0.8)*6));
+    }
+    drawSatellite(p);
+    drawSparkles();
+
+    // bars
+    battFill.style.width = S.battery + '%';
+    battFill.style.backgroundColor = S.battery < 22 ? '#f59f00' : '#1d9e46';
+    happyFill.style.width = S.happy + '%';
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function setMsg(text, bad){
+    msg.textContent = text;
+    msg.className = bad ? 'bad' : '';
+  }
+
+  /* ---------- interactions ---------- */
+  document.getElementById('feedBtn').addEventListener('click', function(){
+    if(S.drifting){ setMsg('it can\'t hear you out there… tap it first!', true); return; }
+    S.battery = Math.min(100, S.battery + 30);
+    S.happy = Math.min(100, S.happy + 6);
+    S.sunTimer = 1.6;
+    setMsg('mmm… delicious photons ☀');
+    beep(660,0.1); setTimeout(function(){beep(880,0.12);},110);
+  });
+
+  document.getElementById('wipeBtn').addEventListener('click', function(){
+    if(S.drifting){ setMsg('it can\'t hear you out there… tap it first!', true); return; }
+    S.dirt = 0;
+    S.happy = Math.min(100, S.happy + 24);
+    S.wipeTimer = 1.4;
+    setMsg('squeaky clean lens! ✨');
+    beep(520,0.08,'triangle'); setTimeout(function(){beep(780,0.1,'triangle');},90);
+  });
+
+  // pet / rescue by tapping the canvas
+  oc.addEventListener('pointerdown', function(e){
+    if(S.drifting){
+      S.drifting = false;
+      S.driftDist = 0;
+      S.battery = 38; S.happy = 32;
+      setMsg('it came back! don\'t ignore it :(');
+      beep(440,0.1); setTimeout(function(){beep(660,0.1);},110); setTimeout(function(){beep(880,0.14);},220);
+      return;
+    }
+    var r = oc.getBoundingClientRect();
+    var x = (e.clientX - r.left) * (W / r.width);
+    var y = (e.clientY - r.top) * (H / r.height);
+    var p = satPos();
+    if(Math.hypot(x-p.x, y-p.y) < 60){
+      S.happy = Math.min(100, S.happy + 8);
+      S.petTimer = 1.2;
+      setMsg('beep boop! it likes you :)');
+      beep(980,0.07,'square',0.03);
+    } else if(Math.hypot(x-CX, y-CY) < ER){
+      setMsg('that\'s earth. it lives there. you too!');
+      beep(300,0.08,'triangle',0.03);
+    }
+  });
+
+  /* ---------- SNAP LISBON ---------- */
+  var facts = [
+    '+ fun fact: Lisbon is older than Rome — by about 400 years!',
+    '+ fun fact: the Tagus river is so wide, locals call it the "sea of straw".',
+    '+ fun fact: Lisbon\'s 25 de Abril bridge is painted the same orange as the Golden Gate.',
+    '+ fun fact: the Vasco da Gama bridge is 17 km long — the longest in Europe!',
+    '+ fun fact: Lisbon has a secret underground river, hidden beneath Av. da Liberdade.',
+    '+ fun fact: the whole city was rebuilt on a grid after the 1755 earthquake — one of the first earthquake-proof designs ever.',
+    '+ fun fact: Lisbon\'s tram 28 has been rattling up the hills since 1914.',
+    '+ fun fact: from space, Lisbon\'s Baixa district looks like a perfect checkerboard.',
+    '+ fun fact: the pink street (Rua Nova do Carvalho) used to be a pirate\'s favourite hangout.',
+    '+ fun fact: Lisbon gets ~2800 hours of sun a year — great satellite food!',
+    '+ fun fact: the Bertrand bookshop in Lisbon is the oldest operating bookshop in the world (1732).',
+    '+ fun fact: Cristo Rei statue waves at the city from across the river — 110 m tall!'
+  ];
+  var lastFact = -1;
+
+  var pc = document.getElementById('photo');
+  var pctx = pc.getContext('2d');
+
+  function generatePhoto(){
+    var N = 32;
+    pctx.clearRect(0,0,N,N);
+    // paper-ish ground
+    pctx.fillStyle = '#fbfaf2';
+    pctx.fillRect(0,0,N,N);
+
+    // green park patches
+    pctx.fillStyle = '#79c267';
+    for(var g=0; g<4; g++){
+      var gx = Math.floor(Math.random()*26), gy = Math.floor(Math.random()*14);
+      for(var k=0;k<7;k++){
+        pctx.fillRect(gx+Math.floor(Math.random()*5), gy+Math.floor(Math.random()*4),1,1);
+      }
+    }
+
+    // terracotta rooftops (little Lisbon blocks)
+    var roofs = ['#e8590c','#e03131','#f08c00'];
+    for(var r=0;r<26;r++){
+      pctx.fillStyle = roofs[Math.floor(Math.random()*roofs.length)];
+      var rx = Math.floor(Math.random()*30), ry = Math.floor(Math.random()*17);
+      pctx.fillRect(rx,ry, 1+Math.floor(Math.random()*2), 1);
+    }
+
+    // blue hatched squares — buildings from space, like the drawing
+    pctx.fillStyle = '#dbe7ff';
+    pctx.strokeStyle = '#2f6fe0';
+    var sq = [];
+    for(var s=0;s<9;s++){
+      var size = 4 + Math.floor(Math.random()*2);
+      var sx = Math.floor(Math.random()*(N-size));
+      var sy = Math.floor(Math.random()*(N-size));
+      sq.push([sx,sy,size]);
+    }
+    sq.forEach(function(q){
+      var x=q[0], y=q[1], z=q[2];
+      pctx.lineWidth = 1;
+      pctx.strokeRect(x+0.5,y+0.5,z-1,z-1);
+      // hatch pixels
+      pctx.fillStyle = '#2f6fe0';
+      for(var i=0;i<z;i++){
+        for(var j=0;j<z;j++){
+          if((i+j)%2===0 && i>0 && j>0 && i<z-1 && j<z-1) pctx.fillRect(x+i,y+j,1,1);
+        }
+      }
+    });
+
+    // the Tagus! thick wavy blue river across the lower part
+    pctx.fillStyle = '#2f6fe0';
+    var phase = Math.random()*Math.PI*2;
+    for(var x=0;x<N;x++){
+      var y = Math.round(22 + 3*Math.sin(x/4.5 + phase));
+      pctx.fillRect(x, y, 1, 3);
+    }
+    // water sparkle below river
+    pctx.fillStyle = '#74a8f0';
+    for(var x2=0;x2<N;x2++){
+      var y2 = Math.round(22 + 3*Math.sin(x2/4.5 + phase));
+      for(var yy=y2+3; yy<N; yy++){
+        if(Math.random()<0.35) pctx.fillRect(x2,yy,1,1);
+      }
+    }
+
+    // lens smudge → grey blobs
+    var blobs = Math.floor(S.dirt/22);
+    for(var b=0;b<blobs;b++){
+      pctx.fillStyle = 'rgba(110,100,85,0.35)';
+      var bx = Math.random()*N, by = Math.random()*N, br = 2+Math.random()*4;
+      pctx.beginPath(); pctx.arc(bx,by,br,0,Math.PI*2); pctx.fill();
+    }
+    // low battery → noisy + dark
+    if(S.battery < 40){
+      var noise = Math.floor((40-S.battery)*3);
+      for(var n=0;n<noise;n++){
+        pctx.fillStyle = Math.random()<0.5 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.7)';
+        pctx.fillRect(Math.floor(Math.random()*N), Math.floor(Math.random()*N),1,1);
+      }
+    }
+    pctx.fillStyle = 'rgba(10,10,40,'+((100-S.battery)/100*0.28)+')';
+    pctx.fillRect(0,0,N,N);
+  }
+
+  document.getElementById('snapBtn').addEventListener('click', function(){
+    if(S.drifting){
+      setMsg('your satellite is lost in space! tap it to call it back :(', true);
+      return;
+    }
+    if(S.battery < 15){
+      setMsg('too tired to snap… feed it some sun first!', true);
+      this.classList.remove('shake'); void this.offsetWidth; this.classList.add('shake');
+      beep(160,0.2,'sawtooth',0.04);
+      return;
+    }
+    S.battery = Math.max(0, S.battery - 14);
+    S.dirt = Math.min(100, S.dirt + 14);
+    S.happy = Math.min(100, S.happy + 10);
+    S.snaps++;
+
+    generatePhoto();
+    var fi;
+    do { fi = Math.floor(Math.random()*facts.length); } while(fi===lastFact && facts.length>1);
+    lastFact = fi;
+    document.getElementById('fact').textContent = facts[fi];
+
+    var flash = document.getElementById('flash');
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    beep(1200,0.05,'square',0.05); setTimeout(function(){beep(600,0.08,'square',0.04);},60);
+
+    setTimeout(function(){
+      home.classList.remove('on');
+      photoScreen.classList.add('on');
+      window.scrollTo(0,0);
+    }, 180);
+  });
+
+  document.getElementById('againBtn').addEventListener('click', function(){
+    photoScreen.classList.remove('on');
+    home.classList.add('on');
+    setMsg(S.dirt > 55 ? 'lens is getting smudgy… maybe wipe it?' : 'ready for another orbit!');
+    beep(700,0.08,'triangle',0.03);
+    window.scrollTo(0,0);
+  });
+
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by @orbit-ola · SAT-0101</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>qwen/qwen4-max by Alibaba Cloud (Qwen) via OpenRouter · 160 s · $0.064<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

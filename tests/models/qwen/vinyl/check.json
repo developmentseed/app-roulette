@@ -1,0 +1,26 @@
+{
+  "run": "shootout-vinyl-WEhffW",
+  "exists": true,
+  "bytes": 22138,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0103",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "THE EARTH IS A RECORD",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.06980733,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built \"THE EARTH IS A RECORD\" as a single index.html: a hand-drawn vinyl record (wobbly canvas grooves, red EARTH label with spindle hole, blue \"sats\" squares riding the grooves) that you flick and spin with your finger using pointer-drag physics with momentum. An orange \"DROP THE NEEDLE\" button swings the sketched black tonearm (diamond pivot, orange headshell, \"needle\" written along the arm) onto the record; each satellite passing under the needle plays its own pentatonic note via WebAudio with floating ♪ rings, and the record's shaded night half (moon + stars) slows the spin to 16 rpm and d"
+  },
+  "seconds": 162,
+  "pass": true
+}

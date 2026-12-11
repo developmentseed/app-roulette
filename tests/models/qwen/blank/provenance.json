@@ -1,0 +1,51 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Sat Spotter — the empty sky",
+  "identifier": "SAT-0105",
+  "aiGenerated": true,
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "description": "Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.",
+  "humanInput": {
+    "kind": "hand drawing on paper (photo, cropped)",
+    "author": null,
+    "sheet": "SAT-0105"
+  },
+  "prompt": {
+    "file": "prompt/AGENT.md",
+    "sha256": "bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e",
+    "sameForEveryone": true
+  },
+  "generator": {
+    "harness": "app-roulette/harness@1",
+    "model": "qwen/qwen4-max",
+    "servedModel": "qwen/qwen4-max",
+    "modelMaker": "Alibaba Cloud (Qwen)",
+    "apiProvider": "OpenRouter (API gateway, United States)"
+  },
+  "build": {
+    "date": "2026-12-11T15:00:38.834Z",
+    "seconds": 143,
+    "turns": 2,
+    "promptTokens": 13736,
+    "completionTokens": 10202,
+    "costUsd": 0.06319,
+    "humanEdits": "none (a fixed credit badge and security policy are added after generation)"
+  },
+  "publisher": {
+    "name": "Development Seed",
+    "url": "https://github.com/developmentseed/app-roulette"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "transparency": "https://developmentseed.org/app-roulette/transparency.html",
+  "files": {
+    "index.html": {
+      "sha256": "f393c634b07ee5bd8d419e56b209322e475cb52a096f66fd67f69857764aeb3e",
+      "aiGenerated": true
+    },
+    "phone.png": {
+      "sha256": "e470d0162a7ebb8e4d191dd522ec36e9d968b7f0a21db4a27222296fdfd34e04",
+      "aiGenerated": true
+    }
+  }
+}

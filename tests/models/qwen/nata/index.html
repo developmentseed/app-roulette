@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · qwen/qwen4-max · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"NATA FROM SPACE — you are a satellite!","identifier":"SAT-0102","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing by @natafan42, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":"@natafan42","sheet":"SAT-0102"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"qwen/qwen4-max","servedModel":"qwen/qwen4-max","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:16:37.410Z","seconds":170,"turns":3,"promptTokens":29534,"completionTokens":10959,"costUsd":0.07577,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NATA FROM SPACE — you are a satellite!</title>
+<style>
+  :root{
+    --paper:#fdfcf6;
+    --ink:#1c1c1c;
+    --orange:#f7941d;
+    --purple:#8b3fd6;
+    --blue:#2f6fe4;
+    --red:#e02b2b;
+    --hand:"Comic Sans MS","Segoe Print","Bradley Hand","Chalkboard SE",cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(#00000008 1px, transparent 1px);
+    background-size:22px 22px;
+    font-family:var(--hand);
+    color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;
+    padding:10px 12px 64px; /* keep bottom-right corner free for the credit badge */
+    overflow-x:hidden;
+  }
+  .wrap{width:100%;max-width:860px;}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:4px 2px 8px;}
+  h1{
+    font-size:clamp(26px,6.4vw,46px);
+    color:var(--orange);
+    letter-spacing:1px;
+    font-style:italic;
+    font-weight:900;
+    text-transform:uppercase;
+    transform:rotate(-1.2deg);
+    text-shadow:1px 1px 0 #f7941d33;
+    white-space:nowrap;
+  }
+  h1 span{display:inline-block;}
+  .sub{
+    font-size:clamp(14px,3.4vw,21px);
+    font-style:italic;font-weight:700;
+    transform:rotate(-.6deg);
+  }
+  .frame{
+    position:relative;
+    border:4px solid var(--ink);
+    border-radius:255px 12px 225px 12px / 12px 225px 12px 255px;
+    background:#fff;
+    box-shadow:3px 4px 0 #00000022, -2px 2px 0 #00000011;
+    overflow:hidden;
+  }
+  canvas{display:block;width:100%;aspect-ratio:1000/640;touch-action:none;cursor:crosshair;}
+  #zoomOut{
+    position:absolute;top:10px;right:10px;
+    font-family:var(--hand);font-weight:700;font-size:15px;
+    background:#fff;border:3px solid var(--ink);
+    border-radius:225px 12px 255px 12px / 12px 255px 12px 225px;
+    padding:6px 12px;cursor:pointer;
+    box-shadow:2px 2px 0 #00000033;
+    display:none;
+  }
+  #zoomOut:active{transform:translate(1px,2px);box-shadow:none;}
+  .overlay{
+    position:absolute;inset:0;
+    background:#fdfcf6ee;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:18px;gap:12px;
+  }
+  .overlay.hidden{display:none;}
+  .overlay .big{font-size:clamp(20px,5vw,34px);font-weight:900;font-style:italic;}
+  .overlay .sat{font-size:clamp(38px,9vw,64px);animation:bob 2.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg);}50%{transform:translateY(-10px) rotate(8deg);}}
+  .overlay p{font-size:clamp(14px,3.4vw,19px);max-width:520px;}
+  .overlay .purple{color:var(--purple);font-weight:700;font-style:italic;font-size:clamp(16px,4vw,24px);}
+  .btn{
+    font-family:var(--hand);font-weight:900;font-size:clamp(17px,4vw,22px);
+    color:#fff;background:var(--orange);
+    border:3px solid var(--ink);
+    border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding:10px 26px;cursor:pointer;
+    box-shadow:3px 3px 0 #00000044;
+    transform:rotate(-1deg);
+  }
+  .btn:active{transform:rotate(-1deg) translate(2px,3px);box-shadow:none;}
+  footer{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-top:12px;flex-wrap:wrap;
+  }
+  .box{
+    border:3.5px solid var(--ink);
+    border-radius:225px 10px 255px 10px / 10px 255px 10px 225px;
+    background:#fff;
+    padding:6px 16px;
+    font-size:clamp(19px,4.6vw,28px);
+    font-weight:900;
+    box-shadow:2px 3px 0 #00000022;
+    white-space:nowrap;
+  }
+  #counter{transform:rotate(-.8deg);}
+  #timer{transform:rotate(.7deg);font-variant-numeric:tabular-nums;}
+  #timer.low{color:var(--red);animation:tick .5s steps(2) infinite;}
+  @keyframes tick{50%{transform:rotate(.7deg) scale(1.06);}}
+  .hint{
+    flex:1;text-align:center;font-style:italic;font-weight:700;
+    font-size:clamp(13px,3.2vw,19px);min-width:130px;
+  }
+  .kcal-note{
+    margin-top:14px;text-align:center;color:var(--purple);
+    font-style:italic;font-weight:700;font-size:clamp(12px,3vw,17px);
+    transform:rotate(-.4deg);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Nata from Space</h1>
+    <div class="sub">you are a satellite!</div>
+  </header>
+
+  <div class="frame">
+    <canvas id="cv"></canvas>
+    <button id="zoomOut">🛰 zoom out</button>
+
+    <div class="overlay" id="startOv">
+      <div class="sat">🛰️</div>
+      <div class="big">you are a satellite!</div>
+      <p>10 <b style="color:var(--orange)">natas</b> are hiding in Lisboa below.
+      <b>tap to zoom</b>, then tap a nata to beam it up.<br>
+      watch out — <b style="color:#607d8b">CLOUDS move</b> and hide them!</p>
+      <button class="btn" id="startBtn">LAUNCH · 0:45</button>
+    </div>
+
+    <div class="overlay hidden" id="endOv">
+      <div class="sat">🥧</div>
+      <div class="purple" id="endMsg"></div>
+      <p id="endExtra"></p>
+      <button class="btn" id="againBtn">orbit again 🔁</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="box" id="counter">0 / 10 🥧</div>
+    <div class="hint">tap to zoom + find natas</div>
+    <div class="box" id="timer">⏱ 0:45</div>
+  </footer>
+
+  <div class="kcal-note">when time is up: “your satellite found 7 natas = 1.4 kcal of science”</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- wobbly title letters ----------
+  const title = document.getElementById('title');
+  title.innerHTML = [...title.textContent].map((c,i)=>
+    c===' ' ? ' ' : `<span style="transform:rotate(${(Math.sin(i*3.7)*3).toFixed(1)}deg) translateY(${(Math.cos(i*2.3)*2).toFixed(1)}px)">${c}</span>`
+  ).join('');
+
+  // ---------- setup ----------
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = 1000, H = 640;
+  let cw=0, ch=0, dpr=1, base=1;
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    cw = cv.clientWidth; ch = cv.clientHeight;
+    cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+    base = cw / W;
+  }
+  window.addEventListener('resize', resize);
+
+  // seeded random for stable hand-drawn wobble
+  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+  const rng = mulberry(20270927);
+
+  // ---------- world: hand-drawn Lisboa ----------
+  const RIVER_Y = 520;
+  // wobbly grid lines (precomputed so they don't shimmer)
+  const vLines=[], hLines=[];
+  for(let i=0;i<9;i++){
+    const x = 55 + i*110 + (rng()-0.5)*24;
+    const tilt = (rng()-0.5)*40;
+    const pts=[];
+    for(let s=0;s<=6;s++){
+      const t=s/6;
+      pts.push([x + tilt*t + (rng()-0.5)*7, 28 + t*(RIVER_Y+40-28)]);
+    }
+    vLines.push(pts);
+  }
+  for(let i=0;i<6;i++){
+    const y = 45 + i*88 + (rng()-0.5)*16;
+    const tilt=(rng()-0.5)*22;
+    const pts=[];
+    for(let s=0;s<=8;s++){
+      const t=s/8;
+      pts.push([30 + t*(W-60), y + tilt*t + (rng()-0.5)*6]);
+    }
+    hLines.push(pts);
+  }
+  // river top edge (wavy)
+  const riverPts=[];
+  for(let s=0;s<=20;s++){
+    const t=s/20;
+    riverPts.push([t*W, RIVER_Y + Math.sin(t*6.5)*14 - Math.pow(t,3)*38 + (rng()-0.5)*4]);
+  }
+  function riverTopAt(x){
+    const t=Math.max(0,Math.min(1,x/W));
+    return RIVER_Y + Math.sin(t*6.5)*14 - Math.pow(t,3)*38;
+  }
+
+  // ---------- game state ----------
+  const TOTAL=10, TIME=45, ZOOM=2.6;
+  let natas=[], clouds=[], floats=[], crumbs=[];
+  let found=0, timeLeft=TIME, state='start';
+  let cam={x:W/2,y:H/2,z:1, tx:W/2,ty:H/2,tz:1};
+  let last=0, elapsed=0;
+
+  function nataShape(seed){
+    const r=mulberry(seed), rings=[];
+    [22,14,8].forEach(rad=>{
+      const pts=[];
+      for(let a=0;a<12;a++){
+        const ang=a/12*Math.PI*2;
+        const rr=rad*(0.9+r()*0.2);
+        pts.push([Math.cos(ang)*rr, Math.sin(ang)*rr]);
+      }
+      rings.push(pts);
+    });
+    return rings;
+  }
+
+  function reset(){
+    found=0; timeLeft=TIME; floats=[]; crumbs=[];
+    cam={x:W/2,y:H/2,z:1, tx:W/2,ty:H/2,tz:1};
+    natas=[];
+    const r=mulberry(Date.now()&0xffff);
+    let guard=0;
+    while(natas.length<TOTAL && guard++<2000){
+      const x=70+r()*(W-140), y=60+r()*390;
+      if(y > riverTopAt(x)-50) continue;
+      if(natas.some(n=>Math.hypot(n.x-x,n.y-y)<95)) continue;
+      natas.push({x,y,got:false,shape:nataShape(natas.length*991+7),label:natas.length===TOTAL-1,ph:r()*6});
+    }
+    clouds=[
+      {x:280,y:120,rx:160,ry:62,v:26,label:false},
+      {x:700,y:290,rx:175,ry:72,v:-19,label:true},
+      {x:520,y:440,rx:120,ry:48,v:33,label:false}
+    ];
+    updateHud();
+  }
+
+  function underCloud(n){
+    return clouds.some(c=>{
+      const dx=(n.x-c.x)/c.rx, dy=(n.y-c.y)/c.ry;
+      return dx*dx+dy*dy < 1;
+    });
+  }
+
+  // ---------- audio (tiny beeps, no assets) ----------
+  let ac=null;
+  function beep(freq,dur,type,vol,when){
+    try{
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      const t=ac.currentTime+(when||0);
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||0.12,t);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t+dur+0.02);
+    }catch(e){}
+  }
+  const sndCollect=()=>{beep(660,0.12,'triangle',0.14);beep(990,0.18,'triangle',0.12,0.08);};
+  const sndZoom=()=>beep(300,0.15,'sine',0.07);
+  const sndMiss=()=>beep(160,0.12,'sine',0.06);
+  const sndEnd=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,0.25,'triangle',0.12,i*0.13));};
+
+  // ---------- camera helpers ----------
+  function clampCam(){
+    const hw=W/(2*cam.tz), hh=H/(2*cam.tz);
+    cam.tx=Math.max(hw,Math.min(W-hw,cam.tx));
+    cam.ty=Math.max(hh,Math.min(H-hh,cam.ty));
+  }
+  function toWorld(sx,sy){
+    const s=base*cam.z;
+    return [(sx-cw/2)/s+cam.x, (sy-ch/2)/s+cam.y];
+  }
+
+  // ---------- input ----------
+  const zoomBtn=document.getElementById('zoomOut');
+  zoomBtn.addEventListener('click',()=>{cam.tz=1;cam.tx=W/2;cam.ty=H/2;sndZoom();});
+
+  let pd=null;
+  cv.addEventListener('pointerdown',e=>{
+    const r=cv.getBoundingClientRect();
+    pd={sx:e.clientX-r.left, sy:e.clientY-r.top, cx:cam.tx, cy:cam.ty, moved:false};
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!pd) return;
+    const r=cv.getBoundingClientRect();
+    const sx=e.clientX-r.left, sy=e.clientY-r.top;
+    const dx=sx-pd.sx, dy=sy-pd.sy;
+    if(Math.hypot(dx,dy)>9) pd.moved=true;
+    if(pd.moved && cam.tz>1.5){
+      const s=base*cam.z;
+      cam.tx=pd.cx-dx/s; cam.ty=pd.cy-dy/s; clampCam();
+    }
+  });
+  cv.addEventListener('pointerup',e=>{
+    if(!pd) return;
+    const wasTap=!pd.moved; pd=null;
+    if(!wasTap || state!=='play') return;
+    const r=cv.getBoundingClientRect();
+    const [wx,wy]=toWorld(e.clientX-r.left, e.clientY-r.top);
+    handleTap(wx,wy);
+  });
+  cv.addEventListener('pointercancel',()=>{pd=null;});
+
+  function handleTap(wx,wy){
+    if(cam.tz>1.5){
+      // try to collect a nata
+      let best=null,bd=1e9;
+      for(const n of natas){
+        if(n.got) continue;
+        const d=Math.hypot(n.x-wx,n.y-wy);
+        if(d<38 && d<bd){bd=d;best=n;}
+      }
+      if(best){
+        if(underCloud(best)){
+          floats.push({x:best.x,y:best.y-30,t:0,text:'clouds!! ☁️',col:'#607d8b'});
+          sndMiss();
+        }else{
+          best.got=true; found++;
+          floats.push({x:best.x,y:best.y-30,t:0,text:'+1 nata! 🥧',col:'#f7941d'});
+          for(let i=0;i<10;i++){
+            const a=Math.random()*6.28, sp=40+Math.random()*90;
+            crumbs.push({x:best.x,y:best.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,t:0});
+          }
+          sndCollect(); updateHud();
+          if(found>=TOTAL) endGame(true);
+        }
+        return;
+      }
+      // pan zoom to tapped spot
+      cam.tx=wx; cam.ty=wy; clampCam(); sndZoom();
+    }else{
+      cam.tz=ZOOM; cam.tx=wx; cam.ty=wy; clampCam(); sndZoom();
+    }
+  }
+
+  // ---------- HUD / flow ----------
+  const counterEl=document.getElementById('counter');
+  const timerEl=document.getElementById('timer');
+  const startOv=document.getElementById('startOv');
+  const endOv=document.getElementById('endOv');
+
+  function updateHud(){
+    counterEl.textContent=`${found} / ${TOTAL} 🥧`;
+    const s=Math.max(0,Math.ceil(timeLeft));
+    timerEl.textContent=`⏱ 0:${String(s).padStart(2,'0')}`;
+    timerEl.classList.toggle('low', state==='play' && s<=10);
+  }
+
+  function startGame(){
+    reset(); state='play';
+    startOv.classList.add('hidden');
+    endOv.classList.add('hidden');
+    beep(440,0.1,'triangle',0.1); beep(880,0.15,'triangle',0.1,0.1);
+  }
+  function endGame(all){
+    state='end'; sndEnd();
+    cam.tz=1; cam.tx=W/2; cam.ty=H/2;
+    const kcal=(found*0.2).toFixed(1);
+    document.getElementById('endMsg').textContent=
+      `your satellite found ${found} nata${found===1?'':'s'} = ${kcal} kcal of science`;
+    document.getElementById('endExtra').textContent = all
+      ? '🏆 ALL 10! pastéis de nata master satellite. Lisboa salutes you.'
+      : found===0 ? 'the clouds won this orbit… try again, brave satellite!'
+      : found>=7 ? 'delicious orbit! the scientists are very pleased.'
+      : 'not bad for 45 seconds in low pastry orbit.';
+    setTimeout(()=>endOv.classList.remove('hidden'), 650);
+    updateHud();
+  }
+  document.getElementById('startBtn').addEventListener('click',startGame);
+  document.getElementById('againBtn').addEventListener('click',startGame);
+
+  // ---------- drawing ----------
+  function wobblyPath(pts,close){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++){
+      const p=pts[i], q=pts[i-1];
+      ctx.quadraticCurveTo(q[0],q[1],(p[0]+q[0])/2,(p[1]+q[1])/2);
+    }
+    const l=pts[pts.length-1];
+    ctx.lineTo(l[0],l[1]);
+    if(close) ctx.closePath();
+  }
+
+  function drawWorld(){
+    // paper
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,W,H);
+
+    // grid streets
+    ctx.strokeStyle='#8a8a8a'; ctx.lineWidth=2.4; ctx.lineCap='round';
+    vLines.forEach(p=>{wobblyPath(p);ctx.stroke();});
+    hLines.forEach(p=>{wobblyPath(p);ctx.stroke();});
+
+    // river TEJO — blue hatched water
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0,H);
+    riverPts.forEach(p=>ctx.lineTo(p[0],p[1]));
+    ctx.lineTo(W,H); ctx.closePath();
+    ctx.fillStyle='#eaf1ff'; ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle='#2f6fe4'; ctx.lineWidth=2.2;
+    for(let x=-H;x<W+H;x+=13){
+      ctx.beginPath();
+      ctx.moveTo(x,H+4);
+      ctx.lineTo(x+150,RIVER_Y-60);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // river outline
+    ctx.strokeStyle='#2f6fe4'; ctx.lineWidth=4.5;
+    wobblyPath(riverPts); ctx.stroke();
+    // TEJO label
+    ctx.save();
+    ctx.translate(560,585); ctx.rotate(-0.05);
+    ctx.font='italic 900 34px "Comic Sans MS","Segoe Print",cursive';
+    ctx.fillStyle='#ffffff'; ctx.textAlign='center';
+    ctx.fillText('TEJO',0,0);
+    ctx.restore();
+
+    // bridge — two red lines
+    ctx.strokeStyle='#e02b2b'; ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(322,462); ctx.lineTo(352,H+6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(352,462); ctx.lineTo(388,H+6); ctx.stroke();
+    ctx.font='italic 700 24px "Comic Sans MS","Segoe Print",cursive';
+    ctx.fillStyle='#e02b2b'; ctx.textAlign='center';
+    ctx.save(); ctx.translate(295,448); ctx.rotate(-0.06); ctx.fillText('bridge',0,0); ctx.restore();
+
+    // natas
+    for(const n of natas){
+      if(n.got) continue;
+      const hidden=underCloud(n);
+      ctx.save();
+      ctx.translate(n.x,n.y);
+      // pulse ring when zoomed & findable
+      if(!hidden && cam.z>1.6 && state==='play'){
+        const p=1+Math.sin(elapsed*5+n.ph)*0.12;
+        ctx.strokeStyle='#f7941d66'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.arc(0,0,30*p,0,6.29); ctx.stroke();
+      }
+      const cols=['#f59e0b','#fcc21b','#ea7a00'], strokes=['#e08900','#f5a800','#d96f00'];
+      n.shape.forEach((ring,i)=>{
+        wobblyPath(ring,true);
+        ctx.fillStyle=cols[i]; ctx.fill();
+        ctx.strokeStyle=strokes[i]; ctx.lineWidth=2.5; ctx.stroke();
+      });
+      ctx.restore();
+      if(n.label){
+        ctx.save();
+        ctx.translate(n.x+34,n.y-26); ctx.rotate(-0.12);
+        ctx.font='italic 700 22px "Comic Sans MS","Segoe Print",cursive';
+        ctx.fillStyle='#f7941d'; ctx.textAlign='left';
+        ctx.fillText('nata!',0,0);
+        ctx.restore();
+      }
+    }
+
+    // crumbs
+    for(const c of crumbs){
+      ctx.globalAlpha=Math.max(0,1-c.t/0.7);
+      ctx.fillStyle='#f5a800';
+      ctx.beginPath(); ctx.arc(c.x,c.y,3.4,0,6.29); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+
+    // clouds (drawn over natas → they hide them)
+    for(const c of clouds){
+      ctx.save();
+      ctx.translate(c.x,c.y);
+      ctx.globalAlpha=0.96;
+      ctx.beginPath(); ctx.ellipse(0,0,c.rx,c.ry,0,0,6.29);
+      ctx.fillStyle='#cfd8dc'; ctx.fill();
+      ctx.strokeStyle='#9fb2ba'; ctx.lineWidth=3; ctx.stroke();
+      // little bumps
+      ctx.beginPath(); ctx.ellipse(-c.rx*0.45,-c.ry*0.55,c.rx*0.35,c.ry*0.4,0,0,6.29);
+      ctx.fillStyle='#d8e0e4'; ctx.fill();
+      if(c.label){
+        ctx.font='italic 700 26px "Comic Sans MS","Segoe Print",cursive';
+        ctx.fillStyle='#5c7a8a'; ctx.textAlign='center';
+        ctx.fillText('CLOUDS move →',0,8);
+      }
+      ctx.restore();
+    }
+
+    // floating texts
+    for(const f of floats){
+      ctx.save();
+      ctx.globalAlpha=Math.max(0,1-f.t/1.1);
+      ctx.translate(f.x,f.y-f.t*45);
+      ctx.font='900 26px "Comic Sans MS","Segoe Print",cursive';
+      ctx.fillStyle=f.col; ctx.textAlign='center';
+      ctx.fillText(f.text,0,0);
+      ctx.restore();
+    }
+
+    // decorative satellite drifting along the top at overview
+    if(cam.z<1.4){
+      const sx=((elapsed*60)%(W+160))-80;
+      ctx.save();
+      ctx.translate(sx,22+Math.sin(elapsed*2)*5);
+      ctx.rotate(0.15);
+      ctx.font='30px serif'; ctx.textAlign='center';
+      ctx.fillText('🛰️',0,0);
+      ctx.restore();
+      ctx.strokeStyle='#f7941d55'; ctx.lineWidth=2; ctx.setLineDash([6,8]);
+      ctx.beginPath(); ctx.moveTo(0,22); ctx.lineTo(W,22); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawHudCanvas(){
+    if(cam.z>1.6 && state==='play'){
+      // zoom reticle corners (screen space)
+      ctx.strokeStyle='#f7941d'; ctx.lineWidth=3; ctx.lineCap='round';
+      const m=14,L=26;
+      [[m,m,1,1],[cw-m,m,-1,1],[m,ch-m,1,-1],[cw-m,ch-m,-1,-1]].forEach(([x,y,dx,dy])=>{
+        ctx.beginPath();
+        ctx.moveTo(x+dx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+dy*L);
+        ctx.stroke();
+      });
+      ctx.font='700 14px "Comic Sans MS","Segoe Print",cursive';
+      ctx.fillStyle='#f7941d'; ctx.textAlign='left';
+      ctx.fillText('ZOOM 2.6× · tap a nata!',m+6,m+42);
+    }
+  }
+
+  // ---------- main loop ----------
+  function frame(ts){
+    const dt=Math.min(0.05,(ts-last)/1000||0); last=ts; elapsed+=dt;
+
+    // clouds drift always (even on start screen, behind overlay)
+    for(const c of clouds){
+      c.x+=c.v*dt;
+      if(c.v>0 && c.x-c.rx>W+60) c.x=-c.rx-60;
+      if(c.v<0 && c.x+c.rx<-60) c.x=W+c.rx+60;
+    }
+    floats.forEach(f=>f.t+=dt); floats=floats.filter(f=>f.t<1.1);
+    crumbs.forEach(c=>{c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=160*dt;});
+    crumbs=crumbs.filter(c=>c.t<0.7);
+
+    if(state==='play'){
+      timeLeft-=dt;
+      if(timeLeft<=0){timeLeft=0;endGame(false);}
+      updateHud();
+    }
+
+    // smooth camera
+    const k=1-Math.pow(0.0001,dt);
+    cam.x+=(cam.tx-cam.x)*k;
+    cam.y+=(cam.ty-cam.y)*k;
+    cam.z+=(cam.tz-cam.z)*k;
+    zoomBtn.style.display=(state==='play'&&cam.tz>1.5)?'block':'none';
+
+    // render
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cw,ch);
+    ctx.save();
+    ctx.translate(cw/2,ch/2);
+    ctx.scale(base*cam.z,base*cam.z);
+    ctx.translate(-cam.x,-cam.y);
+    drawWorld();
+    ctx.restore();
+    drawHudCanvas();
+
+    requestAnimationFrame(frame);
+  }
+
+  resize(); reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by @natafan42 · SAT-0102</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>qwen/qwen4-max by Alibaba Cloud (Qwen) via OpenRouter · 170 s · $0.076<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

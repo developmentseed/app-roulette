@@ -1,0 +1,26 @@
+{
+  "run": "shootout-photo-pet-oWdZRx",
+  "exists": true,
+  "bytes": 25949,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0101",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@orbit-ola",
+  "aiMarked": true,
+  "title": "SATAGOTCHI",
+  "labelVisible": true,
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.06370548000000001,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built SATAGOTCHI as a single self-contained index.html in a hand-drawn paper style matching the sketch: screen one shows a hatched blue \"earth\" with a dashed orbit and an animated yellow satellite (\"its me!!\" label, ^ ^ face) circling it, plus hand-drawn battery (green) and happy (red) bars that decay in real time, orange FEED SUN and blue WIPE LENS buttons (with flying-sun and sponge-wipe animations, tiny WebAudio beeps), and a big red SNAP LISBON! button. Snapping flashes the screen and opens screen two — \"your photo :)\" — a procedurally generated pixel-art satellite view of Lisbon (Tagus ri"
+  },
+  "seconds": 222,
+  "pass": true
+}

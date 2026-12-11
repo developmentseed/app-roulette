@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!--ar:head--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">
+<meta name="ai-generated" content="true">
+<meta name="generator" content="App Roulette (app-roulette/harness@1) · qwen/qwen4-max · OpenRouter (API gateway, United States)">
+<meta name="digital-source-type" content="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia">
+<script type="application/ld+json" id="ai-provenance">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"THE EARTH IS A RECORD","identifier":"SAT-0103","aiGenerated":true,"digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","description":"Web app generated in one shot by an AI coding agent from a hand drawing, at the SatSummit Lisbon '27 App Roulette booth.","humanInput":{"kind":"hand drawing on paper (photo, cropped)","author":null,"sheet":"SAT-0103"},"prompt":{"file":"prompt/AGENT.md","sha256":"bd30bb774487ac30c7366581b70027996b31018caad1ba98a454b04a0096918e","sameForEveryone":true},"generator":{"harness":"app-roulette/harness@1","model":"qwen/qwen4-max","servedModel":"qwen/qwen4-max","modelMaker":"Alibaba Cloud (Qwen)","apiProvider":"OpenRouter (API gateway, United States)"},"build":{"date":"2026-12-11T15:26:22.168Z","seconds":162,"turns":2,"promptTokens":11974,"completionTokens":12500,"costUsd":0.06981,"humanEdits":"none (a fixed credit badge and security policy are added after generation)"},"publisher":{"name":"Development Seed","url":"https://github.com/developmentseed/app-roulette"},"license":"https://creativecommons.org/licenses/by/4.0/","transparency":"https://developmentseed.org/app-roulette/transparency.html"}</script><!--/ar:head-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>THE EARTH IS A RECORD</title>
+<style>
+  :root{
+    --ink:#161616;
+    --paper:#fdfcf6;
+    --blue:#1f6fe0;
+    --red:#e33b2f;
+    --orange:#f28c1b;
+    --green:#1d9e57;
+    --purple:#7a3fd1;
+    --hand:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE","Comic Neue",cursive;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(rgba(0,0,0,0.025) 1px, transparent 1.4px),
+      radial-gradient(rgba(0,0,0,0.018) 1px, transparent 1.4px);
+    background-size:26px 26px, 41px 41px;
+    background-position:0 0, 13px 19px;
+    font-family:var(--hand);
+    color:var(--ink);
+    display:flex;flex-direction:column;
+    height:100dvh;
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    text-align:center;
+    padding:10px 8px 0;
+    flex:0 0 auto;
+  }
+  h1{
+    font-size:clamp(22px, 6vw, 44px);
+    letter-spacing:1px;
+    transform:rotate(-1.2deg);
+    font-weight:700;
+    line-height:1.1;
+  }
+  #status{
+    font-size:clamp(13px, 3.4vw, 18px);
+    color:#666;
+    transform:rotate(-0.6deg);
+    min-height:1.4em;
+    margin-top:2px;
+    transition:color .4s;
+  }
+  #stage{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+  }
+  canvas{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    touch-action:none;
+    cursor:grab;
+  }
+  canvas.grabbing{cursor:grabbing;}
+  #needleBtn{
+    position:absolute;
+    font-family:var(--hand);
+    font-weight:700;
+    font-size:clamp(17px, 4.4vw, 26px);
+    line-height:1.05;
+    color:var(--orange);
+    background:transparent;
+    border:none;
+    text-align:left;
+    transform:rotate(-6deg);
+    cursor:pointer;
+    touch-action:manipulation;
+    padding:8px;
+    text-shadow:0 0 1px rgba(242,140,27,.4);
+    animation:wob 2.4s ease-in-out infinite;
+    z-index:3;
+  }
+  #needleBtn:active{transform:rotate(-6deg) scale(.93);}
+  #needleBtn.down{color:#c96f08;animation:none;}
+  @keyframes wob{
+    0%,100%{transform:rotate(-6deg) translateY(0);}
+    50%{transform:rotate(-4deg) translateY(-4px);}
+  }
+  footer{
+    flex:0 0 auto;
+    text-align:center;
+    padding:4px 120px 10px 12px; /* keep bottom-right corner free for the credit badge */
+    color:var(--purple);
+    font-size:clamp(13px, 3.6vw, 19px);
+    transform:rotate(-0.5deg);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  footer .note{color:#5b7f9e;font-size:1.15em;}
+</style>
+</head>
+<body>
+<header>
+  <h1>THE EARTH IS A RECORD</h1>
+  <div id="status">flick the planet, then drop the needle…</div>
+</header>
+
+<div id="stage">
+  <canvas id="c"></canvas>
+  <button id="needleBtn" aria-pressed="false">DROP THE<br>NEEDLE</button>
+</div>
+
+<footer>each satellite = a note <span class="note">♫</span> night side = slow</footer>
+
+<script>
+(function(){
+  "use strict";
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  const btn = document.getElementById('needleBtn');
+  const statusEl = document.getElementById('status');
+  const HAND = '"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive';
+  const TAU = Math.PI*2;
+
+  // ---------- layout ----------
+  let W=0,H=0,DPR=1, cx=0,cy=0,R=0, pivot={x:0,y:0};
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio||1);
+    W = stage.clientWidth; H = stage.clientHeight;
+    canvas.width = W*DPR; canvas.height = H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    R = Math.min(W*0.40, H*0.42);
+    cx = W*0.44; cy = H*0.50;
+    pivot.x = Math.min(W-18, cx + R*1.24);
+    pivot.y = Math.max(16, cy - R*1.14);
+    // place the orange hand-written button beside the arm
+    btn.style.left = Math.max(4, Math.min(W-150, cx + R*0.72)) + 'px';
+    btn.style.top  = Math.max(4, cy - R*0.62) + 'px';
+  }
+  window.addEventListener('resize', resize);
+
+  // ---------- the record ----------
+  const grooveF = [0.34,0.44,0.54,0.64,0.74,0.84,0.94,1.0];
+  // wobble seeds per groove pass so circles look hand-drawn
+  const grooves = [];
+  grooveF.forEach((f,i)=>{
+    for(let p=0;p<2;p++){
+      grooves.push({
+        f: f - p*0.012,
+        a1: 1.6+Math.random()*1.6, s1: Math.random()*TAU, k1: 2+((i+p)%3),
+        a2: 1.0+Math.random()*1.2, s2: Math.random()*TAU, k2: 5+((i*2+p)%4),
+        a3: 0.6+Math.random()*0.8, s3: Math.random()*TAU, k3: 9+((i+p)%3),
+        w: 1.6+Math.random()*1.1
+      });
+    }
+  });
+  const labelSeed = [Math.random()*TAU, Math.random()*TAU];
+
+  // satellites: each one is a note (C major pentatonic)
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880.00];
+  const NAMES = ['C','D','E','G','A'];
+  const sats = [
+    {f:0.64, a: 3.55},
+    {f:0.84, a: 5.65},
+    {f:0.94, a: 0.35},
+    {f:0.74, a: 2.35},
+    {f:0.54, a: 1.35}
+  ].map((s,i)=>({ ...s, note:NOTES[i], name:NAMES[i], flash:0, prevDiff:0, wx:0, wy:0, tilt:(Math.random()-0.5)*0.5 }));
+
+  let recordAngle = 0;
+  let vel = 0;                 // rad/s
+  let needleDown = false;
+  let armT = 0;                // 0 = lifted, 1 = dropped
+  let nightMix = 0;
+  let hintAlpha = 1;
+  let userSpun = false;
+  const effects = [];
+
+  // ---------- audio ----------
+  let AC=null, crackleGain=null, master=null;
+  function initAudio(){
+    if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+    try{
+      AC = new (window.AudioContext||window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+      // vinyl crackle
+      const len = AC.sampleRate*2;
+      const buf = AC.createBuffer(1,len,AC.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let i=0;i<len;i++){
+        d[i] = (Math.random()<0.0015) ? (Math.random()*2-1)*0.9 : (Math.random()*2-1)*0.05;
+      }
+      const src = AC.createBufferSource(); src.buffer=buf; src.loop=true;
+      const lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3200;
+      crackleGain = AC.createGain(); crackleGain.gain.value=0;
+      src.connect(lp); lp.connect(crackleGain); crackleGain.connect(master);
+      src.start();
+    }catch(e){ AC=null; }
+  }
+  function playNote(freq, night, soft){
+    if(!AC) return;
+    const t = AC.currentTime;
+    const f = night ? freq/2 : freq;
+    const g = AC.createGain();
+    const flt = AC.createBiquadFilter();
+    flt.type='lowpass'; flt.frequency.value = night?900:4200;
+    g.connect(flt); flt.connect(master);
+    const peak = soft?0.14:(night?0.20:0.24);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(peak, t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+(night?1.5:0.75));
+    const o = AC.createOscillator();
+    o.type = night?'sine':'triangle';
+    o.frequency.value = f;
+    o.connect(g); o.start(t); o.stop(t+(night?1.6:0.85));
+    if(!night){
+      const g2 = AC.createGain();
+      g2.gain.setValueAtTime(0.0001,t);
+      g2.gain.exponentialRampToValueAtTime(peak*0.35, t+0.012);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t+0.5);
+      g2.connect(flt);
+      const o2 = AC.createOscillator();
+      o2.type='sine'; o2.frequency.value=f*2; o2.detune.value=6;
+      o2.connect(g2); o2.start(t); o2.stop(t+0.6);
+    }
+  }
+  function clunk(){
+    if(!AC) return;
+    const t=AC.currentTime;
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(160,t);
+    o.frequency.exponentialRampToValueAtTime(50,t+0.12);
+    g.gain.setValueAtTime(0.25,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+0.2);
+  }
+
+  // ---------- helpers ----------
+  function wrapPi(a){ a=(a+Math.PI)%TAU; if(a<0)a+=TAU; return a-Math.PI; }
+  function headPos(){
+    const downA=0.38, upA=0.56;
+    const a = upA + (downA-upA)*armT;
+    const r = R*(1.17 + (0.93-1.17)*armT);
+    return {x: cx + r*Math.cos(a), y: cy + r*Math.sin(a)};
+  }
+  function wobblyCircle(rad, g, rot){
+    ctx.beginPath();
+    const N=90;
+    for(let i=0;i<=N;i++){
+      const th = i/N*TAU;
+      const r = rad + g.a1*Math.sin(g.k1*th+g.s1) + g.a2*Math.sin(g.k2*th+g.s2) + g.a3*Math.sin(g.k3*th+g.s3);
+      const x=r*Math.cos(th), y=r*Math.sin(th);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+  }
+
+  // ---------- input: spin it with ur finger ----------
+  let dragging=false, lastA=0, lastT=0, dragVel=0, downX=0, downY=0, downTime=0, moved=0;
+  function ptr(e){
+    const b=canvas.getBoundingClientRect();
+    return {x:e.clientX-b.left, y:e.clientY-b.top};
+  }
+  canvas.addEventListener('pointerdown', e=>{
+    initAudio();
+    const p=ptr(e);
+    const dx=p.x-cx, dy=p.y-cy;
+    if(Math.hypot(dx,dy) > R*1.08) return;
+    dragging=true; canvas.classList.add('grabbing');
+    canvas.setPointerCapture(e.pointerId);
+    lastA=Math.atan2(dy,dx); lastT=performance.now();
+    dragVel=0; downX=p.x; downY=p.y; downTime=lastT; moved=0;
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const p=ptr(e);
+    const a=Math.atan2(p.y-cy,p.x-cx);
+    const now=performance.now();
+    const da=wrapPi(a-lastA);
+    const dt=Math.max(0.008,(now-lastT)/1000);
+    recordAngle+=da;
+    dragVel = dragVel*0.6 + (da/dt)*0.4;
+    moved += Math.abs(da)*R;
+    if(Math.abs(dragVel)>1.2) userSpun=true;
+    lastA=a; lastT=now;
+  });
+  function endDrag(e){
+    if(!dragging) return;
+    dragging=false; canvas.classList.remove('grabbing');
+    vel = Math.max(-14, Math.min(14, dragVel));
+    const now=performance.now();
+    if(moved<8 && now-downTime<350){
+      // tap: poke a satellite to hear its note
+      const p=ptr(e);
+      let best=null,bd=1e9;
+      for(const s of sats){
+        const d=Math.hypot(p.x-s.wx,p.y-s.wy);
+        if(d<bd){bd=d;best=s;}
+      }
+      if(best && bd<Math.max(28,R*0.12)){
+        triggerSat(best, true);
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  btn.addEventListener('click', ()=>{
+    initAudio();
+    needleDown=!needleDown;
+    btn.classList.toggle('down', needleDown);
+    btn.setAttribute('aria-pressed', needleDown);
+    btn.innerHTML = needleDown ? 'LIFT THE<br>NEEDLE' : 'DROP THE<br>NEEDLE';
+    clunk();
+  });
+
+  function triggerSat(s, soft){
+    const night = nightMix>0.5;
+    s.flash=1;
+    playNote(s.note, night, soft);
+    effects.push({x:s.wx, y:s.wy, age:0, night, name:s.name});
+  }
+
+  // ---------- main loop ----------
+  let prev=performance.now(), lastStatus='';
+  function frame(now){
+    const dt=Math.min(0.05,(now-prev)/1000); prev=now;
+
+    // arm animation
+    armT += ((needleDown?1:0)-armT)*Math.min(1,dt*5);
+    const head=headPos();
+    const needleAngle=Math.atan2(head.y-cy, head.x-cx);
+
+    // night side? (left half of the record, in the record's own frame)
+    const localNeedle = wrapPi(needleAngle - recordAngle);
+    const isNight = Math.cos(localNeedle)<0;
+    nightMix += ((isNight?1:0)-nightMix)*Math.min(1,dt*3);
+
+    // spin physics
+    if(!dragging){
+      if(needleDown && armT>0.8){
+        const target = isNight ? 0.45 : 1.05;   // night side = slow
+        vel += (target-vel)*Math.min(1,dt*1.4);
+      }else{
+        vel *= Math.exp(-dt*0.35);
+      }
+      recordAngle += vel*dt;
+    }
+    recordAngle = wrapPi(recordAngle);
+
+    // crackle follows the spin
+    if(crackleGain){
+      const g = (needleDown&&armT>0.8) ? 0.05*Math.min(1,Math.abs(vel)) : 0;
+      crackleGain.gain.setTargetAtTime(g, AC.currentTime, 0.1);
+    }
+
+    // satellite crossings under the needle -> notes!
+    for(const s of sats){
+      const world = s.a + recordAngle;
+      s.wx = cx + R*s.f*Math.cos(world);
+      s.wy = cy + R*s.f*Math.sin(world);
+      const d = wrapPi(world - needleAngle);
+      if(needleDown && armT>0.85 && Math.abs(vel)>0.05){
+        if((s.prevDiff<0 && d>=0 && d-s.prevDiff<Math.PI) ||
+           (s.prevDiff>0 && d<=0 && s.prevDiff-d<Math.PI)){
+          triggerSat(s,false);
+        }
+      }
+      s.prevDiff=d;
+      s.flash=Math.max(0,s.flash-dt*2.2);
+    }
+
+    if(userSpun) hintAlpha=Math.max(0,hintAlpha-dt*0.8);
+
+    draw(head, needleAngle, now/1000);
+
+    // status line
+    let st;
+    if(!needleDown) st = Math.abs(vel)>0.3 ? 'spinning… now drop the needle!' : 'flick the planet, then drop the needle…';
+    else if(nightMix>0.5) st = '☾ night side · 16 rpm · slow & low';
+    else st = '☀ day side · 33⅓ rpm';
+    if(st!==lastStatus){
+      statusEl.textContent=st;
+      statusEl.style.color = needleDown ? (nightMix>0.5?'#7a3fd1':'#c96f08') : '#666';
+      lastStatus=st;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function draw(head, needleAngle, t){
+    ctx.clearRect(0,0,W,H);
+
+    // ===== the record (rotating frame) =====
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(recordAngle);
+
+    // paper-white disc so night shading has a body
+    ctx.beginPath(); ctx.arc(0,0,R+3,0,TAU);
+    ctx.fillStyle='#fffef9'; ctx.fill();
+
+    // hand-drawn grooves
+    ctx.strokeStyle='#1c1c1c';
+    ctx.lineJoin='round';
+    for(const g of grooves){
+      ctx.lineWidth=g.w;
+      wobblyCircle(R*g.f, g);
+      ctx.stroke();
+    }
+
+    // night side: shaded half + moon & stars (rotates with the Earth)
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0,0,R+2,0,TAU); ctx.clip();
+    ctx.beginPath();
+    ctx.arc(0,0,R+4, Math.PI/2, Math.PI*1.5);
+    ctx.closePath();
+    ctx.fillStyle='rgba(38,32,90,0.17)';
+    ctx.fill();
+    // stars
+    ctx.strokeStyle='rgba(90,80,160,0.55)'; ctx.lineWidth=1.4;
+    const starSpots=[[2.4,0.90],[2.9,0.62],[3.6,0.80],[3.9,0.45],[2.1,0.55],[3.3,0.93]];
+    for(const [sa,sf] of starSpots){
+      const sx=R*sf*Math.cos(sa), sy=R*sf*Math.sin(sa), k=3;
+      ctx.beginPath();
+      ctx.moveTo(sx-k,sy); ctx.lineTo(sx+k,sy);
+      ctx.moveTo(sx,sy-k); ctx.lineTo(sx,sy+k);
+      ctx.stroke();
+    }
+    ctx.fillStyle='rgba(120,100,200,0.8)';
+    ctx.font = Math.round(R*0.13)+'px '+HAND;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.save();
+    ctx.translate(R*0.80*Math.cos(2.75), R*0.80*Math.sin(2.75));
+    ctx.rotate(2.75+Math.PI/2);
+    ctx.fillText('☾',0,0);
+    ctx.restore();
+    ctx.restore();
+
+    // red EARTH label (a wobbly blob)
+    const lr=R*0.225;
+    ctx.beginPath();
+    for(let i=0;i<=60;i++){
+      const th=i/60*TAU;
+      const r=lr + 2.4*Math.sin(3*th+labelSeed[0]) + 1.7*Math.sin(6*th+labelSeed[1]);
+      const x=r*Math.cos(th), y=r*Math.sin(th);
+      if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle='#e33b2f'; ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.font='700 '+Math.round(R*0.085)+'px '+HAND;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('EARTH',0,-R*0.01);
+    // spindle hole
+    ctx.beginPath(); ctx.arc(0,R*0.075,R*0.016,0,TAU);
+    ctx.fillStyle='#fffef9'; ctx.fill();
+    ctx.lineWidth=1.5; ctx.strokeStyle='#161616'; ctx.stroke();
+
+    // satellites: little blue squares riding the grooves
+    const ss=Math.max(11,R*0.055);
+    for(const s of sats){
+      const x=R*s.f*Math.cos(s.a), y=R*s.f*Math.sin(s.a);
+      ctx.save();
+      ctx.translate(x,y); ctx.rotate(s.a+s.tilt);
+      if(s.flash>0){
+        ctx.beginPath(); ctx.arc(0,0,ss*(1.1+ (1-s.flash)*1.6),0,TAU);
+        ctx.strokeStyle='rgba(31,111,224,'+(s.flash*0.8)+')';
+        ctx.lineWidth=3; ctx.stroke();
+      }
+      ctx.fillStyle = s.flash>0.4 ? '#7db4ff' : '#1f6fe0';
+      ctx.strokeStyle='#124a9e'; ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.rect(-ss/2,-ss*0.4,ss,ss*0.8);
+      ctx.fill(); ctx.stroke();
+      // tiny solar-panel wings
+      ctx.strokeStyle='#1f6fe0'; ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(-ss*0.85,0); ctx.lineTo(-ss/2,0);
+      ctx.moveTo(ss/2,0); ctx.lineTo(ss*0.85,0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // handwritten "sats" label riding along near the first satellite
+    ctx.save();
+    const s0=sats[0];
+    const lx=R*(s0.f+0.13)*Math.cos(s0.a-0.28), ly=R*(s0.f+0.13)*Math.sin(s0.a-0.28);
+    ctx.translate(lx,ly); ctx.rotate(s0.a-0.28+Math.PI/2);
+    ctx.fillStyle='#1f6fe0';
+    ctx.font='700 '+Math.round(Math.max(13,R*0.07))+'px '+HAND;
+    ctx.fillText('sats',0,0);
+    ctx.restore();
+
+    ctx.restore(); // end rotating frame
+
+    // ===== note effects (world frame) =====
+    for(let i=effects.length-1;i>=0;i--){
+      const e=effects[i];
+      e.age+=1/60;
+      if(e.age>1){ effects.splice(i,1); continue; }
+      const a=1-e.age;
+      ctx.beginPath();
+      ctx.arc(e.x,e.y,8+e.age*55,0,TAU);
+      ctx.strokeStyle=(e.night?'rgba(122,63,209,':'rgba(31,111,224,')+(a*0.7)+')';
+      ctx.lineWidth=2.5; ctx.stroke();
+      ctx.fillStyle=(e.night?'rgba(122,63,209,':'rgba(31,111,224,')+a+')';
+      ctx.font='700 '+Math.round(Math.max(16,R*0.09))+'px '+HAND;
+      ctx.textAlign='center';
+      ctx.fillText(e.age<0.5?'♪':'♫', e.x+10, e.y-14-e.age*46);
+      ctx.font=Math.round(Math.max(11,R*0.05))+'px '+HAND;
+      ctx.fillText(e.name+(e.night?'−8ve':''), e.x-16, e.y-6-e.age*46);
+    }
+
+    // ===== tonearm =====
+    const hx=head.x, hy=head.y;
+    // elbow bend near the head, like the drawing
+    const ax=pivot.x, ay=pivot.y;
+    const dx=hx-ax, dy=hy-ay, L=Math.hypot(dx,dy);
+    const ux=dx/L, uy=dy/L;
+    const ex=hx-ux*L*0.16 - uy*8, ey=hy-uy*L*0.16 + ux*8;
+    ctx.strokeStyle='#161616'; ctx.lineCap='round';
+    ctx.lineWidth=Math.max(5,R*0.028);
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.lineWidth=Math.max(4,R*0.022);
+    ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(hx,hy); ctx.stroke();
+    // pivot: black diamond
+    ctx.save();
+    ctx.translate(ax,ay); ctx.rotate(0.5);
+    const pd=Math.max(9,R*0.055);
+    ctx.fillStyle='#161616';
+    ctx.fillRect(-pd,-pd,pd*2,pd*2);
+    ctx.restore();
+    // orange headshell
+    ctx.save();
+    ctx.translate(hx,hy); ctx.rotate(Math.atan2(dy,dx));
+    const hs=Math.max(12,R*0.075);
+    ctx.fillStyle='#f28c1b'; ctx.strokeStyle='#161616'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.rect(-hs*0.7,-hs*0.55,hs*1.4,hs*1.1);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // "needle" written along the arm
+    ctx.save();
+    const mx=(ax+ex)/2, my=(ay+ey)/2;
+    ctx.translate(mx+14,my);
+    let armAng=Math.atan2(ey-ay,ex-ax);
+    ctx.rotate(armAng);
+    ctx.fillStyle='#161616';
+    ctx.font=Math.round(Math.max(12,R*0.06))+'px '+HAND;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('needle',0,4);
+    ctx.restore();
+
+    // ===== green hint: spin it with ur finger =====
+    if(hintAlpha>0.01){
+      ctx.save();
+      ctx.globalAlpha=hintAlpha;
+      const hy2=Math.min(H-14, cy+R+Math.max(22,R*0.12));
+      const x2=cx+R*0.15, x1=cx-R*0.55;
+      ctx.strokeStyle='#1d9e57'; ctx.lineWidth=3; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(x2,hy2-4);
+      ctx.quadraticCurveTo((x1+x2)/2, hy2+4, x1,hy2-2);
+      ctx.stroke();
+      // arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x1+12,hy2-10); ctx.lineTo(x1,hy2-2); ctx.lineTo(x1+13,hy2+6);
+      ctx.stroke();
+      ctx.fillStyle='#1d9e57';
+      ctx.font='700 '+Math.round(Math.max(14,R*0.075))+'px '+HAND;
+      ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText('spin it with ur finger', x2+10, hy2);
+      ctx.restore();
+    }
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+<!--ar:badge--><details id="ar-credit" aria-label="AI-generated content, credits" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;max-width:min(330px,calc(100vw - 12px));font:600 11px/1.35 system-ui,sans-serif;background:rgba(42,33,24,.92);color:#fff;padding:3px 7px;border-radius:3px;letter-spacing:.2px;text-align:left"><summary style="cursor:pointer;list-style:none">AI-generated · drawn by a human · SAT-0103</summary><div style="font-weight:400;padding:4px 0 2px">Built in one shot by an AI coding agent from a hand drawing. Nobody edited the code.<br>qwen/qwen4-max by Alibaba Cloud (Qwen) via OpenRouter · 162 s · $0.070<br>Same prompt for everyone: AGENT.md.<br>More: developmentseed.org/app-roulette/transparency.html</div></details><!--/ar:badge--></body>
+</html>

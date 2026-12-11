@@ -1,0 +1,26 @@
+{
+  "run": "shootout-blank-b-AcgNd7",
+  "exists": true,
+  "bytes": 27542,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0105",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": null,
+  "aiMarked": true,
+  "title": "Orbit Snapper — a satellite photo booth",
+  "labelVisible": true,
+  "agent": {
+    "turns": 7,
+    "cost_usd": 0.15080433,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Since drawing.png was essentially a blank sheet, I made a bold guess through the satellite lens and built \"Orbit Snapper\" — a playful, hand-drawn-on-paper styled 60-second arcade game in a single index.html. A doodle satellite (canvas-drawn with wobbly ink outlines, solar panels and a camera lens) sweeps back and forth along a dashed orbit above a big sketchy Earth; players tap anywhere (or press space) when its camera beam locks onto emoji landmarks (volcanoes, whales, icebergs, cities…) to snap photos. Hits trigger a camera flash, screen shake, shutter beeps, sparkle particles, floating scor"
+  },
+  "seconds": 319,
+  "pass": true
+}
