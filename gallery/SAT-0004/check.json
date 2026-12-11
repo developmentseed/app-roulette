@@ -1,0 +1,24 @@
+{
+  "run": "SAT-0004",
+  "exists": true,
+  "bytes": 22541,
+  "network": [],
+  "consoleErrors": [],
+  "creditFound": true,
+  "idFound": "SAT-0004",
+  "overflowX": [],
+  "extraFiles": [],
+  "handle": "@yellowcap",
+  "title": "Road to SatSummit — find your way through the maze",
+  "agent": {
+    "turns": 2,
+    "cost_usd": 0.0850839,
+    "models": [
+      "qwen/qwen4-max"
+    ],
+    "is_error": false,
+    "result": "Built \"Road to SatSummit\" as a single index.html: a crayon-on-paper maze game traced faithfully from the drawing — pink handwritten title, yellow scribble sun, rainbow, two green land blobs, two blue river loops, seven tilted black buildings with door-bars, the yellow \"Lx\" satellite box, orange START ⊗ with its red pen dot, and the purple \"FIND YOUR WAY THROUGH MAZE\" tagline. You drag a red pen line from START to the satellite; rivers and buildings block you (with bonk/splash feedback, flashes, and tiny WebAudio sounds), your red pen has limited ink shown in a hand-drawn meter, and touching yo"
+  },
+  "seconds": 280,
+  "pass": true
+}

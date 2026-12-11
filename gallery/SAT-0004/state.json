@@ -1,7 +1,16 @@
 {
   "id": "SAT-0004",
-  "state": "queued",
+  "state": "done",
   "handle": "@yellowcap",
   "submitted": "2026-12-11T10:40:32.378Z",
-  "attempts": 1
+  "attempts": 1,
+  "error": null,
+  "built": "2026-12-11T10:49:21.540Z",
+  "title": "Road to SatSummit — find your way through the maze",
+  "model": "qwen/qwen4-max",
+  "harness": "app-roulette/harness@1",
+  "pass": true,
+  "seconds": 280,
+  "cost": 0.08508,
+  "runUrl": "https://github.com/developmentseed/app-roulette/actions/runs/48765917989"
 }
