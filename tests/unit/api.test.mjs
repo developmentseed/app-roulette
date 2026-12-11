@@ -77,7 +77,7 @@ test('runner endpoints: secret required, state patch whitelisted, app served san
   assert.equal((await call('GET', '/app/SAT-0009-AAAAAAAA')).status, 404);
 });
 
-test('admin: hide takes an app offline, retry re-dispatches; reveal flag', async () => {
+test('admin: hide takes an app offline, retry re-dispatches', async () => {
   const { call, dispatched } = setup();
   const code = codeFor('SAT-0010');
   await call('POST', `/api/submit/${code}`, { body: png });
@@ -87,9 +87,6 @@ test('admin: hide takes an app offline, retry re-dispatches; reveal flag', async
   assert.equal((await call('GET', `/app/${code}`)).status, 404);
   await call('POST', '/admin/SAT-0010/retry?key=a');
   assert.deepEqual(dispatched, ['SAT-0010', 'SAT-0010']);
-  assert.equal((await call('GET', '/api/config')).body.revealed, false);
-  await call('POST', '/internal/reveal', { body: JSON.stringify({ revealed: true }), headers: B });
-  assert.equal((await call('GET', '/api/config')).body.revealed, true);
   const list = (await call('GET', '/admin?key=a')).body;
   assert.equal(list.sheets[0].id, 'SAT-0010');
   assert.equal(list.sheets[0].hidden, true);

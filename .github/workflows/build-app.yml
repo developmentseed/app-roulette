@@ -1,7 +1,11 @@
 # One run per submitted sheet. The API (Cloudflare Worker) dispatches this when someone uploads.
-# The runner is a throwaway VM: it fetches the drawing, asks the model (OpenRouter, see config.json)
-# for index.html through a tool-only harness that never executes code, checks the result in a
-# headless browser, and uploads it back to the API. Logs of every build stay in the Actions tab.
+#
+# build:   throwaway VM, read-only repo token. Fetches the drawing, asks the model (OpenRouter, see
+#          config.json) for index.html through a tool-only harness that never executes code, checks
+#          the result in a headless browser, reports back to the API.
+# publish: commits gallery/<ID>/ (drawing, app, screenshot, check, transcript) to main and
+#          redeploys Pages. Kept apart so the job that opens model-written HTML in a browser never
+#          holds a token that can write to the repo.
 #
 # Secrets: OPENROUTER_API_KEY, BUILD_SECRET    Variables: API_URL (optional, else config.json "api")
 name: build-app
@@ -23,8 +27,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Validate input
-        run: '[[ "${{ inputs.id }}" =~ ^SAT-[0-9]{4}$ ]] || { echo "bad sheet id"; exit 1; }'
+        env:
+          SHEET_ID: ${{ inputs.id }}
+        run: '[[ "$SHEET_ID" =~ ^SAT-[0-9]{4}$ ]] || { echo "bad sheet id"; exit 1; }'
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -39,10 +47,41 @@ jobs:
           API: ${{ vars.API_URL }}
           BUILD_SECRET: ${{ secrets.BUILD_SECRET }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      - name: Keep the build files
-        if: always()
-        uses: actions/upload-artifact@v4
+          PUBLISH_DIR: publish
+      - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.id }}
-          path: data/runs/${{ inputs.id }}
-          retention-days: 30
+          name: gallery-${{ inputs.id }}
+          path: publish/${{ inputs.id }}
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # commit gallery/<ID>/
+      actions: write    # start the pages workflow (pushes made with this token don't trigger it)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gallery-${{ inputs.id }}
+          path: gallery/${{ inputs.id }}
+      - name: Commit to gallery/
+        env:
+          SHEET_ID: ${{ inputs.id }}
+        run: |
+          git config user.name "app-roulette[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "gallery/$SHEET_ID"
+          TITLE=$(node -p "require('./gallery/$SHEET_ID/state.json').title || ''")
+          git commit -m "$SHEET_ID: ${TITLE:-new app}" || { echo "nothing to commit"; exit 0; }
+          # many builds finish at once: each touches only its own folder, so a rebase always applies
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --quiet origin main && git push origin HEAD:main && exit 0
+            sleep $((RANDOM % 10 + i * 5))
+          done
+          exit 1
+      - name: Redeploy the gallery
+        run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

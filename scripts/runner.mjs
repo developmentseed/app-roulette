@@ -7,6 +7,8 @@
 // 1. fetch the cropped drawing + meta from the API   2. run the harness (model from config.json)
 // 3. stamp the credit badge + CSP                      4. check the rules, take the phone screenshot
 // 5. upload index.html, phone.png, check.json, transcript.json, and mark the sheet done/failed
+// 6. with PUBLISH_DIR set (the workflow sets it to `publish`), also write <PUBLISH_DIR>/<ID>/ for the
+//    open gallery; a separate job commits that folder to gallery/<ID>/ in the repo
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -65,7 +67,17 @@ try {
   if (fs.existsSync(path.join(run, 'check.json'))) await put('check.json', 'application/json');
   if (fs.existsSync(path.join(run, 'phone.png'))) await put('phone.png', 'image/png');
   // the app ships even if a rule check flags it: the check is for the volunteers and the write-up
-  await setState({ state: 'done', title: (check.title || '').slice(0, 80) || null, pass: !!check.pass, seconds: log.seconds, cost: +log.usage.cost.toFixed(5) });
+  const done = { title: (check.title || '').slice(0, 80) || null, pass: !!check.pass, seconds: log.seconds, cost: +log.usage.cost.toFixed(5) };
+  if (process.env.PUBLISH_DIR) {
+    const pub = path.resolve(process.env.PUBLISH_DIR, id);
+    fs.rmSync(pub, { recursive: true, force: true });
+    fs.mkdirSync(pub, { recursive: true });
+    fs.copyFileSync(path.join(work, 'drawing.png'), path.join(pub, 'drawing.png'));
+    for (const f of ['index.html', 'phone.png', 'check.json', 'transcript.json']) if (fs.existsSync(path.join(run, f))) fs.copyFileSync(path.join(run, f), path.join(pub, f));
+    // everything here goes into a public repo: the handle the person chose to give, nothing else about them
+    fs.writeFileSync(path.join(pub, 'state.json'), JSON.stringify({ id, handle: meta.handle ? '@' + meta.handle : null, model: log.served_model || config.model.id, harness: log.harness, ...done }, null, 2) + '\n');
+  }
+  await setState({ state: 'done', ...done });
 } catch (e) {
   console.error(`${id}: build failed: ${e.message}${e.cause ? ` (${e.cause.code || e.cause.message})` : ""}`);
   try { if (fs.existsSync(path.join(run, 'transcript.json'))) await put('transcript.json', 'application/json'); } catch {}

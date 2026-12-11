@@ -2,7 +2,7 @@
 //   node scripts/build-site.mjs [_site]
 //
 // _site/
-//   index.html          gallery: the event apps once revealed (gallery/<ID>/), test runs before that
+//   index.html          gallery: every event app (gallery/<ID>/, committed by build-app), plus the test runs
 //   s/                  participant page the QR codes open (/s/#SAT-0042-xxxxxxxx)
 //   apps/<key>/         each app, wrapped in a sandboxed iframe (see lib/wrap.mjs)
 //   compare.html, plan.html, config.js, geometry.json, AGENT.md, fonts/
@@ -56,7 +56,7 @@ function collect(src, kind) {
     return [{ key, id: kind === 'event' ? d : check.idFound, handle, title, pass: check.pass, seconds: state.seconds ?? check.seconds, nominal: kind === 'test' && d.startsWith('blank'), fullSheet: pic === 'sheet.png' }];
   });
 }
-const event = collect(path.join(root, 'gallery'), 'event');
+const event = collect(path.join(root, 'gallery'), 'event').reverse();
 const tests = collect(path.join(root, 'tests', 'runs'), 'test');
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ event, tests }, null, 2));
 
@@ -78,10 +78,10 @@ const repoUrl = `https://github.com/${config.repo}`;
 
 const eventSection = event.length
   ? `<h2>Lisbon '27 <span class="tag">${event.length} drawings</span></h2>
-<p>Every app below was built in one shot from one drawing and the same <a href="AGENT.md">AGENT.md</a>. Click a card to play.</p>
+<p>Every app below was built in one shot from one drawing and the same <a href="AGENT.md">AGENT.md</a>, newest first. Click a card to play.</p>
 <div class="grid">${event.map(card).join('')}</div>`
-  : `<section class="soon"><h2>The gallery opens at the reveal</h2>
-<p>Drew a sheet at the booth? Scan its QR code to see your app now. Everyone else's go public at the big reveal, then the drawings, apps and agent transcripts land in <a href="${repoUrl}">the open repo</a>.</p></section>`;
+  : `<section class="soon"><h2>No apps yet</h2>
+<p>The first ones land here during SatSummit Lisbon '27, the moment the agent finishes them. Each drawing, app and agent transcript also goes into <a href="${repoUrl}/tree/main/gallery">the open repo</a>.</p></section>`;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>App Roulette · SatSummit Lisbon '27</title>
@@ -118,7 +118,7 @@ footer{padding:40px 0;font-size:14px}
   <div class="how">
     <div><b>Draw</b>Grab a sheet at the Development Seed booth. Read the prompt the agent gets. You can't change it. You can only draw the app.</div>
     <div><b>Snap</b>Scan your sheet's QR code and photograph the drawing frame. Keep the paper.</div>
-    <div><b>Reveal</b>An agent builds your app in one shot. All apps go public at the reveal, open source, with your GitHub handle.</div>
+    <div><b>See it</b>An agent builds your app in one shot. It lands here, open source, tagged with your GitHub handle. We dig through all of them together at the summary session.</div>
   </div>
 </header>
 ${eventSection}

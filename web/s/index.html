@@ -55,8 +55,8 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
       <h2><span class="num">2</span>Sign it</h2>
       <label class="field" for="handle">Your GitHub handle (optional)</label>
       <div class="handle"><span>@</span><input id="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" placeholder="octocat"></div>
-      <p class="note">We tag you in the open repo when the gallery goes public. Leave it empty to stay anonymous.</p>
-      <label class="check"><input type="checkbox" id="ok"> <span>I'm fine with my drawing and the app built from it being published openly (CC BY 4.0) after the reveal.</span></label>
+      <p class="note">It goes on your app's credit badge and we tag you in the open repo. Leave it empty to stay anonymous.</p>
+      <label class="check"><input type="checkbox" id="ok"> <span>I'm fine with my drawing and the app built from it going straight into the public gallery and open repo (CC BY 4.0).</span></label>
       <button class="btn pick" id="send" disabled>Send to the agent</button>
       <p class="note">One shot per sheet. Keep the paper, it's yours.</p>
     </div>
@@ -81,7 +81,7 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
       <div class="row">
         <a class="btn" id="open-app" target="_blank" rel="noopener">Open full screen</a>
       </div>
-      <p class="note" id="reveal-line">Everyone's apps go public at the big reveal on day two. Until then, only your QR code opens this.</p>
+      <p class="note" id="gallery-line">It's in the <a id="gallery-link" href="../">public gallery</a> now, next to everyone else's (give it a minute to show up), and in <a id="repo-link">the open repo</a>.</p>
       <details><summary>What you drew</summary><img class="drawing-thumb" id="drawing-done" alt="your drawing"></details>
     </div>
   </section>
@@ -130,7 +130,7 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
     if (!s) return;
     fail('');
     if (s.state === 'empty' || s.state === 'failed') {
-      $('sheet-sub').textContent = s.state === 'failed' ? 'The last build did not work out. Send your drawing again.' : 'Ready for your drawing.';
+      $('sheet-sub').textContent = s.state === 'failed' ? 'The agent tripped on that one. Send your drawing again, or come to the booth.' : 'Ready for your drawing.';
       show('upload');
       return;
     }
@@ -150,8 +150,9 @@ label.field{display:block;font-weight:600;margin:12px 0 4px}
       if ($('app').getAttribute('src') !== appUrl) $('app').src = appUrl;
       $('open-app').href = appUrl;
       $('drawing-done').src = drawingUrl;
-      if (s.hidden) $('reveal-line').textContent = 'A volunteer has taken this one out of the gallery.';
-      else if (s.revealed) $('reveal-line').innerHTML = 'The gallery is open: <a href="../">see everyone\'s apps</a>.';
+      $('gallery-link').href = '../apps/event-' + s.id.toLowerCase() + '/';
+      $('repo-link').href = 'https://github.com/' + (C.repo || '') + '/tree/main/gallery/' + s.id;
+      if (s.hidden) $('gallery-line').textContent = 'A volunteer has taken this one out of the gallery.';
       show('done');
     }
   }

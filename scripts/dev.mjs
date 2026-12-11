@@ -26,7 +26,7 @@ const env = {
   dispatch: (id) => {
     const child = spawn(process.execPath, [path.join(root, 'scripts/runner.mjs'), id], {
       stdio: 'inherit',
-      env: { ...process.env, API: base, BUILD_SECRET: 'dev-build', ...(fake ? { OPENROUTER_BASE_URL: `${base}/__fake-openrouter`, OPENROUTER_API_KEY: 'fake' } : {}) },
+      env: { ...process.env, API: base, BUILD_SECRET: 'dev-build', PUBLISH_DIR: process.env.PUBLISH_DIR || path.join(root, 'data', 'gallery'), ...(fake ? { OPENROUTER_BASE_URL: `${base}/__fake-openrouter`, OPENROUTER_API_KEY: 'fake' } : {}) },
     });
     child.on('exit', (c) => console.log(`build ${id} exited ${c}`));
   },

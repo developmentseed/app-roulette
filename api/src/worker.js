@@ -10,8 +10,7 @@
 //   GET  /internal/sheet/:id/:file     drawing.png | meta.json (+ the build outputs, for the export)
 //   PUT  /internal/sheet/:id/:file     index.html | phone.png | check.json | transcript.json
 //   POST /internal/state/:id           JSON patch of the sheet's state
-//   GET  /internal/list                every sheet's state (for the reveal export)
-//   POST /internal/reveal              {"revealed": true|false}
+//   GET  /internal/list                every sheet's state
 // Volunteers (?key=ADMIN_KEY):
 //   GET  /admin                        queue overview
 //   POST /admin/:id/(hide|unhide|retry)
@@ -44,7 +43,6 @@ export async function parseCode(env, code) {
 const key = (id, f) => `sheets/${id}/${f}`;
 async function getState(env, id) { const o = await env.BUCKET.get(key(id, 'state.json')); return o ? JSON.parse(await o.text()) : { state: 'empty' }; }
 async function setState(env, id, patch) { const s = { ...(await getState(env, id)), ...patch, updated: new Date().toISOString() }; await env.BUCKET.put(key(id, 'state.json'), JSON.stringify(s), { httpMetadata: { contentType: 'application/json' } }); return s; }
-async function revealed(env) { const o = await env.BUCKET.get('reveal.json'); return o ? !!JSON.parse(await o.text()).revealed : false; }
 
 // ---------- GitHub Actions dispatch: one workflow run per sheet ----------
 async function dispatchBuild(env, id) {
@@ -75,13 +73,12 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });
     try {
       // ----- participant -----
-      if (p[0] === 'api' && p[1] === 'config' && req.method === 'GET') return json(env, 200, { revealed: await revealed(env) });
       if (p[0] === 'api' && p.length === 3) {
         const id = await parseCode(env, p[2]);
         if (!id) return json(env, 404, { error: 'unknown sheet' });
         if (p[1] === 'sheet' && req.method === 'GET') {
           const s = await getState(env, id);
-          return json(env, 200, { id, state: s.state, handle: s.handle || null, title: s.title || null, hidden: !!s.hidden, started: s.started || null, revealed: await revealed(env) });
+          return json(env, 200, { id, state: s.state, handle: s.handle || null, title: s.title || null, hidden: !!s.hidden, started: s.started || null, error: s.state === 'failed' ? 'build failed' : null });
         }
         if (p[1] === 'drawing' && req.method === 'GET') return file(env, id, 'drawing.png', 'image/png');
         if (p[1] === 'submit' && req.method === 'POST') {
@@ -121,12 +118,7 @@ export default {
           const allowed = Object.fromEntries(Object.entries(patch).filter(([k]) => ['state', 'started', 'title', 'runUrl', 'error', 'pass', 'model', 'seconds', 'cost'].includes(k)));
           return json(env, 200, await setState(env, id, allowed));
         }
-        if (p[1] === 'list' && req.method === 'GET') return json(env, 200, { revealed: await revealed(env), sheets: await listSheets(env) });
-        if (p[1] === 'reveal' && req.method === 'POST') {
-          const { revealed: r } = await req.json();
-          await env.BUCKET.put('reveal.json', JSON.stringify({ revealed: !!r, at: new Date().toISOString() }));
-          return json(env, 200, { revealed: !!r });
-        }
+        if (p[1] === 'list' && req.method === 'GET') return json(env, 200, { sheets: await listSheets(env) });
         return json(env, 404, { error: 'not found' });
       }
 
@@ -139,7 +131,7 @@ export default {
           if (p[2] === 'unhide') return json(env, 200, await setState(env, id, { hidden: false }));
           if (p[2] === 'retry') { await setState(env, id, { state: 'queued', error: null }); await dispatchBuild(env, id); return json(env, 200, { ok: true }); }
         }
-        if (req.method === 'GET') return json(env, 200, { revealed: await revealed(env), sheets: await listSheets(env) });
+        if (req.method === 'GET') return json(env, 200, { sheets: await listSheets(env) });
       }
       return json(env, 404, { error: 'not found' });
     } catch (e) {

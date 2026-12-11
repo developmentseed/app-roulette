@@ -14,7 +14,8 @@ const port = 8000 + Math.floor(Math.random() * 900);
 const base = `http://localhost:${port}`;
 const shots = process.env.E2E_SHOTS; // folder for screenshots, optional
 
-const dev = spawn(process.execPath, [path.join(root, 'scripts/dev.mjs'), '--fake-agent', '--port', String(port)], { env: { ...process.env, SHEET_SECRET: 'e2e-secret' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const publishDir = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'ar-pub-'));
+const dev = spawn(process.execPath, [path.join(root, 'scripts/dev.mjs'), '--fake-agent', '--port', String(port)], { env: { ...process.env, SHEET_SECRET: 'e2e-secret', PUBLISH_DIR: publishDir }, stdio: ['ignore', 'pipe', 'inherit'] });
 let log = '';
 dev.stdout.on('data', (d) => { log += d; });
 const stop = () => dev.kill();
@@ -101,6 +102,18 @@ try {
     assert.equal(s.handle, '@orbit-ola');
     assert.equal(s.title, 'Fake Orbit');
     assert.equal(s.pass, true);
+  });
+  await step('published folder for the open gallery: files + public state only', async () => {
+    const dir = path.join(publishDir, 'SAT-0001');
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['check.json', 'drawing.png', 'index.html', 'phone.png', 'state.json', 'transcript.json']);
+    const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+    assert.equal(st.handle, '@orbit-ola');
+    assert.equal(st.title, 'Fake Orbit');
+    assert.deepEqual(Object.keys(st).sort(), ['cost', 'handle', 'harness', 'id', 'model', 'pass', 'seconds', 'title']);
+  });
+  await step('done page links to the gallery entry and the repo folder', async () => {
+    assert.match(await page.getAttribute('#gallery-link', 'href'), /\/apps\/event-sat-0001\/$/);
+    assert.match(await page.getAttribute('#repo-link', 'href'), /\/tree\/main\/gallery\/SAT-0001$/);
   });
   await step('internal and admin endpoints need their secrets', async () => {
     assert.equal((await fetch(`${base}/internal/list`)).status, 401);

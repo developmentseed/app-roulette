@@ -1,4 +1,6 @@
 # Builds the static site (gallery, participant page, compare + plan pages) and deploys it to GitHub Pages.
+# Runs on every push and after every published build (build-app starts it). Rapid-fire runs cancel
+# each other, so the last one wins and always includes every app committed so far.
 # Settings -> Pages -> Source: "GitHub Actions".
 name: pages
 on:

@@ -2,8 +2,8 @@
 
 A booth activity for **SatSummit Lisbon '27**. Everyone gets the same prompt (`AGENT.md`, printed
 read-only on the sheet). The only thing a participant controls is a **drawing**. A coding agent
-builds the app they drew, in one shot. At the big reveal the drawn apps hang next to what the agent
-builds from *blank* sheets: the average.
+builds the app they drew, in one shot, and it goes straight into the open gallery. At the summary
+session we put the drawn apps next to what the agent builds from *blank* sheets: the average.
 
 > Fixed prompt. AI drifts to the average. Your drawing steers it.
 
@@ -18,11 +18,11 @@ builds from *blank* sheets: the average.
 | `web/` | static site: participant page `s/` (QR target, crops the photo on the phone), styles |
 | `api/` | Cloudflare Worker + R2: upload, status, serves apps sandboxed, dispatches builds |
 | `harness/agent.mjs` | the coding harness: AGENT.md + drawing → `index.html`, via any OpenAI-compatible API |
-| `scripts/` | `runner.mjs` (one build), `build-site.mjs`, `export.mjs` (reveal), `dev.mjs`, sheet printing, checks |
-| `.github/workflows/` | `pages` (site), `build-app` (one run per sheet), `deploy-api`, `reveal`, `ci` |
+| `scripts/` | `runner.mjs` (one build), `build-site.mjs`, `dev.mjs`, sheet printing, checks |
+| `.github/workflows/` | `pages` (site), `build-app` (one run per sheet: build, then commit to `gallery/`), `deploy-api`, `ci` |
 | `sheet/` | sample A4 sheet + `geometry.json` (where the corner marks and the frame are) |
 | `tests/` | synthetic drawings, the test-round apps, unit + end-to-end tests |
-| `gallery/` | the event's apps, committed by the `reveal` workflow (empty until then) |
+| `gallery/` | the event's apps, one folder per sheet, committed by `build-app` as soon as each is built |
 
 ## How it works
 
@@ -32,7 +32,7 @@ QR on the sheet → <site>/s/#SAT-0042-<token>  (GitHub Pages)
    → POST to the API (Cloudflare Worker + R2): checks the token, stores, dispatches a build
    → GitHub Actions build-app: harness → model on OpenRouter → index.html → check → upload
    → phone polls, shows the app (sandboxed, no network)
-reveal workflow → gallery/<ID>/ committed → Pages shows every app
+   → second job commits gallery/<ID>/ to main → Pages redeploys: it's in the public gallery
 ```
 
 The harness gives the model four tools (write/read/edit `index.html`, finish) and never runs code,
@@ -84,11 +84,13 @@ has an upload.
 SHEET_SECRET=… node scripts/print-batch.mjs 1 400 sheet/print-SAT-0001-0400.pdf
 ```
 
-**5. Reveal.** Actions → reveal → Run workflow. It opens the gallery, commits every app to
-`gallery/`, and redeploys Pages. Run it again later to pick up stragglers.
+**5. Let the bot commit.** `build-app` pushes to `main` with the workflow's own token. If `main`
+is branch-protected, allow GitHub Actions to bypass the rule (or point the publish job at another
+branch). If the org restricts workflow permissions, allow read/write for this repo.
 
 Volunteers: `<api>/admin?key=…` lists every sheet; `POST <api>/admin/SAT-0042/hide?key=…`
-takes an app down, `…/retry` rebuilds it.
+hides an app on the phone page, `…/retry` rebuilds it. To take an app out of the gallery, also
+delete its `gallery/SAT-0042/` folder in a commit.
 
 Inspired by [HUMAN.md](https://www.human-md.ai/) by Briana May. A Development Seed booth.
 License: code MIT, drawings, generated apps and transcripts CC BY 4.0.

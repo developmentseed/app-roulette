@@ -24,14 +24,15 @@ average. The average is the floor, not the ceiling."). That framing carries into
 4. **Scan the QR with your own phone and photograph the drawing frame.** The page finds the four
    corner marks, straightens the drawing and cuts away everything else, on the phone. The
    participant sees exactly what the agent will see. The paper stays with them as a takeaway.
-5. **Optional: type a GitHub handle** and tick the consent box, then send. Once the gallery is
-   public we tag them in the open repo, and the app's credit badge says "drawn by @handle".
-6. **Same link, live status:** *queued → building (1–4 min) → your app*, and nobody else's.
-7. **Big reveal** (day 2, plenary or closing): the screen shows every sheet next to its app, plus
-   the **nominal** section: what the agent builds from *blank* sheets (see RESULTS.md: it's
-   uncannily the same app every time).
-8. **After the reveal** the gallery opens and every status page links to it. The repo goes public
-   under CC BY: drawings, prompt, apps and agent transcripts.
+5. **Optional: type a GitHub handle** and tick the consent box, then send. The app's credit badge
+   says "drawn by @handle" and we tag them in the open repo.
+6. **Same link, live status:** *queued → building (1–4 min) → your app*.
+7. **Straight into the open.** Nothing is embargoed: the moment an app is built it is committed to
+   `gallery/SAT-0042/` in the public repo (drawing, app, screenshot, transcript) and appears in the
+   gallery on Pages. The booth screen can just show the gallery, filling up live.
+8. **Summary session** (day 2, or a slot near the close): we walk through the results together:
+   drawn apps vs. the **nominal** ones the agent builds from *blank* sheets (see RESULTS.md: it's
+   uncannily the same app every time), what people drew, where the agent ignored them.
 
 ## 2. The theme constraint ("easy enough to one-shot")
 
@@ -66,8 +67,8 @@ stronger and more visible. See §6.
                          ▼ PUT index.html, phone.png, check.json, transcript.json → API
  phone polls the API ─► sees its app at <api>/app/<code> (CSP sandbox, opaque origin, no network)
 
- reveal.yml (a button in the Actions tab): opens the gallery, exports every app into gallery/<ID>/,
- commits it to the repo (that's the open-source release), redeploys Pages.
+ build-app's second job (repo write token, never touches model output in a browser): commits
+ gallery/<ID>/ to main, then starts pages.yml. The gallery is the repo.
 ```
 
 | part | where it runs | why |
@@ -90,16 +91,23 @@ The code sits after `#` in the URL, so it never reaches GitHub Pages' logs.
 Print with `SHEET_SECRET=… node scripts/print-batch.mjs 1 400 sheet/print.pdf` and keep the
 secret in a password manager: lose it and every printed sheet stops working.
 
-**Embargo.** Before the reveal the Pages gallery shows only the pre-event test runs, and an
-event app is reachable only through its sheet's secret link. The `reveal` workflow flips the flag
-and publishes everything.
+**Everything is open, immediately.** There is no embargo: build logs, artifacts, the committed
+`gallery/` folder and the Pages gallery are all public as soon as a build finishes. The consent
+checkbox on the upload page says so. The QR token still matters: it stops people who weren't at
+the booth from adding apps, and gives each sheet exactly one shot.
+
+**Where the data lives.** During a build: the Worker's R2 bucket (the drawing as uploaded, the
+status the phone polls, the app the phone shows). After a build: the repo, `gallery/<ID>/`, which
+is the permanent record and what the gallery and the summary session work from. R2 can be emptied
+after the conference.
 
 **Safety.** Generated apps never run on a real origin. From the API they are served with
 `Content-Security-Policy: sandbox allow-scripts; default-src 'none'; …`. On Pages
 (`developmentseed.github.io` is shared with other projects) they are embedded via `srcdoc` in a
 sandboxed iframe, and the stamped `<meta>` CSP blocks all network. Volunteers have
-`<api>/admin?key=…` (list, hide, retry). A human skims every app before the reveal: it's a
-public wall.
+`<api>/admin?key=…` (list, hide, retry). Since apps go live without review, a volunteer keeps an
+eye on the gallery during the event; taking one down means hiding it in the API and deleting its
+`gallery/<ID>/` folder in a commit.
 
 **Wrong or unreadable photo?** The page refuses photos without at least 3 corner marks and asks
 for a retake before anything is uploaded. Failed builds can be resubmitted from the same link, or
@@ -163,10 +171,10 @@ Results: see **RESULTS.md**.
 ## 6. Experiment knobs (decide before printing)
 
 1. **Anti-average clause on/off.** With it on (current), the gallery shows "humans steer".
-   With it off, the reveal can show *the pull*. Option: run every sheet twice, once with each
-   prompt, and reveal both side by side. Strong story, double the cost.
+   With it off, the summary session can show *the pull*. Option: run every sheet twice, once with
+   each prompt, and compare both side by side. Strong story, double the cost.
 2. **Runs per sheet.** 1 is simple. 3 shows "the model's own variance vs. the human's
-   steering", a nice data-viz moment at the reveal (e.g. embed all apps' screenshots and
+   steering", a nice data-viz moment at the summary session (e.g. embed all apps' screenshots and
    plot how close each lands to the blank-sheet centroid).
 3. **Sheet style leak.** Rounds 1–2 showed the agent copies the *sheet's own look* (paper, fonts,
    branding) into almost every app. Fixed: the phone crops to the drawing frame (ArUco corner
@@ -179,10 +187,13 @@ Results: see **RESULTS.md**.
 
 ## 7. Open questions
 
-- Reveal slot: plenary or closing? Needs ~5 min, ideally a big-screen grid that animates
-  from all the blank apps to all the drawn ones.
-- Consent wording (currently a checkbox on the upload page: published openly under CC BY 4.0
-  after the reveal, optional GitHub handle). Check against the SatSummit code of conduct.
+- Summary session slot: plenary, closing, or a side room? Needs 10–20 min. Material: a
+  big-screen grid from all the blank apps to all the drawn ones, plus numbers from the
+  `state.json`/`check.json` files (cost, time, rule checks, how many apps the agent "averaged").
+- Consent wording (currently a checkbox on the upload page: published straight away under CC BY
+  4.0, optional GitHub handle). Check against the SatSummit code of conduct.
+- Unreviewed publishing: is a volunteer watching the gallery enough, or do we want a filter
+  (e.g. a cheap model pass over each drawing) before the commit?
 - Domain: the QR codes point at `config.json` → `site`. GitHub Pages under
   `developmentseed.github.io/app-roulette` works; a custom domain (e.g. `roulette.satsummit.io`)
   is nicer to read. **Decide before printing**: the URL is baked into 400 QR codes.
