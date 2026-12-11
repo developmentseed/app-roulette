@@ -26,5 +26,8 @@
     "roughjs": "^4.6.6"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
 }
